@@ -115,9 +115,24 @@ NVIDIA driver won't load while Secure Boot is on.
 Wait ~5 minutes after the script finishes (the NVIDIA module builds in the
 background), then **reboot**. Check with `nvidia-smi`, which should list your NVIDIA GPU.
 
-Flags: `./setup.sh --no-gaming` skips the gaming tools; `--gaming` forces them in a VM. `--notifications=swaync` or `--notifications=mako` picks the notification daemon (asked when omitted in a terminal; swaync when unattended).
-`--cursors=options`, `--cursors=fun` or `--cursors=all` also installs extra cursor themes
-(see [Customizing](#7-customizing)); the default cursor is always installed.
+### Flags & environment
+
+Every option parsed by `setup.sh`, `scripts/system.sh` and `scripts/user.sh` is listed here.
+Pass flags to `./setup.sh`; set environment variables before running it.
+
+| Flag | Values | Effect |
+|---|---|---|
+| `--gaming`, `--no-gaming` | flags | Force or skip the gaming tools; by default they are installed only on real hardware |
+| `--notifications=` | `swaync` \| `mako` | Notification daemon; asked when run in a terminal, `swaync` when unattended |
+| `--cursors=` | `options` \| `fun` \| `all` | Extra cursor themes (see [Customizing](#7-customizing)); the default cursor is always installed |
+| `--boot-menu=` | `hidden` \| `show` | GRUB menu; asked only when another OS is installed |
+| `--boot-remember=` | `yes` \| `no` | Boot the last chosen entry next time; asked together with `--boot-menu` |
+
+| Environment variable | Value | Effect |
+|---|---|---|
+| `ORCA_DIR` | path (default `~/.local/src/orca-stable`) | Where Orca is cloned and updated (see [After the first login](#4-after-the-first-login)) |
+| `SATTY_UPDATE` | any non-empty value | Fetch the latest Satty release again even if it is already installed |
+| `TARGET_USER` | user name | Which user `scripts/system.sh` configures when it is not run through sudo (normally supplied by `setup.sh`) |
 
 ## 4. After the first login
 
