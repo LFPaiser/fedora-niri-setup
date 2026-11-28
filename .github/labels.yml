@@ -1,0 +1,68 @@
+# Label taxonomy for LFPaiser/fedora-niri-setup.
+# Keep this list in sync with the labels used in TODO.md and the issue forms.
+- name: accessibility
+  color: "5319e7"
+  description: Accessibility of the desktop or docs
+- name: bug
+  color: "d73a4a"
+  description: Something wrong or inconsistent today
+- name: documentation
+  color: "0075ca"
+  description: README, TODO or docs changes
+- name: enhancement
+  color: "a2eeef"
+  description: Improvement to an existing part
+- name: idea
+  color: "1d76db"
+  description: New customization or tool
+- name: performance
+  color: "fbca04"
+  description: Speed or resource use
+- name: question
+  color: "d876e3"
+  description: Needs an answer before work can start
+- name: security
+  color: "b60205"
+  description: Security or hardening change
+- name: area:install
+  color: "c5def5"
+  description: setup.sh, scripts/system.sh, packages, repos
+- name: area:niri
+  color: "c5def5"
+  description: niri config and keybindings
+- name: area:waybar
+  color: "c5def5"
+  description: waybar modules and scripts
+- name: area:scripts
+  color: "c5def5"
+  description: Scripts under scripts/
+- name: area:shell
+  color: "c5def5"
+  description: Shell environment and dotfiles
+- name: area:theming
+  color: "c5def5"
+  description: Umbra palette, fonts, cursor, app themes
+- name: area:audio
+  color: "c5def5"
+  description: PipeWire / WirePlumber
+- name: area:docs
+  color: "c5def5"
+  description: Documentation and TODO.md
+- name: area:ci
+  color: "c5def5"
+  description: GitHub Actions and local checks
+- name: hw
+  color: "e99695"
+  description: Needs real hardware; cannot be verified in a VM
+- name: vm
+  color: "bfd4f2"
+  description: Applies to or verifiable in the VirtualBox VM
+- name: priority:high
+  color: "b60205"
+  description: High priority
+- name: priority:medium
+  color: "fbca04"
+  description: Medium priority
+- name: priority:low
+  color: "0e8a16"
+  description: Low priority
