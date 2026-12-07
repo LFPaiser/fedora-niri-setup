@@ -57,6 +57,29 @@ load_saved() {
 }
 load_saved
 
+# Write the chosen values (chosen_<key>: flag, prompt answer or already saved;
+# empty means not chosen) when they differ from the file. Atomic: temp file + mv.
+save_choices() {
+    local key var content tmp
+    content=$(
+        echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
+        for key in notifications boot_menu boot_remember gaming cursors; do
+            var=chosen_$key
+            [ -z "${!var}" ] || printf '%s=%s\n' "$key" "${!var}"
+        done
+    )
+    if [ -f "$conf" ]; then
+        [ "$(cat "$conf")" = "$content" ] && return 0
+    else
+        grep -qv '^#' <<<"$content" || return 0   # nothing chosen: no file
+    fi
+    mkdir -p "$(dirname "$conf")"
+    tmp=$(mktemp "$conf.XXXXXX")
+    printf '%s\n' "$content" > "$tmp"
+    chmod 644 "$tmp"
+    mv "$tmp" "$conf"
+}
+
 notif=$flag_notifications
 if [ -z "$notif" ]; then
     notif=swaync
