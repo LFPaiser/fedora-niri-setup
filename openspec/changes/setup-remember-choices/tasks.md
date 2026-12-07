@@ -19,7 +19,7 @@
 - [x] 3.2 `README.md`: §3 "Flags:" paragraph (README.md:118) gets the same facts, replacing "swaync when unattended"; §2 step 5 (README.md:78, "`setup.sh` asks instead") becomes "asks, unless already saved"; the notifications row of the features table (README.md:168, "asked when run in a terminal") becomes "asked once in a terminal, then saved"
 
 ## 4. Verification
-- [ ] 4.1 `orca-lc gate` passes; `shellcheck setup.sh` adds no new warnings over main
+- [x] 4.1 `orca-lc gate` passes; `shellcheck setup.sh` adds no new warnings over main
 - [x] 4.2 Stubbed run of `setup.sh` (no install): from the session scratchpad, copy `setup.sh` into a temp tree whose `scripts/system.sh` and `scripts/user.sh` are stubs that print their arguments, put stub `sudo` (runs its arguments without root), `rpm`, `efibootmgr` and `os-prober` first in `PATH`, point `XDG_CONFIG_HOME` at a temp dir, and in the copy `sed` the `grub_file=/etc/default/grub` line to a temp grub file. Check, each with `</dev/null` unless noted:
   - no file, stub rpm says mako installed / swaync not, grub file with `GRUB_TIMEOUT_STYLE=menu` and `GRUB_SAVEDEFAULT=true` → stubs get `--notifications=mako --boot-menu=show --boot-remember=yes`, no file written
   - no file, fresh state → `--notifications=swaync --boot-menu=hidden --boot-remember=no`, no file written
