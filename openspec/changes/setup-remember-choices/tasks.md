@@ -1,7 +1,7 @@
 # Tasks: setup-remember-choices
 
 ## 1. Arguments and saved file
-- [ ] 1.1 In `setup.sh`, replace the pass-through `args=("$@")` with one parse loop: `--notifications=`, `--boot-menu=`, `--boot-remember=`, `--gaming`/`--no-gaming`, `--cursors=` set `flag_<key>` (last wins); every other argument goes unchanged into `rest`
+- [x] 1.1 In `setup.sh`, replace the pass-through `args=("$@")` with one parse loop: `--notifications=`, `--boot-menu=`, `--boot-remember=`, `--gaming`/`--no-gaming`, `--cursors=` set `flag_<key>` (last wins); every other argument goes unchanged into `rest`
 - [ ] 1.2 Validate the known flag values (notifications swaync|mako, boot-menu hidden|show, boot-remember yes|no, cursors options|fun|all|none); an invalid one exits 1 before any save or install: notifications, boot-menu and boot-remember with system.sh's wording; cursors with a new message in the same form (system.sh has no `--cursors` check and user.sh passes the value straight to cursors.sh)
 - [ ] 1.3 `load_saved`: read `${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf` with a `while IFS='=' read -r key value || [ -n "$key" ]` loop (so a last line without a trailing newline is still read), skipping blank and `#` lines; accept only the keys and values of the design.md table into `saved_<key>`; warn (file + line) and ignore anything else; never `source`/`eval`
 - [ ] 1.4 `save_choices`: write the chosen keys (flag, prompt answer, or already saved; `cursors=none` drops the key) with the header comment, through a temp file in the same directory and `mv`, `mkdir -p` first, only when the content changed

@@ -17,20 +17,31 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
-args=("$@")
-case " $* " in
-    *" --notifications="*) ;;
-    *)
-        notif=swaync
-        if [ -t 0 ]; then
-            echo "Notification daemon:"
-            echo "  1) swaync  pauses on hover, notification center with history (default)"
-            echo "  2) mako    minimal and lighter; Super+Ctrl+N brings back the last one"
-            read -rp "Choose [1/2]: " ans
-            [ "$ans" = 2 ] && notif=mako
-        fi
-        args+=("--notifications=$notif") ;;
-esac
+flag_notifications='' flag_boot_menu='' flag_boot_remember='' flag_gaming='' flag_cursors=''
+rest=()
+for arg in "$@"; do
+    case "$arg" in
+        --notifications=*) flag_notifications=${arg#*=} ;;
+        --boot-menu=*) flag_boot_menu=${arg#*=} ;;
+        --boot-remember=*) flag_boot_remember=${arg#*=} ;;
+        --gaming) flag_gaming=yes ;;
+        --no-gaming) flag_gaming=no ;;
+        --cursors=*) flag_cursors=${arg#*=} ;;
+        *) rest+=("$arg") ;;
+    esac
+done
+
+notif=$flag_notifications
+if [ -z "$notif" ]; then
+    notif=swaync
+    if [ -t 0 ]; then
+        echo "Notification daemon:"
+        echo "  1) swaync  pauses on hover, notification center with history (default)"
+        echo "  2) mako    minimal and lighter; Super+Ctrl+N brings back the last one"
+        read -rp "Choose [1/2]: " ans
+        [ "$ans" = 2 ] && notif=mako
+    fi
+fi
 
 case " $* " in
     *" --godot "*|*" --godot="*|*" --no-godot "*) ;;
@@ -53,22 +64,26 @@ other_os() {
     efibootmgr -v 2>/dev/null | grep -oiE '\\EFI\\[^\\]+\\' | grep -viqE '\\EFI\\(fedora|BOOT)\\' && return
     command -v os-prober >/dev/null && [ -n "$(sudo os-prober 2>/dev/null)" ]
 }
-case " $* " in
-    *" --boot-menu="*) ;;
-    *)
-        if [ -t 0 ] && other_os; then
-            echo "Another operating system was found. GRUB boot menu:"
-            echo "  1) hidden  boots Fedora after 1 s; press Esc right after power-on for the menu (default)"
-            echo "  2) show    the menu appears every boot, 5 s to choose"
-            read -rp "Choose [1/2]: " ans
-            [ "$ans" = 2 ] && args+=(--boot-menu=show) || args+=(--boot-menu=hidden)
-            case " $* " in *" --boot-remember="*) ;; *)
-                echo "Remember the last choice? (if you booted Windows, it boots by default next time)"
-                read -rp "  [y/N]: " ans
-                case $ans in [yYsS]*) args+=(--boot-remember=yes) ;; *) args+=(--boot-remember=no) ;; esac
-            esac
-        fi ;;
-esac
+boot_menu=$flag_boot_menu
+boot_remember=$flag_boot_remember
+if [ -z "$boot_menu" ] && [ -t 0 ] && other_os; then
+    echo "Another operating system was found. GRUB boot menu:"
+    echo "  1) hidden  boots Fedora after 1 s; press Esc right after power-on for the menu (default)"
+    echo "  2) show    the menu appears every boot, 5 s to choose"
+    read -rp "Choose [1/2]: " ans
+    [ "$ans" = 2 ] && boot_menu=show || boot_menu=hidden
+    if [ -z "$boot_remember" ]; then
+        echo "Remember the last choice? (if you booted Windows, it boots by default next time)"
+        read -rp "  [y/N]: " ans
+        case $ans in [yYsS]*) boot_remember=yes ;; *) boot_remember=no ;; esac
+    fi
+fi
+
+args=("${rest[@]}" "--notifications=$notif")
+[ -n "$boot_menu" ] && args+=("--boot-menu=$boot_menu")
+[ -n "$boot_remember" ] && args+=("--boot-remember=$boot_remember")
+[ -n "$flag_gaming" ] && { [ "$flag_gaming" = yes ] && args+=(--gaming) || args+=(--no-gaming); }
+[ -n "$flag_cursors" ] && args+=("--cursors=$flag_cursors")
 
 # user.sh writes what it ran and what failed into $status (see note() there); the
 # install summary at the end is rendered from it.
