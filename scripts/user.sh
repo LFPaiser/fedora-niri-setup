@@ -209,8 +209,13 @@ else
 fi
 
 step "mise: tools from ~/.config/mise/config.toml (Node, Python, Go, Rust, starship, lazygit...)"
-command -v mise >/dev/null || fetch https://mise.run | sh
-mise install -y
+install_mise() {
+    if ! command -v mise >/dev/null; then
+        fetch https://mise.run | sh
+    fi
+    mise install -y
+}
+try "mise" install_mise
 
 step "btop: Umbra theme"
 # btop rewrites btop.conf on exit, so only the theme line is ours.
