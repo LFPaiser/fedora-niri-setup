@@ -23,11 +23,17 @@ session and no hint of what to re-run.
 - Wrap every optional, network-dependent step (and `niri validate`) in `try`,
   each as a small function so a failure partway through stops that step only.
   The ad-hoc `|| echo` fallbacks of fisher and extra cursors become `try` too.
-- At the end, when anything failed, print the failed step names and the
-  re-run command (`scripts/user.sh` with the same arguments), then exit 1.
+- Move the `DBUS_SESSION_BUS_ADDRESS` fallback export up with the
+  session-services step.
+- At the end, a `report_failed` function prints the failed step names and the
+  re-run command (absolute `scripts/user.sh` path with the same arguments,
+  shell-quoted), then exits 1.
   With no failures the output and exit status are as today.
-- Fix the font step so a failed download does not leave an empty font
-  directory that makes the re-run skip the download.
+- Fix the font and thumbfast steps so a failed download does not leave
+  behind what the re-run reads as installed (empty font directory, partial
+  thumbfast.lua).
+- Failed steps clean up their temporary files, and a failure anywhere in a
+  wrapped step stops it (fastfetch's `mv ... && rm` is split).
 
 ## Capabilities
 

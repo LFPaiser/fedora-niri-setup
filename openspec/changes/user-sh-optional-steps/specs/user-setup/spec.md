@@ -26,9 +26,15 @@ steps ran.
 - **WHEN** no optional step fails
 - **THEN** no failure summary is printed and the script exits 0
 
-### Requirement: Failed font download is retried on re-run
+### Requirement: Failed downloads are retried on re-run
 The font step SHALL only create the font directory after the download and
-extraction succeeded.
+extraction succeeded, and the thumbfast step SHALL only create
+`~/.config/mpv/scripts/thumbfast.lua` after the download succeeded.
+
+#### Scenario: thumbfast download fails
+- **WHEN** the thumbfast download fails or is cut off
+- **THEN** `~/.config/mpv/scripts/thumbfast.lua` does not exist afterwards
+- **AND** the next run downloads it again
 
 #### Scenario: Font download fails
 - **WHEN** the JetBrainsMono Nerd Font download fails

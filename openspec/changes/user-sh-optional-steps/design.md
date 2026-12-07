@@ -14,7 +14,10 @@ cursors (`:79`, `|| echo`) and fisher (`:183-192`). Session services
 New order of the opening sections:
 
 1. Config files -> ~/.config (unchanged)
-2. Session services (systemd --user) (moved, unchanged body)
+2. Session services (systemd --user) (moved, unchanged body), preceded by the
+   `DBUS_SESSION_BUS_ADDRESS` fallback export that today sits in the GTK theme
+   step (`:112-114`), so `systemctl --user` keeps finding the bus when
+   `XDG_RUNTIME_DIR` is unset; the GTK step's `gsettings` calls still see it
 3. Check niri config (moved, now through `try`)
 4. everything else in its current order
 
@@ -45,6 +48,19 @@ Each optional section becomes a function named after it (e.g. `install_herdr`)
 defined right above its `try` call, keeping the `step` header outside so the
 output reads as today.
 
+Inside a wrapped function every command that can fail is its own statement:
+no `a && b` where `a` may fail, because errexit ignores a failure on the left of
+`&&`/`||` even inside the subshell. The fastfetch step's
+`mv ... && rm -rf "$tmp_ff"` (`:251`) becomes two lines for that reason, so a
+failed `mv` stops the step instead of being reported as success.
+
+A function that makes a temporary file or directory removes it with
+`trap 'rm -rf "$tmp"' EXIT` set right after creating it. The trap belongs to
+the step's subshell, so it runs whether the step succeeds or fails, and a
+failed step leaves nothing behind in /tmp (awww's leftover would hold a cargo
+target). This covers awww, uosc, fastfetch, satty, the font temp dir and
+fisher's temp file.
+
 ### Steps wrapped in `try`
 
 | Step | Why optional |
@@ -69,27 +85,62 @@ as they are: a failure there is a real bug and still aborts.
 
 ### Summary and exit
 
-After "User part done" and the weather note:
+The summary is a function, `report_failed`, defined next to `try` and called
+as the last line of the script, after "User part done" and the weather note:
+
+```bash
+args=("$@")   # saved before argument parsing
+report_failed() { # print failed steps and the re-run command; exit 1 if any
+    [ "${#failed[@]}" -eq 0 ] && return 0
+    step "Some steps failed"
+    printf '  - %s\n' "${failed[@]}"
+    printf 'Fix the cause (network, niri config) and re-run:\n  %q' "$here/scripts/user.sh"
+    [ "${#args[@]}" -eq 0 ] || printf ' %q' "${args[@]}"
+    printf '\n'
+    exit 1
+}
+```
+
+Example output:
 
 ```
-==> Some optional steps failed
+==> Some steps failed
   - herdr
   - satty
-Re-run when online: scripts/user.sh --notifications=swaync
+Fix the cause (network, niri config) and re-run:
+  /home/me/fedora-niri-setup/scripts/user.sh --notifications=swaync
 ```
 
-then `exit 1`. The re-run line is `$here/scripts/user.sh` followed by the
-original arguments (saved before parsing). Every step is idempotent (the
-script header already says it is safe to re-run), so one re-run command covers
-every failed step.
+The header is neutral because a failed entry may be `niri validate`, not a
+download. The path is always the absolute `$here/scripts/user.sh`, and the
+path and arguments are printed with `%q` so the line pastes safely. Every step
+is idempotent (the script header already says it is safe to re-run), so one
+re-run command covers every failed step. Being a function, it can be extracted
+and tested together with `try` (tasks.md 4.3).
 
-### Font re-run fix
+### Re-run fixes (font, thumbfast)
 
-Today `mkdir -p "$font_dir"` precedes the download, so a failed download
-leaves an empty directory and the `[ ! -d "$font_dir" ]` guard skips it on the
-re-run that the summary recommends. The step extracts into a temporary
-directory and moves it to `$font_dir` only after `tar` succeeded. `fc-cache`
-stays outside `try`.
+The re-run the summary recommends must retry each failed step, so no step may
+leave behind what its guard reads as "installed":
+
+- Font: today `mkdir -p "$font_dir"` precedes the download, so a failed
+  download leaves an empty directory and the `[ ! -d "$font_dir" ]` guard
+  skips it on the re-run. The step extracts into a temporary directory and
+  moves it to `$font_dir` only after `tar` succeeded. `fc-cache` stays outside
+  `try`.
+- thumbfast (`:201-202`): `curl -o` writes straight to
+  `~/.config/mpv/scripts/thumbfast.lua`, guarded by `[ -f ... ]`; curl keeps
+  a partial file when a transfer drops midway, so the re-run would skip it.
+  The step downloads to a temporary file and `mv`s it into place only after
+  curl succeeded.
+
+The other guards already retry after a failure: herdr's file is not executable
+until `chmod`, so `command -v herdr` misses it; Waypaper checks the venv's
+`waypaper` binary, which pip writes last; uosc checks `main.lua`, which only a
+completed `unzip` creates; fastfetch and satty check their installed binaries,
+which are moved in only after extraction; awww checks `awww-daemon`, installed
+after the build; mise checks its binary; `git clone` removes a failed clone,
+so Orca's `.git` check retries.
 
 ## Decisions
 
@@ -101,7 +152,11 @@ stays outside `try`.
 - Local-only steps stay fatal under `set -e` — decided: propose (recommended; user delegated unattended run)
 - Fisher's and extra cursors' ad-hoc `|| echo` fallbacks are replaced by `try`, so every failure lands in one summary — decided: propose (recommended; user delegated unattended run)
 - Summary prints failed step names and one re-run command (`scripts/user.sh` with the original arguments), then `exit 1`; no failures means unchanged output and exit 0 — decided: propose (recommended; user delegated unattended run)
-- Fix the font step's empty-directory guard so the advertised re-run actually retries it; other guards already retry after a failure (herdr is not executable until `chmod`, Waypaper checks the binary, git clone cleans up) — decided: propose (recommended; user delegated unattended run)
+- Fix the font step's empty-directory guard and thumbfast's direct-to-final-path download (temp file, then `mv`) so the advertised re-run actually retries them; the other guards already retry (see "Re-run fixes") — decided: propose (recommended; proposal review finding)
+- The summary is a function `report_failed`, called last, so the stub test can extract it with `try` — decided: propose (recommended; proposal review finding)
+- The summary header is neutral ("Some steps failed"); the re-run line is the absolute `$here/scripts/user.sh` plus the original arguments, printed with `%q` — decided: propose (recommended; proposal review suggestion)
+- The `DBUS_SESSION_BUS_ADDRESS` fallback export moves up with the session-services step — decided: propose (recommended; proposal review suggestion)
+- Wrapped step functions remove their temporary files with an EXIT trap set inside the step, and split `a && b` chains so every failure stops the step (fastfetch's `mv && rm`) — decided: propose (recommended; proposal review suggestion)
 - `setup.sh` is not changed; it stops after a failing user.sh, which now happens only after the summary — decided: propose (recommended; user delegated unattended run)
 - No offline pre-check or skip-when-offline mode; `curl --retry 3` stays as is — decided: propose (recommended; user delegated unattended run)
 - Verification without a fresh install: gate + a scratch harness that extracts `try` from user.sh and drives it with stub steps, plus a static order check; the real `unshare -n` run is a manual check for the user — decided: propose (recommended; user delegated unattended run)
