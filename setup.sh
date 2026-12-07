@@ -21,12 +21,16 @@ flag_notifications='' flag_boot_menu='' flag_boot_remember='' flag_gaming='' fla
 rest=()
 for arg in "$@"; do
     case "$arg" in
-        --notifications=*) flag_notifications=${arg#*=} ;;
-        --boot-menu=*) flag_boot_menu=${arg#*=} ;;
-        --boot-remember=*) flag_boot_remember=${arg#*=} ;;
+        --notifications=swaync|--notifications=mako) flag_notifications=${arg#*=} ;;
+        --notifications=*) echo "--notifications must be swaync or mako" >&2; exit 1 ;;
+        --boot-menu=hidden|--boot-menu=show) flag_boot_menu=${arg#*=} ;;
+        --boot-menu=*) echo "--boot-menu must be hidden or show" >&2; exit 1 ;;
+        --boot-remember=yes|--boot-remember=no) flag_boot_remember=${arg#*=} ;;
+        --boot-remember=*) echo "--boot-remember must be yes or no" >&2; exit 1 ;;
         --gaming) flag_gaming=yes ;;
         --no-gaming) flag_gaming=no ;;
-        --cursors=*) flag_cursors=${arg#*=} ;;
+        --cursors=options|--cursors=fun|--cursors=all|--cursors=none) flag_cursors=${arg#*=} ;;
+        --cursors=*) echo "--cursors must be options, fun, all or none" >&2; exit 1 ;;
         *) rest+=("$arg") ;;
     esac
 done
