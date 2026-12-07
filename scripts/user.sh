@@ -50,6 +50,9 @@ fetch() { curl -fsSL --retry 3 "$@"; }
 # Optional (network) steps run through try: a failure is recorded and the script goes
 # on; report_failed lists them at the end. errexit is ignored inside if/||/&&, so the
 # step runs in a plain subshell with errexit back on and stops at its first failure.
+# Inside a step, a command that can fail never sits left of && or ||, and a temp path
+# is removed by an EXIT trap of the step's subshell; that path is a plain variable,
+# not local, since the trap runs after the function returned.
 failed=()
 try() { # name cmd...: run an optional step; a failure is recorded, not fatal
     local name=$1 rc; shift
@@ -114,12 +117,19 @@ step "Check niri config"
 try "niri validate" niri validate
 
 step "Font: JetBrainsMono Nerd Font"
-font_dir=~/.local/share/fonts/JetBrainsMonoNerd
-if [ ! -d "$font_dir" ]; then
-    mkdir -p "$font_dir"
+# Extracted into a temp dir and moved into place only when complete, so a failed
+# download leaves no font directory behind and the re-run fetches it again.
+install_font() {
+    local font_dir=~/.local/share/fonts/JetBrainsMonoNerd
+    [ ! -d "$font_dir" ] || return 0
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    mkdir "$tmp/font"
     fetch https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz |
-        tar -xJ -C "$font_dir" --wildcards '*.ttf'
-fi
+        tar -xJ -C "$tmp/font" --wildcards '*.ttf'
+    mkdir -p "$(dirname "$font_dir")"
+    mv "$tmp/font" "$font_dir"
+}
+try "font" install_font
 fc-cache -f >/dev/null
 
 step "Cursor: Layan-White-Umbra"
