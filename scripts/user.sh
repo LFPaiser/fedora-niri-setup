@@ -262,14 +262,21 @@ install_fisher() {
 try "fisher" install_fisher
 
 step "mpv: uosc interface + thumbnails"
-if [ ! -f ~/.config/mpv/scripts/uosc/main.lua ]; then
-    tmp=$(mktemp -d)
-    fetch -o "$tmp/uosc.zip" https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip
-    unzip -oq "$tmp/uosc.zip" -d ~/.config/mpv
-    rm -rf "$tmp"
-fi
-[ -f ~/.config/mpv/scripts/thumbfast.lua ] ||
-    fetch -o ~/.config/mpv/scripts/thumbfast.lua https://raw.githubusercontent.com/po5/thumbfast/master/thumbfast.lua
+# thumbfast goes to a temp file first: curl keeps a partial file when a transfer
+# drops, and the re-run would take it for installed.
+install_mpv_scripts() {
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    if [ ! -f ~/.config/mpv/scripts/uosc/main.lua ]; then
+        fetch -o "$tmp/uosc.zip" https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip
+        unzip -oq "$tmp/uosc.zip" -d ~/.config/mpv
+    fi
+    if [ ! -f ~/.config/mpv/scripts/thumbfast.lua ]; then
+        fetch -o "$tmp/thumbfast.lua" https://raw.githubusercontent.com/po5/thumbfast/master/thumbfast.lua
+        mkdir -p ~/.config/mpv/scripts
+        mv "$tmp/thumbfast.lua" ~/.config/mpv/scripts/thumbfast.lua
+    fi
+}
+try "mpv uosc + thumbfast" install_mpv_scripts
 
 step "Nemo as the default file manager"
 xdg-mime default nemo.desktop inode/directory application/x-gnome-saved-search
