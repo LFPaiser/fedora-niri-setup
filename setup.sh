@@ -16,6 +16,7 @@
 #   --godot-templates           also Godot's export templates (~1 GB; asked with --godot)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+grub_file=/etc/default/grub
 
 flag_notifications='' flag_boot_menu='' flag_boot_remember='' flag_gaming='' flag_cursors=''
 rest=()
@@ -56,6 +57,22 @@ load_saved() {
     done < "$conf"
 }
 load_saved
+
+# The machine's current state, used when nothing is chosen (a missing grub file
+# reads as hidden/no).
+current_notifications() {
+    if rpm -q mako >/dev/null 2>&1 && ! rpm -q SwayNotificationCenter >/dev/null 2>&1; then
+        echo mako
+    else
+        echo swaync
+    fi
+}
+current_boot_menu() {
+    if grep -qx GRUB_TIMEOUT_STYLE=menu "$grub_file" 2>/dev/null; then echo show; else echo hidden; fi
+}
+current_boot_remember() {
+    if grep -qx GRUB_SAVEDEFAULT=true "$grub_file" 2>/dev/null; then echo yes; else echo no; fi
+}
 
 # Write the chosen values (chosen_<key>: flag, prompt answer or already saved;
 # empty means not chosen) when they differ from the file. Atomic: temp file + mv.
