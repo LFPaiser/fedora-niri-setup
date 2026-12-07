@@ -79,9 +79,13 @@ current_boot_remember() {
 }
 
 # Write the chosen values (chosen_<key>: flag, prompt answer or already saved;
-# empty means not chosen) when they differ from the file. Atomic: temp file + mv.
+# empty means not chosen) when one differs from the saved value. Comparing values,
+# not text, leaves a hand-edited file (comments, order) untouched when nothing
+# changed. Atomic: temp file + mv.
 save_choices() {
     local content tmp
+    [ "$chosen_notifications|$chosen_boot_menu|$chosen_boot_remember|$chosen_gaming|$chosen_cursors" = \
+      "$saved_notifications|$saved_boot_menu|$saved_boot_remember|$saved_gaming|$saved_cursors" ] && return 0
     content=$(
         echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
         [ -z "$chosen_notifications" ] || echo "notifications=$chosen_notifications"
@@ -90,11 +94,6 @@ save_choices() {
         [ -z "$chosen_gaming" ] || echo "gaming=$chosen_gaming"
         [ -z "$chosen_cursors" ] || echo "cursors=$chosen_cursors"
     )
-    if [ -f "$conf" ]; then
-        [ "$(cat "$conf")" = "$content" ] && return 0
-    else
-        grep -qv '^#' <<<"$content" || return 0   # nothing chosen: no file
-    fi
     mkdir -p "$(dirname "$conf")"
     tmp=$(mktemp "$conf.XXXXXX")
     printf '%s\n' "$content" > "$tmp"
