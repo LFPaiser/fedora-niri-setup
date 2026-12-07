@@ -14,7 +14,7 @@
 - [x] 2.6 mpv uosc + thumbfast; thumbfast downloads to a temp file and is `mv`d into place only on success
 - [x] 2.7 herdr, fastfetch, satty; split fastfetch's `mv ... && rm -rf "$tmp_ff"` into separate lines
 - [x] 2.8 Claude Code installer and Orca clone + install.sh (two `try` entries)
-- [ ] 2.9 In every wrapped function: a temp file/dir is removed by `trap 'rm -rf "$tmp"' EXIT` set right after creating it (font, awww, fisher, uosc, thumbfast, fastfetch, satty), and no command that can fail sits on the left of `&&`/`||`
+- [x] 2.9 In every wrapped function: a temp file/dir is removed by `trap 'rm -rf "$tmp"' EXIT` set right after creating it (font, awww, fisher, uosc, thumbfast, fastfetch, satty), and no command that can fail sits on the left of `&&`/`||`
 - [ ] 2.10 Check that no wrapped function sets a variable used after it (subshell)
 
 ## 3. Summary
