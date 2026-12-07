@@ -35,6 +35,28 @@ for arg in "$@"; do
     esac
 done
 
+# Choices saved by earlier runs: key=value lines, read as data (never sourced).
+conf=${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf
+saved_notifications='' saved_boot_menu='' saved_boot_remember='' saved_gaming='' saved_cursors=''
+load_saved() {
+    local key value n=0
+    [ -f "$conf" ] || return 0
+    while IFS='=' read -r key value || [ -n "$key" ]; do
+        n=$((n + 1))
+        case "$key" in '#'*) continue ;; esac
+        [ -z "$key$value" ] && continue
+        case "$key=$value" in
+            notifications=swaync|notifications=mako) saved_notifications=$value ;;
+            boot_menu=hidden|boot_menu=show) saved_boot_menu=$value ;;
+            boot_remember=yes|boot_remember=no) saved_boot_remember=$value ;;
+            gaming=yes|gaming=no) saved_gaming=$value ;;
+            cursors=options|cursors=fun|cursors=all) saved_cursors=$value ;;
+            *) echo "warning: $conf line $n ignored: $key${value:+=$value}" >&2 ;;
+        esac
+    done < "$conf"
+}
+load_saved
+
 notif=$flag_notifications
 if [ -z "$notif" ]; then
     notif=swaync
