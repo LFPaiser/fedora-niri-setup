@@ -95,6 +95,21 @@ done
 done
 mkdir -p ~/Pictures/Screenshots ~/Pictures/Wallpapers
 
+# Session services and the gsettings calls below need the user bus, also when
+# DBUS_SESSION_BUS_ADDRESS is unset.
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "/run/user/$(id -u)/bus" ]; then
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+fi
+
+step "Session services (systemd --user)"
+# waybar, the notification daemon (swaync or mako), swayidle and cliphist start with
+# the session and restart if they crash (units: Fedora's for waybar/swaync/mako, ours
+# in dotfiles/config/systemd/user). Both notification configs are installed; only
+# the chosen daemon is (system.sh removes the other).
+systemctl --user daemon-reload 2>/dev/null &&
+    systemctl --user enable waybar.service "$notif.service" swayidle.service cliphist.service ||
+    echo "  no user session bus: run 'systemctl --user enable waybar $notif swayidle cliphist' after login"
+
 step "Font: JetBrainsMono Nerd Font"
 font_dir=~/.local/share/fonts/JetBrainsMonoNerd
 if [ ! -d "$font_dir" ]; then
@@ -145,9 +160,6 @@ step "Icons: Papirus-Dark with violet folders"
 bash "$here/scripts/papirus-umbra.sh" violet
 
 step "GTK / GNOME app theme (dark, Papirus violet folders, Layan-White-Umbra cursor, Inter)"
-if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "/run/user/$(id -u)/bus" ]; then
-    export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
-fi
 gs() { gsettings set org.gnome.desktop.interface "$@"; }
 gs color-scheme prefer-dark
 gs gtk-theme adw-gtk3-dark
@@ -373,15 +385,6 @@ if [ ! -d "$ORCA_DIR/.git" ]; then
     git clone -q https://github.com/Umbra-Productions-Development/Orca.git "$ORCA_DIR"
 fi
 (cd "$ORCA_DIR" && ./install.sh)
-
-step "Session services (systemd --user)"
-# waybar, the notification daemon (swaync or mako), swayidle and cliphist start with
-# the session and restart if they crash (units: Fedora's for waybar/swaync/mako, ours
-# in dotfiles/config/systemd/user). Both notification configs are installed; only
-# the chosen daemon is (system.sh removes the other).
-systemctl --user daemon-reload 2>/dev/null &&
-    systemctl --user enable waybar.service "$notif.service" swayidle.service cliphist.service ||
-    echo "  no user session bus: run 'systemctl --user enable waybar $notif swayidle cliphist' after login"
 
 step "Check niri config"
 niri validate

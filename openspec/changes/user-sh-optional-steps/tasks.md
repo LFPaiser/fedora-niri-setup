@@ -2,7 +2,7 @@
 
 ## 1. Helper and order
 - [x] 1.1 Save the original arguments (`args=("$@")`), add `failed=()`, the `try` helper and the `report_failed` function (design.md) next to `step`/`fetch` in `scripts/user.sh`
-- [ ] 1.2 Move "Session services (systemd --user)" right after "Config files -> ~/.config", body unchanged, with the `DBUS_SESSION_BUS_ADDRESS` fallback export (now in the GTK step) moved just above it
+- [x] 1.2 Move "Session services (systemd --user)" right after "Config files -> ~/.config", body unchanged, with the `DBUS_SESSION_BUS_ADDRESS` fallback export (now in the GTK step) moved just above it
 - [ ] 1.3 Move "Check niri config" right after it and run `niri validate` through `try`
 
 ## 2. Wrap optional steps
