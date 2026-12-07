@@ -17,6 +17,7 @@ cursors=
 notif=swaync
 godot=
 godot_templates=no
+args=("$@")   # kept for the re-run command in report_failed
 for arg in "$@"; do
     case "$arg" in
         --cursors=*) cursors=${arg#--cursors=} ;;
@@ -45,6 +46,28 @@ install_file() { # src dst [mode]
 }
 
 fetch() { curl -fsSL --retry 3 "$@"; }
+
+# Optional (network) steps run through try: a failure is recorded and the script goes
+# on; report_failed lists them at the end. errexit is ignored inside if/||/&&, so the
+# step runs in a plain subshell with errexit back on and stops at its first failure.
+failed=()
+try() { # name cmd...: run an optional step; a failure is recorded, not fatal
+    local name=$1 rc; shift
+    set +e
+    ( set -e; "$@" )
+    rc=$?
+    set -e
+    [ "$rc" -eq 0 ] || { failed+=("$name"); echo "  $name failed: continuing"; }
+}
+report_failed() { # print failed steps and the re-run command; exit 1 if any
+    [ "${#failed[@]}" -eq 0 ] && return 0
+    step "Some steps failed"
+    printf '  - %s\n' "${failed[@]}"
+    printf 'Fix the cause (network, niri config) and re-run:\n  %q' "$here/scripts/user.sh"
+    [ "${#args[@]}" -eq 0 ] || printf ' %q' "${args[@]}"
+    printf '\n'
+    exit 1
+}
 
 step "Config files -> ~/.config"
 render=$(mktemp); trap 'rm -f "$render"' EXIT
