@@ -171,6 +171,9 @@ case $flag_cursors in
     *) chosen_cursors=$flag_cursors ;;
 esac
 
+# Saved before installing, so a failure later keeps what was chosen.
+save_choices
+
 args=("${rest[@]}" "--notifications=$notif")
 [ -n "$boot_menu" ] && args+=("--boot-menu=$boot_menu")
 [ -n "$boot_remember" ] && args+=("--boot-remember=$boot_remember")
