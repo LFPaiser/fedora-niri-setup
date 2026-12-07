@@ -414,15 +414,24 @@ try "satty" install_satty
 mkdir -p ~/Videos/Recordings
 
 step "Claude Code + Orca (stable checkout)"
-command -v claude >/dev/null || fetch https://claude.ai/install.sh | bash
+install_claude() {
+    if ! command -v claude >/dev/null; then
+        fetch https://claude.ai/install.sh | bash
+    fi
+}
+try "claude code" install_claude
 # Orca lives in its own "stable" checkout; orca-lc and the Claude hooks/skills
 # link into it, so updating Orca is a git pull + install.sh there.
 ORCA_DIR=${ORCA_DIR:-$HOME/.local/src/orca-stable}
-if [ ! -d "$ORCA_DIR/.git" ]; then
-    mkdir -p "$(dirname "$ORCA_DIR")"
-    git clone -q https://github.com/Umbra-Productions-Development/Orca.git "$ORCA_DIR"
-fi
-(cd "$ORCA_DIR" && ./install.sh)
+install_orca() {
+    if [ ! -d "$ORCA_DIR/.git" ]; then
+        mkdir -p "$(dirname "$ORCA_DIR")"
+        git clone -q https://github.com/Umbra-Productions-Development/Orca.git "$ORCA_DIR"
+    fi
+    cd "$ORCA_DIR"   # the step's own subshell
+    ./install.sh
+}
+try "orca" install_orca
 
 step "User part done"
 echo "Weather in the bar defaults to Liberdade, São Paulo. To use your city, create"
