@@ -141,16 +141,21 @@ boot_remember=${flag_boot_remember:-$saved_boot_remember}
 chosen_boot_menu=$boot_menu
 chosen_boot_remember=$boot_remember
 if [ -z "$boot_menu" ] && [ -t 0 ] && other_os; then
+    cur=$(current_boot_menu)
+    mark_hidden='' mark_show=''
+    [ "$cur" = show ] && mark_show=' (current)' || mark_hidden=' (current)'
     echo "Another operating system was found. GRUB boot menu:"
-    echo "  1) hidden  boots Fedora after 1 s; press Esc right after power-on for the menu (default)"
-    echo "  2) show    the menu appears every boot, 5 s to choose"
+    echo "  1) hidden  boots Fedora after 1 s; press Esc right after power-on for the menu$mark_hidden"
+    echo "  2) show    the menu appears every boot, 5 s to choose$mark_show"
     read -rp "Choose [1/2]: " ans
-    [ "$ans" = 2 ] && boot_menu=show || boot_menu=hidden
+    case $ans in 1) boot_menu=hidden ;; 2) boot_menu=show ;; *) boot_menu=$cur ;; esac
     chosen_boot_menu=$boot_menu
     if [ -z "$boot_remember" ]; then
+        cur=$(current_boot_remember)
         echo "Remember the last choice? (if you booted Windows, it boots by default next time)"
-        read -rp "  [y/N]: " ans
-        case $ans in [yYsS]*) boot_remember=yes ;; *) boot_remember=no ;; esac
+        [ "$cur" = yes ] && hint='[Y/n] (current: yes)' || hint='[y/N] (current: no)'
+        read -rp "  $hint: " ans
+        case $ans in [yYsS]*) boot_remember=yes ;; [nN]*) boot_remember=no ;; *) boot_remember=$cur ;; esac
         chosen_boot_remember=$boot_remember
     fi
 fi
