@@ -174,11 +174,12 @@ esac
 # Saved before installing, so a failure later keeps what was chosen.
 save_choices
 
-args=("${rest[@]}" "--notifications=$notif")
-[ -n "$boot_menu" ] && args+=("--boot-menu=$boot_menu")
-[ -n "$boot_remember" ] && args+=("--boot-remember=$boot_remember")
-[ -n "$flag_gaming" ] && { [ "$flag_gaming" = yes ] && args+=(--gaming) || args+=(--no-gaming); }
-[ -n "$flag_cursors" ] && args+=("--cursors=$flag_cursors")
+args=("${rest[@]}" "--notifications=$notif" "--boot-menu=$boot_menu" "--boot-remember=$boot_remember")
+case $chosen_gaming in
+    yes) args+=(--gaming) ;;
+    no) args+=(--no-gaming) ;;
+esac
+[ -z "$chosen_cursors" ] || args+=("--cursors=$chosen_cursors")
 
 # user.sh writes what it ran and what failed into $status (see note() there); the
 # install summary at the end is rendered from it.

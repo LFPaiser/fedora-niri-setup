@@ -12,7 +12,7 @@
 - [x] 2.3 Notification prompt: only on a TTY with no flag and no saved value; Enter picks the current state, labelled `(current)`
 - [x] 2.4 Boot prompts: only on a TTY, with no flag and no saved value, and when `other_os` finds another OS (so `os-prober` is skipped when a value is saved); the remember sub-prompt is skipped when `--boot-remember` is given or saved; Enter picks the current state
 - [x] 2.5 Call `save_choices` after resolution, before `sudo bash scripts/system.sh`
-- [ ] 2.6 Build the forwarded arguments: `rest`, then `--notifications=`, `--boot-menu=`, `--boot-remember=` always, `--gaming`/`--no-gaming` when set, `--cursors=` when set and not `none`; pass the same list to system.sh and user.sh
+- [x] 2.6 Build the forwarded arguments: `rest`, then `--notifications=`, `--boot-menu=`, `--boot-remember=` always, `--gaming`/`--no-gaming` when set, `--cursors=` when set and not `none`; pass the same list to system.sh and user.sh
 
 ## 3. Docs
 - [ ] 3.1 `setup.sh` header: say choices are saved to `~/.config/umbra/machine.conf` and re-used, flags override and update them, `--cursors=none` clears the cursor choice; drop "swaync when unattended"
