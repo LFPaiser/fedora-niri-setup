@@ -103,11 +103,14 @@ save_choices() {
 notif=${flag_notifications:-$saved_notifications}
 chosen_notifications=$notif
 if [ -z "$notif" ] && [ -t 0 ]; then
+    cur=$(current_notifications)
+    mark_swaync='' mark_mako=''
+    [ "$cur" = mako ] && mark_mako=' (current)' || mark_swaync=' (current)'
     echo "Notification daemon:"
-    echo "  1) swaync  pauses on hover, notification center with history (default)"
-    echo "  2) mako    minimal and lighter; Super+Ctrl+N brings back the last one"
+    echo "  1) swaync  pauses on hover, notification center with history$mark_swaync"
+    echo "  2) mako    minimal and lighter; Super+Ctrl+N brings back the last one$mark_mako"
     read -rp "Choose [1/2]: " ans
-    [ "$ans" = 2 ] && notif=mako || notif=swaync
+    case $ans in 1) notif=swaync ;; 2) notif=mako ;; *) notif=$cur ;; esac
     chosen_notifications=$notif
 fi
 [ -n "$notif" ] || notif=$(current_notifications)

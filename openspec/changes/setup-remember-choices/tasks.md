@@ -9,7 +9,7 @@
 ## 2. Resolution
 - [x] 2.1 Set `grub_file=/etc/default/grub` once near the top (one line, so 4.2 can point it elsewhere). Current-state helpers: notifications (`rpm -q mako` and `rpm -q SwayNotificationCenter`), boot menu (`grep -qx GRUB_TIMEOUT_STYLE=menu "$grub_file"`), boot remember (`grep -qx GRUB_SAVEDEFAULT=true "$grub_file"`); every helper reads `"$grub_file"`, never the literal path; a missing grub file reads as hidden/no
 - [x] 2.2 Resolve each key in the order flag > saved > prompt > current state > default (design.md)
-- [ ] 2.3 Notification prompt: only on a TTY with no flag and no saved value; Enter picks the current state, labelled `(current)`
+- [x] 2.3 Notification prompt: only on a TTY with no flag and no saved value; Enter picks the current state, labelled `(current)`
 - [ ] 2.4 Boot prompts: only on a TTY, with no flag and no saved value, and when `other_os` finds another OS (so `os-prober` is skipped when a value is saved); the remember sub-prompt is skipped when `--boot-remember` is given or saved; Enter picks the current state
 - [ ] 2.5 Call `save_choices` after resolution, before `sudo bash scripts/system.sh`
 - [ ] 2.6 Build the forwarded arguments: `rest`, then `--notifications=`, `--boot-menu=`, `--boot-remember=` always, `--gaming`/`--no-gaming` when set, `--cursors=` when set and not `none`; pass the same list to system.sh and user.sh
