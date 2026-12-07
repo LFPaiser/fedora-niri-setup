@@ -110,6 +110,9 @@ systemctl --user daemon-reload 2>/dev/null &&
     systemctl --user enable waybar.service "$notif.service" swayidle.service cliphist.service ||
     echo "  no user session bus: run 'systemctl --user enable waybar $notif swayidle cliphist' after login"
 
+step "Check niri config"
+try "niri validate" niri validate
+
 step "Font: JetBrainsMono Nerd Font"
 font_dir=~/.local/share/fonts/JetBrainsMonoNerd
 if [ ! -d "$font_dir" ]; then
@@ -385,9 +388,6 @@ if [ ! -d "$ORCA_DIR/.git" ]; then
     git clone -q https://github.com/Umbra-Productions-Development/Orca.git "$ORCA_DIR"
 fi
 (cd "$ORCA_DIR" && ./install.sh)
-
-step "Check niri config"
-niri validate
 
 step "User part done"
 echo "Weather in the bar defaults to Liberdade, São Paulo. To use your city, create"
