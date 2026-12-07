@@ -6,7 +6,7 @@
 - [x] 1.3 Move "Check niri config" right after it and run `niri validate` through `try`
 
 ## 2. Wrap optional steps
-- [ ] 2.1 Extra cursors: replace the `|| echo` with `try`
+- [x] 2.1 Extra cursors: replace the `|| echo` with `try`
 - [ ] 2.2 Font: extract into a temp dir, move to `$font_dir` only on success, wrapped in `try`; `fc-cache` stays outside
 - [ ] 2.3 awww build and Waypaper venv/pip: each its own `try` function
 - [ ] 2.4 mise (installer + `mise install -y`)

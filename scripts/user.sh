@@ -130,7 +130,7 @@ printf '[Icon Theme]\nInherits=Layan-White-Umbra\n' > ~/.icons/default/index.the
 
 if [ -n "$cursors" ]; then
     step "Extra cursors: $cursors"
-    bash "$here/scripts/cursors.sh" "$cursors" || echo "  some extra cursors failed: re-run scripts/cursors.sh $cursors"
+    try "extra cursors" bash "$here/scripts/cursors.sh" "$cursors"
 fi
 
 step "Wallpaper: Umbra + awww + Waypaper"
