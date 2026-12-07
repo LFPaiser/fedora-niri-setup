@@ -365,43 +365,52 @@ EOF
 fi
 
 step "herdr (terminal workspace manager for coding agents)"
-if ! command -v herdr >/dev/null; then
-    fetch -o ~/.local/bin/herdr "https://github.com/herdrdev/herdr/releases/latest/download/herdr-linux-$(uname -m)"
-    chmod 755 ~/.local/bin/herdr
-fi
+install_herdr() {
+    if ! command -v herdr >/dev/null; then
+        fetch -o ~/.local/bin/herdr "https://github.com/herdrdev/herdr/releases/latest/download/herdr-linux-$(uname -m)"
+        chmod 755 ~/.local/bin/herdr
+    fi
+}
+try "herdr" install_herdr
 
 # The "sistema" workspace can use the 3D spinning logo (--logo-type spin), new in fastfetch
 # 2.69. Until Fedora ships that, use upstream's build in ~/.local (ahead of /usr/bin in PATH);
 # once Fedora's is new enough, drop the local copy and use the official package again.
 FASTFETCH_MIN=2.69
 step "fastfetch >= $FASTFETCH_MIN"
-sys_ff=$(rpm -q --qf '%{VERSION}' fastfetch 2>/dev/null || echo 0)
-if [ "$(printf '%s\n' "$FASTFETCH_MIN" "$sys_ff" | sort -V | head -1)" = "$FASTFETCH_MIN" ]; then
-    if [ -d ~/.local/opt/fastfetch ]; then
-        echo "  Fedora's fastfetch $sys_ff is new enough: removing the upstream copy"
-        rm -rf ~/.local/opt/fastfetch ~/.local/bin/fastfetch
+install_fastfetch() {
+    sys_ff=$(rpm -q --qf '%{VERSION}' fastfetch 2>/dev/null || echo 0)
+    if [ "$(printf '%s\n' "$FASTFETCH_MIN" "$sys_ff" | sort -V | head -1)" = "$FASTFETCH_MIN" ]; then
+        if [ -d ~/.local/opt/fastfetch ]; then
+            echo "  Fedora's fastfetch $sys_ff is new enough: removing the upstream copy"
+            rm -rf ~/.local/opt/fastfetch ~/.local/bin/fastfetch
+        fi
+    elif ! ~/.local/bin/fastfetch --version 2>/dev/null | grep -q .; then
+        echo "  Fedora has $sys_ff: installing upstream's latest release in ~/.local/opt/fastfetch"
+        tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+        fetch "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-$( [ "$(uname -m)" = aarch64 ] && echo aarch64 || echo amd64).tar.gz" |
+            tar -xz -C "$tmp"
+        rm -rf ~/.local/opt/fastfetch
+        mkdir -p ~/.local/opt
+        mv "$tmp"/fastfetch-linux-*/usr ~/.local/opt/fastfetch
+        ln -sf ~/.local/opt/fastfetch/bin/fastfetch ~/.local/bin/fastfetch
     fi
-elif ! ~/.local/bin/fastfetch --version 2>/dev/null | grep -q .; then
-    echo "  Fedora has $sys_ff: installing upstream's latest release in ~/.local/opt/fastfetch"
-    tmp_ff=$(mktemp -d)
-    fetch "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-$( [ "$(uname -m)" = aarch64 ] && echo aarch64 || echo amd64).tar.gz" |
-        tar -xz -C "$tmp_ff"
-    rm -rf ~/.local/opt/fastfetch && mkdir -p ~/.local/opt
-    mv "$tmp_ff"/fastfetch-linux-*/usr ~/.local/opt/fastfetch && rm -rf "$tmp_ff"
-    ln -sf ~/.local/opt/fastfetch/bin/fastfetch ~/.local/bin/fastfetch
-fi
+}
+try "fastfetch" install_fastfetch
 
 step "satty (screenshot annotation, Shift+Print)"
 # Not packaged by Fedora: upstream's release binary in ~/.local/bin. Re-run with
 # SATTY_UPDATE=1 to fetch the latest release again.
-if ! command -v satty >/dev/null || [ -n "${SATTY_UPDATE:-}" ]; then
-    tmp=$(mktemp -d)
-    fetch https://github.com/Satty-org/Satty/releases/latest/download/satty-x86_64-unknown-linux-gnu.tar.gz |
-        tar -xz -C "$tmp"
-    install -Dm755 "$tmp/satty" ~/.local/bin/satty
-    install -Dm644 "$tmp/completions/satty.fish" ~/.config/fish/completions/satty.fish
-    rm -rf "$tmp"
-fi
+install_satty() {
+    if ! command -v satty >/dev/null || [ -n "${SATTY_UPDATE:-}" ]; then
+        tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+        fetch https://github.com/Satty-org/Satty/releases/latest/download/satty-x86_64-unknown-linux-gnu.tar.gz |
+            tar -xz -C "$tmp"
+        install -Dm755 "$tmp/satty" ~/.local/bin/satty
+        install -Dm644 "$tmp/completions/satty.fish" ~/.config/fish/completions/satty.fish
+    fi
+}
+try "satty" install_satty
 mkdir -p ~/Videos/Recordings
 
 step "Claude Code + Orca (stable checkout)"
