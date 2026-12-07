@@ -15,7 +15,7 @@
 - [x] 2.6 Build the forwarded arguments: `rest`, then `--notifications=`, `--boot-menu=`, `--boot-remember=` always, `--gaming`/`--no-gaming` when set, `--cursors=` when set and not `none`; pass the same list to system.sh and user.sh
 
 ## 3. Docs
-- [ ] 3.1 `setup.sh` header: say choices are saved to `~/.config/umbra/machine.conf` and re-used, flags override and update them, `--cursors=none` clears the cursor choice; drop "swaync when unattended"
+- [x] 3.1 `setup.sh` header: say choices are saved to `~/.config/umbra/machine.conf` and re-used, flags override and update them, `--cursors=none` clears the cursor choice; drop "swaync when unattended"
 - [ ] 3.2 `README.md`: §3 "Flags:" paragraph (README.md:118) gets the same facts, replacing "swaync when unattended"; §2 step 5 (README.md:78, "`setup.sh` asks instead") becomes "asks, unless already saved"; the notifications row of the features table (README.md:168, "asked when run in a terminal") becomes "asked once in a terminal, then saved"
 
 ## 4. Verification

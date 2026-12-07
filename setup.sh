@@ -4,9 +4,10 @@
 #   ./setup.sh --gaming      force gaming tools
 #   ./setup.sh --no-gaming   skip gaming tools
 #   --cursors=options|fun|all   also install extra cursor themes (scripts/cursors.sh);
-#                               the default cursor is always installed
+#                               the default cursor is always installed; --cursors=none
+#                               clears a saved cursor choice
 #   --notifications=swaync|mako notification daemon; asked when run in a terminal,
-#                               swaync when unattended. The other one is removed.
+#                               else the installed one is kept. The other one is removed.
 #   --boot-menu=hidden|show     GRUB menu: hidden (boots after 1 s, Esc shows it) or shown
 #                               every boot (5 s); asked only when another OS is installed
 #   --boot-remember=yes|no      boot the last chosen entry (e.g. Windows) next time;
@@ -14,6 +15,9 @@
 #   --godot[=VERSION] | --no-godot  Godot editor, official build in ~/.local (default:
 #                               latest stable); asked when run in a terminal, off when unattended
 #   --godot-templates           also Godot's export templates (~1 GB; asked with --godot)
+# Choices (flags and answers) are saved to ~/.config/umbra/machine.conf and re-used on
+# later runs, attended or not, without asking again. A flag overrides and updates the
+# saved value; edit or delete the file to change one by hand.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 grub_file=/etc/default/grub
