@@ -77,13 +77,14 @@ current_boot_remember() {
 # Write the chosen values (chosen_<key>: flag, prompt answer or already saved;
 # empty means not chosen) when they differ from the file. Atomic: temp file + mv.
 save_choices() {
-    local key var content tmp
+    local content tmp
     content=$(
         echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
-        for key in notifications boot_menu boot_remember gaming cursors; do
-            var=chosen_$key
-            [ -z "${!var}" ] || printf '%s=%s\n' "$key" "${!var}"
-        done
+        [ -z "$chosen_notifications" ] || echo "notifications=$chosen_notifications"
+        [ -z "$chosen_boot_menu" ] || echo "boot_menu=$chosen_boot_menu"
+        [ -z "$chosen_boot_remember" ] || echo "boot_remember=$chosen_boot_remember"
+        [ -z "$chosen_gaming" ] || echo "gaming=$chosen_gaming"
+        [ -z "$chosen_cursors" ] || echo "cursors=$chosen_cursors"
     )
     if [ -f "$conf" ]; then
         [ "$(cat "$conf")" = "$content" ] && return 0
@@ -97,17 +98,19 @@ save_choices() {
     mv "$tmp" "$conf"
 }
 
-notif=$flag_notifications
-if [ -z "$notif" ]; then
-    notif=swaync
-    if [ -t 0 ]; then
-        echo "Notification daemon:"
-        echo "  1) swaync  pauses on hover, notification center with history (default)"
-        echo "  2) mako    minimal and lighter; Super+Ctrl+N brings back the last one"
-        read -rp "Choose [1/2]: " ans
-        [ "$ans" = 2 ] && notif=mako
-    fi
+# Each choice: flag, then saved, then the prompt (TTY only), then the current
+# state, then today's default. chosen_<key> holds what gets saved.
+notif=${flag_notifications:-$saved_notifications}
+chosen_notifications=$notif
+if [ -z "$notif" ] && [ -t 0 ]; then
+    echo "Notification daemon:"
+    echo "  1) swaync  pauses on hover, notification center with history (default)"
+    echo "  2) mako    minimal and lighter; Super+Ctrl+N brings back the last one"
+    read -rp "Choose [1/2]: " ans
+    [ "$ans" = 2 ] && notif=mako || notif=swaync
+    chosen_notifications=$notif
 fi
+[ -n "$notif" ] || notif=$(current_notifications)
 
 case " $* " in
     *" --godot "*|*" --godot="*|*" --no-godot "*) ;;
@@ -130,20 +133,35 @@ other_os() {
     efibootmgr -v 2>/dev/null | grep -oiE '\\EFI\\[^\\]+\\' | grep -viqE '\\EFI\\(fedora|BOOT)\\' && return
     command -v os-prober >/dev/null && [ -n "$(sudo os-prober 2>/dev/null)" ]
 }
-boot_menu=$flag_boot_menu
-boot_remember=$flag_boot_remember
+boot_menu=${flag_boot_menu:-$saved_boot_menu}
+boot_remember=${flag_boot_remember:-$saved_boot_remember}
+chosen_boot_menu=$boot_menu
+chosen_boot_remember=$boot_remember
 if [ -z "$boot_menu" ] && [ -t 0 ] && other_os; then
     echo "Another operating system was found. GRUB boot menu:"
     echo "  1) hidden  boots Fedora after 1 s; press Esc right after power-on for the menu (default)"
     echo "  2) show    the menu appears every boot, 5 s to choose"
     read -rp "Choose [1/2]: " ans
     [ "$ans" = 2 ] && boot_menu=show || boot_menu=hidden
+    chosen_boot_menu=$boot_menu
     if [ -z "$boot_remember" ]; then
         echo "Remember the last choice? (if you booted Windows, it boots by default next time)"
         read -rp "  [y/N]: " ans
         case $ans in [yYsS]*) boot_remember=yes ;; *) boot_remember=no ;; esac
+        chosen_boot_remember=$boot_remember
     fi
 fi
+[ -n "$boot_menu" ] || boot_menu=$(current_boot_menu)
+[ -n "$boot_remember" ] || boot_remember=$(current_boot_remember)
+
+# No current state for these: unset leaves system.sh's hardware auto-detect
+# (gaming) and no extra cursors. --cursors=none clears a saved choice.
+chosen_gaming=${flag_gaming:-$saved_gaming}
+case $flag_cursors in
+    none) chosen_cursors='' ;;
+    '') chosen_cursors=$saved_cursors ;;
+    *) chosen_cursors=$flag_cursors ;;
+esac
 
 args=("${rest[@]}" "--notifications=$notif")
 [ -n "$boot_menu" ] && args+=("--boot-menu=$boot_menu")
