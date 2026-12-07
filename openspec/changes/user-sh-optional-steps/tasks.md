@@ -8,7 +8,7 @@
 ## 2. Wrap optional steps
 - [x] 2.1 Extra cursors: replace the `|| echo` with `try`
 - [x] 2.2 Font: extract into a temp dir, move to `$font_dir` only on success, wrapped in `try`; `fc-cache` stays outside
-- [ ] 2.3 awww build and Waypaper venv/pip: each its own `try` function
+- [x] 2.3 awww build and Waypaper venv/pip: each its own `try` function
 - [ ] 2.4 mise (installer + `mise install -y`)
 - [ ] 2.5 fisher: replace the ad-hoc fallback messages with `try` (temp file still removed)
 - [ ] 2.6 mpv uosc + thumbfast; thumbfast downloads to a temp file and is `mv`d into place only on success

@@ -154,19 +154,24 @@ fi
 # ".current" is what the lock screen shows; Waypaper re-points it on every change.
 [ -e ~/Pictures/Wallpapers/.current ] || ln -s ~/Pictures/Wallpapers/umbra-construction-v2.png ~/Pictures/Wallpapers/.current
 # awww (successor of swww) draws the wallpaper; not packaged, so build it.
-if ! command -v awww-daemon >/dev/null; then
-    tmp=$(mktemp -d)
+install_awww() {
+    ! command -v awww-daemon >/dev/null || return 0
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
     git clone -q --depth 1 https://codeberg.org/LGFae/awww.git "$tmp/awww"
-    (cd "$tmp/awww" && cargo build --release --locked -q)
+    cd "$tmp/awww"   # the step's own subshell
+    cargo build --release --locked -q
     install -m 755 "$tmp/awww/target/release/awww" "$tmp/awww/target/release/awww-daemon" ~/.local/bin/
-    rm -rf "$tmp"
-fi
+}
+try "awww" install_awww
 # Waypaper: wallpaper picker GUI (Super+Shift+W), in its own venv.
-if [ ! -x ~/.local/share/waypaper-venv/bin/waypaper ]; then
-    python3 -m venv --system-site-packages ~/.local/share/waypaper-venv
-    ~/.local/share/waypaper-venv/bin/pip install -q waypaper
-fi
-ln -sf ~/.local/share/waypaper-venv/bin/waypaper ~/.local/bin/waypaper
+install_waypaper() {
+    if [ ! -x ~/.local/share/waypaper-venv/bin/waypaper ]; then
+        python3 -m venv --system-site-packages ~/.local/share/waypaper-venv
+        ~/.local/share/waypaper-venv/bin/pip install -q waypaper
+    fi
+    ln -sf ~/.local/share/waypaper-venv/bin/waypaper ~/.local/bin/waypaper
+}
+try "waypaper" install_waypaper
 
 step "Icons: Papirus-Dark with violet folders"
 # A user icon theme on top of Papirus-Dark that only recolours the folders.
