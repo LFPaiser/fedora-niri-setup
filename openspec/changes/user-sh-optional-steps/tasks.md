@@ -18,7 +18,7 @@
 - [x] 2.10 Check that no wrapped function sets a variable used after it (subshell)
 
 ## 3. Summary
-- [ ] 3.1 Call `report_failed` as the last line, after the "User part done" note
+- [x] 3.1 Call `report_failed` as the last line, after the "User part done" note
 
 ## 4. Verification
 - [ ] 4.1 `orca-lc gate` passes (shellcheck -S error on all shell scripts); `shellcheck scripts/user.sh` adds no new warnings over main

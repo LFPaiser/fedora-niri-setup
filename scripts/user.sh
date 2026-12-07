@@ -436,3 +436,4 @@ try "orca" install_orca
 step "User part done"
 echo "Weather in the bar defaults to Liberdade, São Paulo. To use your city, create"
 echo "~/.config/waybar/weather.local (see the top of ~/.config/waybar/scripts/weather.sh)."
+report_failed
