@@ -36,10 +36,13 @@ prepare_gitconfig() { # ~/.gitconfig takes --global writes; rescue what landed i
     [ -e "$HOME/.gitconfig" ] && return 0
     touch "$HOME/.gitconfig"
     [ -f "$xdg" ] || return 0
+    # -z prints each entry as key\nvalue\0; a valueless key (bare `useHttpPath`,
+    # implicit true) has no \n, so it is copied as true, while `helper =` stays
+    # empty. --get-regexp exits 1 on no match: `|| true` keeps pipefail quiet.
     { git config --file "$xdg" -z --get-regexp '^(user|credential)\.' || true; } |
         while IFS= read -r -d '' entry; do
             key=${entry%%$'\n'*}; value=${entry#*$'\n'}
-            [ "$value" = "$entry" ] && value=
+            [ "$value" = "$entry" ] && value=true
             git config --file "$HOME/.gitconfig" --add "$key" "$value"
         done
 }

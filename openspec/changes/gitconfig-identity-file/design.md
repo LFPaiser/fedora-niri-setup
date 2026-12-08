@@ -21,17 +21,22 @@ prepare_gitconfig() { # ~/.gitconfig takes --global writes; rescue what landed i
     [ -e "$HOME/.gitconfig" ] && return 0
     touch "$HOME/.gitconfig"
     [ -f "$xdg" ] || return 0
+    # -z prints each entry as key\nvalue\0; a valueless key (bare `useHttpPath`,
+    # implicit true) has no \n, so it is copied as true, while `helper =` stays
+    # empty. --get-regexp exits 1 on no match: `|| true` keeps pipefail quiet.
     { git config --file "$xdg" -z --get-regexp '^(user|credential)\.' || true; } |
         while IFS= read -r -d '' entry; do
             key=${entry%%$'\n'*}; value=${entry#*$'\n'}
-            [ "$value" = "$entry" ] && value=
+            [ "$value" = "$entry" ] && value=true
             git config --file "$HOME/.gitconfig" --add "$key" "$value"
         done
 }
 ```
 
 - `-z` output is `key\nvalue\0`; a key with no value has no newline, hence
-  the `[ "$value" = "$entry" ]` case. `gh`'s empty `helper =` reset line is kept
+  the `[ "$value" = "$entry" ]` case. Such a key (a bare `useHttpPath`) is an
+  implicit boolean true, so it is copied as `true`; copying it as `key =`
+  would make git read it as false. `gh`'s empty `helper =` reset line is kept
   and stays before `helper = !gh auth git-credential`, so the credential chain
   is unchanged.
 - `--get-regexp` exits 1 when nothing matches; in a pipe under `pipefail`
