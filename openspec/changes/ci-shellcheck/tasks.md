@@ -10,7 +10,7 @@
 - [x] 2.3 `ci/shellcheck.sh` exits 0
 
 ## 3. Workflow
-- [ ] 3.1 Add `.github/workflows/check.yml` as in design.md (triggers, `permissions: contents: read`, pinned v0.11.0 with SHA-256 check, `ci/shellcheck.sh -f gcc`)
+- [x] 3.1 Add `.github/workflows/check.yml` as in design.md (triggers, `permissions: contents: read`, pinned v0.11.0 with SHA-256 check, `ci/shellcheck.sh -f gcc`)
 - [ ] 3.2 Lint the workflow with `actionlint` if installed; otherwise note that it was reviewed by eye
 
 ## 4. Verify
