@@ -18,4 +18,4 @@
 - [x] 3.2 Delete the `#urlbar, #searchbar` rule
 - [x] 3.3 Add a one-line comment above `menupopup, panel` saying Firefox redefines the panel tokens there (`global/popup.css:12-15`)
 - [x] 3.4 Header re-check command: send unzip's stderr to `/dev/null` and end with `rm -rf "$d"`; run it once from `dotfiles/firefox/chrome/` and confirm every count is non-zero and no temp dir is left
-- [ ] 3.5 `orca-lc gate` passes
+- [x] 3.5 `orca-lc gate` passes
