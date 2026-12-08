@@ -9,9 +9,10 @@
 - `tuned-ppd` provides `ppd-service` (the D-Bus API of power-profiles-daemon,
   used by `powerprofilesctl` and waybar's `power-profiles-daemon` module).
   `power-profiles-daemon` is not installed and nothing in the repo installs it.
-- Other units in `system.sh` are enabled without `--now` (`greetd`,
-  `umbra-vtrgb`); `tuned` does not touch the session, so starting it during the
-  run is safe.
+- `system.sh` enables session-facing units without `--now` (`greetd`,
+  `umbra-vtrgb`) and already starts others with it (`switcheroo-control` in the
+  GPU step); `tuned` does not touch the session, so starting it during the run
+  is safe, as with `switcheroo-control`.
 
 ## Approach
 
