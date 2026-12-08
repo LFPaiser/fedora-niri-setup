@@ -1,0 +1,62 @@
+name: Bug report
+description: Something is wrong or inconsistent on this desktop today.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of the setup is affected?
+      options:
+        - install
+        - niri
+        - waybar
+        - scripts
+        - shell
+        - theming
+        - audio
+        - docs
+        - ci
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      description: Where did you see it? Use `hw` only on real hardware.
+      options:
+        - VM
+        - HW
+    validations:
+      required: true
+  - type: input
+    id: fedora-version
+    attributes:
+      label: Fedora version
+      placeholder: "44"
+    validations:
+      required: true
+  - type: input
+    id: niri-version
+    attributes:
+      label: niri --version
+      placeholder: "niri 0.0.0"
+    validations:
+      required: false
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What is wrong, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste relevant output; remove secrets and personal data first.
+      render: shell
+    validations:
+      required: false

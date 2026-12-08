@@ -1,0 +1,48 @@
+name: Idea
+description: A new customization or tool for this desktop.
+title: "[Idea]: "
+labels: ["idea"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of the setup would this change?
+      options:
+        - install
+        - niri
+        - waybar
+        - scripts
+        - shell
+        - theming
+        - audio
+        - docs
+        - ci
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Target environment
+      description: Where should this work? `hw` means real hardware only.
+      options:
+        - VM
+        - HW
+        - both
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change, and why is it useful?
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How to verify
+      description: Which local or VM checks would show it works?
+    validations:
+      required: false
