@@ -44,6 +44,7 @@ build() {
     echo "xorriso failed to build the ISO" >&2
     exit 2
   fi
+  chmod 0644 "$tmp" # mktemp creates it 0600
   mv "$tmp" "$iso"
   trap - EXIT
   if ! check; then
