@@ -2,7 +2,7 @@
 
 ## 1. system.sh
 - [x] 1.1 Remove `tuned-ppd` from the desktop `dnf_install` list (`scripts/system.sh:82`)
-- [ ] 1.2 Add the `Power profiles: tuned + tuned-ppd` step right after the "Notifications" step, with the comment, `dnf_install tuned tuned-ppd` and `systemctl enable --now tuned tuned-ppd` (design.md)
+- [x] 1.2 Add the `Power profiles: tuned + tuned-ppd` step right after the "Notifications" step, with the comment, `dnf_install tuned tuned-ppd` and `systemctl enable --now tuned tuned-ppd` (design.md)
 
 ## 2. Verification
 - [ ] 2.1 `orca-lc gate` passes; `shellcheck scripts/system.sh` adds no new warnings over main

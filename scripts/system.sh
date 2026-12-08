@@ -92,6 +92,15 @@ else
     dnf_install mako; dnf -y remove SwayNotificationCenter || true
 fi
 
+step "Power profiles: tuned + tuned-ppd"
+# tuned-ppd serves the power-profiles-daemon API (powerprofilesctl, waybar).
+# Installed by name: it came in as a GNOME dependency once and `dnf remove gdm`
+# cleaned it up. Fedora's presets enable both units on install; enabling them
+# here keeps them on if a preset or a hand change says otherwise. In a VM tuned
+# picks the virtual-guest profile by itself.
+dnf_install tuned tuned-ppd
+systemctl enable --now tuned tuned-ppd
+
 step "Qt apps follow the Umbra palette (qt6ct)"
 dnf_install qt6ct
 
