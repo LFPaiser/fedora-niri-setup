@@ -7,7 +7,7 @@
 - [x] 1.4 `dotfiles/config/waybar/scripts/blueman.sh:7`: replace `setsid -f blueman-applet >/dev/null 2>&1` with `niri msg action spawn -- blueman-applet`
 
 ## 2. Static checks
-- [ ] 2.1 If `openspec/config.yaml` is missing on the branch, run `openspec init --tools none --no-animation .` and commit only what it adds under `openspec/`
+- [x] 2.1 If `openspec/config.yaml` is missing on the branch, run `openspec init --tools none --no-animation .` and commit only what it adds under `openspec/`
 - [ ] 2.2 `openspec validate waybar-clicks-outside-unit --strict` passes
 - [ ] 2.3 `orca-lc gate` passes (shellcheck covers blueman.sh)
 - [ ] 2.4 waybar parses the config: copy the repo's waybar dir into the session scratchpad, run `waybar -c <copy>/config.jsonc -s <copy>/style.css -l debug` for a few seconds, and confirm no JSON parse error (or reload the live bar after 3.1 and watch `journalctl --user -u waybar`)
