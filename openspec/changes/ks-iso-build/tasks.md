@@ -1,8 +1,8 @@
 # Tasks: ks-iso-build
 
 ## 1. OpenSpec
-- [ ] 1.1 Run `openspec init --tools none --no-animation .` at the repo root; commit only what it adds under `openspec/` (`config.yaml`, `specs/.gitkeep`, `changes/archive/.gitkeep`)
-- [ ] 1.2 `openspec validate ks-iso-build --strict` passes
+- [x] 1.1 Run `openspec init --tools none --no-animation .` at the repo root; commit only what it adds under `openspec/` (`config.yaml`, `specs/.gitkeep`, `changes/archive/.gitkeep`)
+- [x] 1.2 `openspec validate ks-iso-build --strict` passes
 
 ## 2. Script
 - [ ] 2.1 Add executable `scripts/build-ks-iso.sh` per design.md: build mode (temp file + `mv`, then self-check), `--check` mode (`xorriso -osirrox` extract + `cmp`, `diff -u` and rebuild hint on mismatch), missing-xorriso hint, usage, exit codes 0/1/2
