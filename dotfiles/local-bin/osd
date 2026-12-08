@@ -7,7 +7,7 @@
 #        a volume group (pipewire/pipewire.conf.d/60-volume-groups.conf)
 fifo="${XDG_RUNTIME_DIR:-/tmp}/wob.sock"
 
-show() { [ -p "$fifo" ] && echo "$1" > "$fifo"; }
+show() { [ -p "$fifo" ] || return 0; echo "$1" 3<>"$fifo" >&3; }
 
 volume() {
     wpctl get-volume "${1:-@DEFAULT_AUDIO_SINK@}" |
