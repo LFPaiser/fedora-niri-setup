@@ -44,7 +44,7 @@
 .tab-background:is([selected], [multiselected]) {
   outline: 1px solid var(--umbra-amber) !important;
 }
-#urlbar > .urlbar-background { background-color: var(--umbra-mantle) !important; border-color: var(--umbra-surface1) !important; }
+#urlbar > .urlbar-background { border-color: var(--umbra-surface1) !important; }
 #urlbar[focused] > .urlbar-background { border-color: var(--umbra-amber) !important; }
 #urlbar, #searchbar {
   --toolbar-field-background-color: var(--umbra-mantle) !important;
