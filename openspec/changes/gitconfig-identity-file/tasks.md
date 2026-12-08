@@ -9,7 +9,7 @@
 
 ## 3. Verification
 - [ ] 3.1 `orca-lc gate` passes; `shellcheck scripts/user.sh` adds no new warnings over main
-- [ ] 3.2 Stubbed harness in the session scratchpad: extract `install_file` and `prepare_gitconfig` from `scripts/user.sh` (`sed -n -e '/^install_file() {/,/^}/p' -e '/^prepare_gitconfig() {/,/^}/p'`), define `stamp`, and run under `set -euo pipefail` with a scratch `HOME`, each case doing `prepare_gitconfig` then `install_file dotfiles/config/git/config "$HOME/.config/git/config"`:
+- [x] 3.2 Stubbed harness in the session scratchpad: extract `install_file` and `prepare_gitconfig` from `scripts/user.sh` (`sed -n -e '/^install_file() {/,/^}/p' -e '/^prepare_gitconfig() {/,/^}/p'`), define `stamp`, and run under `set -euo pipefail` with a scratch `HOME`, each case doing `prepare_gitconfig` then `install_file dotfiles/config/git/config "$HOME/.config/git/config"`:
   - fresh HOME: afterwards `~/.gitconfig` exists; `git config --global user.name X` writes to `~/.gitconfig` (`--show-origin`) and leaves `~/.config/git/config` equal to the repo copy; a second round prints no `backed up …/git/config` and `user.name` is still X
   - migration: HOME with no `~/.gitconfig` and a managed file plus `[user]` and a `[credential "https://github.com"]` block (`helper =`, `helper = !/usr/bin/gh auth git-credential`): `~/.gitconfig` holds both user keys and both helpers in order; `~/.config/git/config` equals the repo copy
   - managed file with no `user.*`/`credential.*` and no `~/.gitconfig`: the script does not abort, `~/.gitconfig` is created empty
