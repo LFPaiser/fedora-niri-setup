@@ -40,3 +40,30 @@ extraction succeeded, and the thumbfast step SHALL only create
 - **WHEN** the JetBrainsMono Nerd Font download fails
 - **THEN** `~/.local/share/fonts/JetBrainsMonoNerd` does not exist afterwards
 - **AND** the next run downloads it again
+
+### Requirement: setup.sh reports what ran and what didn't
+`setup.sh` SHALL end with an install summary that lists whether system.sh
+completed, each user.sh step that ran, each failed optional step, and, when
+user.sh aborted, the step it stopped during. It SHALL print "All done" only
+when everything succeeded and SHALL exit non-zero otherwise.
+
+#### Scenario: Optional steps failed
+- **WHEN** setup.sh runs and user.sh finishes with failed optional steps
+- **THEN** the summary lists every user.sh step that ran and marks each failed step
+- **AND** it does not print "All done" and exits non-zero
+
+#### Scenario: user.sh aborts on a local step
+- **WHEN** user.sh stops on a failing local step
+- **THEN** the summary lists the steps that ran and says user.sh stopped during the last one and the steps after it did not run
+
+#### Scenario: system.sh fails
+- **WHEN** system.sh exits non-zero
+- **THEN** user.sh is not run and the summary says system.sh failed with its exit code and user.sh did not run
+
+#### Scenario: Everything succeeds
+- **WHEN** system.sh and user.sh both succeed
+- **THEN** the summary lists the user.sh steps and is followed by "All done" and exit 0
+
+#### Scenario: user.sh run on its own
+- **WHEN** user.sh runs without `SETUP_STATUS` set
+- **THEN** it writes no status file

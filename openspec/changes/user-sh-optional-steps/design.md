@@ -142,6 +142,54 @@ which are moved in only after extraction; awww checks `awww-daemon`, installed
 after the build; mise checks its binary; `git clone` removes a failed clone,
 so Orca's `.git` check retries.
 
+### setup.sh final report
+
+The user asked that setup.sh's final print say what ran and what didn't during
+the install. Today setup.sh runs `sudo bash scripts/system.sh` then
+`bash scripts/user.sh` under `set -e`, so a failure in either skips its
+"All done" line and nothing sums up the run.
+
+Mechanism: a status file, one line per event, written by user.sh only when
+setup.sh asks for it.
+
+- setup.sh: `status=$(mktemp)` with an EXIT trap removing it. It runs system.sh
+  as `sudo bash ... || sys_rc=$?`; only when `sys_rc` is 0 does it run
+  `SETUP_STATUS=$status bash scripts/user.sh ... || user_rc=$?`. Then it prints
+  the report and exits with the first non-zero status (0 when both are 0).
+- user.sh: `note() { [ -z "${SETUP_STATUS:-}" ] || printf '%s\t%s\n' "$1" "$2" >> "$SETUP_STATUS"; }`.
+  `step` calls `note step "$*"`; `try` calls `note failed "$name"` on a
+  failure; just before its last line, `report_failed`, the script calls
+  `note finished ""`. setup.sh's renderer stops reading at `finished`, so the
+  "Some steps failed" header that `report_failed` prints through `step` is not
+  listed as a step. Run on its own, user.sh writes nothing.
+- setup.sh's report (an awk over the file), for example:
+
+```
+==> Install summary
+system.sh: completed
+user.sh:
+  ran     Config files -> ~/.config
+  ran     Session services (systemd --user)
+  ...
+  ran     herdr (terminal workspace manager for coding agents)
+  FAILED  herdr
+  ...
+Not complete: fix the cause and re-run the command user.sh printed above.
+```
+
+  - each `step` line prints as `ran <header>`, each `failed` line as
+    `FAILED <name>` right under the step it belongs to;
+  - no `finished` line and `user_rc` non-zero: `user.sh stopped during the last
+    step above (exit N); the steps after it did not run`;
+  - system.sh failed: `system.sh: failed (exit N)` and `user.sh: not run`;
+  - everything succeeded: the summary, then today's "All done. Reboot ..."
+    line; otherwise `Not complete: ...` in its place. A user.sh that stopped
+    before its own summary gets `re-run ./setup.sh` instead.
+
+system.sh is not instrumented: it has no optional steps and stops on any
+failure, so "completed" or "failed (exit N)" is all it can report; listing its
+steps is a follow-up.
+
 ## Decisions
 
 - Move Session services and Check niri config right after the dotfiles step, before any network step — decided: propose (recommended; user delegated unattended run)
@@ -157,7 +205,9 @@ so Orca's `.git` check retries.
 - The summary header is neutral ("Some steps failed"); the re-run line is the absolute `$here/scripts/user.sh` plus the original arguments, printed with `%q` — decided: propose (recommended; proposal review suggestion)
 - The `DBUS_SESSION_BUS_ADDRESS` fallback export moves up with the session-services step — decided: propose (recommended; proposal review suggestion)
 - Wrapped step functions remove their temporary files with an EXIT trap set inside the step, and split `a && b` chains so every failure stops the step (fastfetch's `mv && rm`) — decided: propose (recommended; proposal review suggestion)
-- `setup.sh` is not changed; it stops after a failing user.sh, which now happens only after the summary — decided: propose (recommended; user delegated unattended run)
+- setup.sh's final print reports what ran and what didn't during the install (system.sh completed or failed, each user.sh step that ran, each failed step, where user.sh stopped), replacing "All done" unless everything succeeded — decided: user (setup.sh final print = what ran and what didn't)
+- Mechanism: setup.sh passes a temp status file to user.sh in `SETUP_STATUS`; user.sh appends `step`/`failed`/`finished` lines through a `note` helper (nothing when the variable is unset); setup.sh runs both scripts with `|| rc=$?`, renders the file with awk and exits with the first non-zero status — decided: propose (recommended; mechanism for the user's requirement)
+- system.sh is reported as one unit (completed / failed with exit code) and not instrumented; per-step reporting for it is a follow-up — decided: propose (recommended; keeps the change to user.sh and setup.sh)
 - No offline pre-check or skip-when-offline mode; `curl --retry 3` stays as is — decided: propose (recommended; user delegated unattended run)
 - Verification without a fresh install: gate + a scratch harness that extracts `try` from user.sh and drives it with stub steps, plus a static order check; the real `unshare -n` run is a manual check for the user — decided: propose (recommended; user delegated unattended run)
 

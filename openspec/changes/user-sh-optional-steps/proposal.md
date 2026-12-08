@@ -35,6 +35,13 @@ session and no hint of what to re-run.
 - Failed steps clean up their temporary files, and a failure anywhere in a
   wrapped step stops it (fastfetch's `mv ... && rm` is split).
 
+- `setup.sh` no longer stops silently on a failing system.sh or user.sh: its
+  final output reports what ran and what didn't during the install (each
+  user.sh step that ran, each failed step, where user.sh stopped if it
+  aborted, whether system.sh completed), then "All done" only when everything
+  succeeded. user.sh passes its steps to setup.sh through a status file
+  named by the `SETUP_STATUS` environment variable.
+
 ## Capabilities
 
 ### New Capabilities
@@ -43,7 +50,6 @@ session and no hint of what to re-run.
 
 ## Impact
 
-- `scripts/user.sh` only. `setup.sh` is unchanged: it still stops after a
-  non-zero user.sh, which now happens only after everything ran and the
-  summary was printed.
+- `scripts/user.sh` and `setup.sh`. `scripts/system.sh` is unchanged and is
+  reported as one unit.
 - No new dependencies; the gate (shellcheck -S error) covers the script.
