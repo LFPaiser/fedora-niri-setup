@@ -1,7 +1,7 @@
 # Tasks: osd-nonblocking-fifo
 
 ## 1. osd
-- [ ] 1.1 Replace `show()` in `dotfiles/local-bin/osd` with the read-write form from design.md: return 0 when `$fifo` is not a FIFO, otherwise open it with `3<>` and write `$1` to fd 3
+- [x] 1.1 Replace `show()` in `dotfiles/local-bin/osd` with the read-write form from design.md: return 0 when `$fifo` is not a FIFO, otherwise open it with `3<>` and write `$1` to fd 3
 
 ## 2. Verification
 - [ ] 2.1 `orca-lc gate` passes; `shellcheck dotfiles/local-bin/osd` adds no new warnings over main
