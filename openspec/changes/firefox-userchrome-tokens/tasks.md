@@ -17,5 +17,5 @@
 - [x] 3.1 Remove `background-color` from `#urlbar > .urlbar-background`; keep its `border-color` and the `#urlbar[focused] > .urlbar-background` rule (design.md, Selectors)
 - [x] 3.2 Delete the `#urlbar, #searchbar` rule
 - [x] 3.3 Add a one-line comment above `menupopup, panel` saying Firefox redefines the panel tokens there (`global/popup.css:12-15`)
-- [ ] 3.4 Header re-check command: send unzip's stderr to `/dev/null` and end with `rm -rf "$d"`; run it once from `dotfiles/firefox/chrome/` and confirm every count is non-zero and no temp dir is left
+- [x] 3.4 Header re-check command: send unzip's stderr to `/dev/null` and end with `rm -rf "$d"`; run it once from `dotfiles/firefox/chrome/` and confirm every count is non-zero and no temp dir is left
 - [ ] 3.5 `orca-lc gate` passes
