@@ -11,7 +11,7 @@ against.
 #### Scenario: names checked against the installed Firefox
 
 - **WHEN** the CSS files of `/usr/lib64/firefox/omni.ja` and `/usr/lib64/firefox/browser/omni.ja` are extracted and grepped for each non-`--umbra-` property set in `userChrome.css`
-- **THEN** each one has at least one `var(--name` match
+- **THEN** each one has at least one match for `var\(--name[,) ]`, anchored so that a name does not pass on a longer name's prefix
 - **AND** the header comment names Firefox 161
 
 ### Requirement: Umbra chrome without the AMO theme
