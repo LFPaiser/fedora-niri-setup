@@ -33,7 +33,7 @@
 
 ## 6. Verification of the install summary
 - [x] 6.1 `orca-lc gate` passes; `shellcheck setup.sh scripts/user.sh` adds no new warnings over main
-- [ ] 6.2 Stubbed check of setup.sh's summary: in the session scratchpad, copy setup.sh next to stub `scripts/system.sh` and `scripts/user.sh` (the stub user.sh extracts `note`, `step`, `try` and `report_failed` from the real user.sh with the same sed ranges as 4.3 and drives stub steps), with a `sudo` stub first in PATH that runs its arguments, stdin not a terminal so setup.sh asks nothing; run four cases (all ok; an optional step failing; user.sh aborting on a local step; system.sh failing) and assert the summary lines, "All done" only in the first case, and the exit status (0 only in the first)
+- [x] 6.2 Stubbed check of setup.sh's summary: in the session scratchpad, copy setup.sh next to stub `scripts/system.sh` and `scripts/user.sh` (the stub user.sh extracts `note`, `step`, `try` and `report_failed` from the real user.sh with the same sed ranges as 4.3 and drives stub steps), with a `sudo` stub first in PATH that runs its arguments, stdin not a terminal so setup.sh asks nothing; run four cases (all ok; an optional step failing; user.sh aborting on a local step; system.sh failing) and assert the summary lines, "All done" only in the first case, and the exit status (0 only in the first)
 - [ ] 6.3 user.sh run without `SETUP_STATUS` writes no status file (covered by the 4.3 harness with the variable unset)
 
 ## 7. OpenSpec project setup
