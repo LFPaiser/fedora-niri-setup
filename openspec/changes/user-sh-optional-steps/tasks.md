@@ -28,7 +28,7 @@
 
 ## 5. setup.sh install summary
 - [x] 5.1 user.sh: add the `note` helper next to `step`; `step` notes `step "$*"`, `try` notes `failed "$name"` on a failure, and the script notes `finished` right before the final `report_failed` call (design.md "setup.sh final report")
-- [ ] 5.2 setup.sh: create the status file (`mktemp`, removed by an EXIT trap); run system.sh with `|| sys_rc=$?`, and user.sh only when it succeeded, with `SETUP_STATUS="$status"` and `|| user_rc=$?`
+- [x] 5.2 setup.sh: create the status file (`mktemp`, removed by an EXIT trap); run system.sh with `|| sys_rc=$?`, and user.sh only when it succeeded, with `SETUP_STATUS="$status"` and `|| user_rc=$?`
 - [ ] 5.3 setup.sh: print the "Install summary" (system.sh line; user.sh `ran`/`FAILED` lines read up to `finished`; the stopped-during line when there is no `finished` and user.sh failed; `user.sh: not run` when system.sh failed), then "All done ..." only when both are 0, else the "Not complete" line; exit with the first non-zero status
 
 ## 6. Verification of the install summary

@@ -70,8 +70,16 @@ case " $* " in
         fi ;;
 esac
 
-sudo bash "$here/scripts/system.sh" "${args[@]}"
-bash "$here/scripts/user.sh" "${args[@]}"
+# user.sh writes what it ran and what failed into $status (see note() there); the
+# install summary at the end is rendered from it.
+status=$(mktemp); trap 'rm -f "$status"' EXIT
+sys_rc=0 user_rc=0
+sudo bash "$here/scripts/system.sh" "${args[@]}" || sys_rc=$?
+if [ "$sys_rc" -eq 0 ]; then
+    SETUP_STATUS="$status" bash "$here/scripts/user.sh" "${args[@]}" || user_rc=$?
+fi
+rc=$(( sys_rc ? sys_rc : user_rc ))
+[ "$rc" -eq 0 ] || exit "$rc"
 
 echo
 echo "All done. Reboot (or log out and back in) to start the themed niri session."
