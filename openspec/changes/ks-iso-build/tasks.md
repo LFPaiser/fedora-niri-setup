@@ -5,7 +5,7 @@
 - [x] 1.2 `openspec validate ks-iso-build --strict` passes
 
 ## 2. Script
-- [x] 2.1 Add executable `scripts/build-ks-iso.sh` per design.md: build mode (temp file + `mv`, then self-check), `--check` mode (`xorriso -osirrox` extract + `cmp`, `diff -u` and rebuild hint on mismatch), missing-xorriso hint, usage, exit codes 0/1/2
+- [x] 2.1 Add executable `scripts/build-ks-iso.sh` per design.md: build mode (temp file, self-check on the temp ISO, `mv` into place only on a match; one `EXIT` trap over a cleanup list), `--check` mode (`xorriso -osirrox` extract + `cmp`, `diff -u` and rebuild hint on mismatch), missing-xorriso hint, usage, exit codes 0/1/2
 - [x] 2.2 `shellcheck` on the script is clean (the gate runs `-S error`; aim for no warnings)
 
 ## 3. Rebuild

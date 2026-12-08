@@ -27,8 +27,11 @@ usage: scripts/build-ks-iso.sh [--check]
   exit 2 (both modes).
 - Build (no argument): `mktemp` in `$root` (same filesystem, so the `mv` is
   atomic), `xorriso -as mkisofs -V OEMDRV -J -r -o "$tmp" "$root/ks/ks.cfg"`,
-  `mv "$tmp" "$root/oemdrv-ks.iso"`; a trap removes the temp file on failure.
-  Then run the same comparison as `--check` and fail if it does not hold.
+  then run the same comparison as `--check` on the temp ISO; on a mismatch
+  print `built ISO does not match ks/ks.cfg` and exit 2, leaving
+  `oemdrv-ks.iso` untouched. Only on a match `mv "$tmp" "$root/oemdrv-ks.iso"`.
+- Temp files and directories from both modes go on one cleanup list, removed
+  by a single `EXIT` trap, interrupts included.
 - `--check`: `mktemp -d`, `xorriso -osirrox on -indev "$iso" -extract /ks.cfg
   "$tmpdir/ks.cfg"` (quiet), `cmp -s` against `ks/ks.cfg`. Equal → print
   `oemdrv-ks.iso is up to date`, exit 0. Different or missing → `diff -u`
