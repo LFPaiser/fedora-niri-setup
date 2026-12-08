@@ -73,6 +73,7 @@ fisher's temp file.
 | mise install + `mise install -y` | network |
 | fisher + `fisher update` | network |
 | mpv uosc + thumbfast | network |
+| Godot (`--godot`: latest-version lookup, editor, icon, MIME, export templates) | network; added on main after the proposal |
 | herdr | network |
 | fastfetch upstream build | network |
 | satty | network |

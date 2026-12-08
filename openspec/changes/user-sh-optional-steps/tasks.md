@@ -16,6 +16,7 @@
 - [x] 2.8 Claude Code installer and Orca clone + install.sh (two `try` entries)
 - [x] 2.9 In every wrapped function: a temp file/dir is removed by `trap 'rm -rf "$tmp"' EXIT` set right after creating it (font, awww, fisher, uosc, thumbfast, fastfetch, satty), and no command that can fail sits on the left of `&&`/`||`
 - [x] 2.10 Check that no wrapped function sets a variable used after it (subshell)
+- [x] 2.11 Godot (added on main after the proposal): `install_godot` in its own `try "godot"` entry, latest-version lookup inside the step, temp dir removed by the EXIT trap; icon and MIME fallbacks stay soft
 
 ## 3. Summary
 - [x] 3.1 Call `report_failed` as the last line, after the "User part done" note

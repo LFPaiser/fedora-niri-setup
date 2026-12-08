@@ -309,23 +309,20 @@ for app in htop kbd-layout-viewer5 gkbd-keyboard-display org.fcitx.Fcitx5 \
 done
 fc-cache -f >/dev/null   # fontconfig aliases (sans = Inter, mono = JetBrainsMono)
 
-if [ -n "$godot" ]; then
-    step "Godot (official build) + export templates: $godot_templates"
-    # The official build, not Flathub's: it reports "<version>.stable.official", which
-    # projects can pin, and it reaches external editors and SDKs without a sandbox.
-    # Each version lives in ~/.local/opt/godot/<version>; ~/.local/bin/godot points at the
-    # one installed last. Re-run with another --godot=VERSION to switch.
+# The official build, not Flathub's: it reports "<version>.stable.official", which
+# projects can pin, and it reaches external editors and SDKs without a sandbox.
+# Each version lives in ~/.local/opt/godot/<version>; ~/.local/bin/godot points at the
+# one installed last. Re-run with another --godot=VERSION to switch.
+install_godot() {
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
     if [ "$godot" = latest ]; then
         godot=$(fetch https://api.github.com/repos/godotengine/godot/releases/latest |
-            sed -n 's/.*"tag_name": *"\([^"]*\)-stable".*/\1/p' || true)
-        [ -n "$godot" ] || echo "  could not read the latest Godot version (offline?): skipped"
+            sed -n 's/.*"tag_name": *"\([^"]*\)-stable".*/\1/p')
+        [ -n "$godot" ] || { echo "  could not read the latest Godot version"; return 1; }
     fi
-fi
-if [ -n "$godot" ]; then
     gd_url=https://github.com/godotengine/godot/releases/download/$godot-stable
     gd_dir=~/.local/opt/godot/$godot
     if [ ! -x "$gd_dir/godot" ]; then
-        tmp=$(mktemp -d)
         fetch -o "$tmp/godot.zip" "$gd_url/Godot_v$godot-stable_linux.x86_64.zip"
         unzip -oq "$tmp/godot.zip" -d "$tmp"
         mkdir -p "$gd_dir"
@@ -337,7 +334,6 @@ if [ -n "$godot" ]; then
             install -Dm644 "$tmp/godot-mime.xml" ~/.local/share/mime/packages/org.godotengine.Godot.xml
             update-mime-database ~/.local/share/mime 2>/dev/null || true
         fi
-        rm -rf "$tmp"
     fi
     ln -sf "$gd_dir/godot" ~/.local/bin/godot
     mkdir -p ~/.local/share/applications
@@ -357,18 +353,17 @@ EOF
     # ~/.local/share/godot/export_templates/<version>.stable
     tpl_dir=~/.local/share/godot/export_templates/$godot.stable
     if [ "$godot_templates" = yes ] && [ ! -f "$tpl_dir/version.txt" ]; then
-        echo "  downloading the export templates (~1 GB)"
-        tmp=$(mktemp -d)
-        if fetch -o "$tmp/templates.tpz" "$gd_url/Godot_v$godot-stable_export_templates.tpz"; then
-            unzip -oq "$tmp/templates.tpz" -d "$tmp"
-            mkdir -p "$tpl_dir"
-            cp -a "$tmp"/templates/. "$tpl_dir"/
-        else
-            echo "  template download failed: re-run, or use Editor > Manage Export Templates"
-        fi
-        rm -rf "$tmp"
+        echo "  downloading the export templates (~1 GB; also Editor > Manage Export Templates)"
+        fetch -o "$tmp/templates.tpz" "$gd_url/Godot_v$godot-stable_export_templates.tpz"
+        unzip -oq "$tmp/templates.tpz" -d "$tmp"
+        mkdir -p "$tpl_dir"
+        cp -a "$tmp"/templates/. "$tpl_dir"/
     fi
     godot --headless --version 2>/dev/null | tail -n 1 | sed 's/^/  /'
+}
+if [ -n "$godot" ]; then
+    step "Godot (official build) + export templates: $godot_templates"
+    try "godot" install_godot
 fi
 
 step "herdr (terminal workspace manager for coding agents)"
