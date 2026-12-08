@@ -1,7 +1,7 @@
 # Tasks: power-profiles-tuned
 
 ## 1. system.sh
-- [ ] 1.1 Remove `tuned-ppd` from the desktop `dnf_install` list (`scripts/system.sh:82`)
+- [x] 1.1 Remove `tuned-ppd` from the desktop `dnf_install` list (`scripts/system.sh:82`)
 - [ ] 1.2 Add the `Power profiles: tuned + tuned-ppd` step right after the "Notifications" step, with the comment, `dnf_install tuned tuned-ppd` and `systemctl enable --now tuned tuned-ppd` (design.md)
 
 ## 2. Verification
