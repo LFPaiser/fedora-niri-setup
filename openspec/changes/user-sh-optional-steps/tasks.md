@@ -38,4 +38,4 @@
 
 ## 7. OpenSpec project setup
 - [x] 7.1 Run `openspec init --tools none --no-animation .` at the repo root (no AI-tool integrations; existing `openspec/changes/` is kept). Commit only what it adds: `openspec/config.yaml` (schema: spec-driven, comment-only template), `openspec/specs/.gitkeep`, `openspec/changes/archive/.gitkeep`; nothing outside `openspec/`
-- [ ] 7.2 `openspec validate user-sh-optional-steps --strict` still passes after the init
+- [x] 7.2 `openspec validate user-sh-optional-steps --strict` still passes after the init
