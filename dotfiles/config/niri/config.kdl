@@ -334,7 +334,6 @@ binds {
     Mod+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
     Mod+F { maximize-column; }
-    Mod+Shift+F { fullscreen-window; }
     Mod+Return hotkey-overlay-title="Tela cheia (sobre a barra)" { fullscreen-window; }
     Mod+Ctrl+F { expand-column-to-available-width; }
     Mod+C { center-column; }
