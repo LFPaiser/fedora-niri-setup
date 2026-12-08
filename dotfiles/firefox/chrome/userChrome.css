@@ -46,14 +46,6 @@
 }
 #urlbar > .urlbar-background { border-color: var(--umbra-surface1) !important; }
 #urlbar[focused] > .urlbar-background { border-color: var(--umbra-amber) !important; }
-#urlbar, #searchbar {
-  --toolbar-field-background-color: var(--umbra-mantle) !important;
-  --toolbar-field-background-color-focus: var(--umbra-crust) !important;
-  --toolbar-field-text-color: var(--umbra-text) !important;
-  --toolbar-field-text-color-focus: var(--umbra-text) !important;
-  --toolbar-field-border-color: var(--umbra-surface1) !important;
-  --toolbar-field-border-color-focus: var(--umbra-amber) !important;
-}
 menupopup, panel {
   --panel-background-color: var(--umbra-mantle) !important;
   --panel-text-color: var(--umbra-text) !important;
