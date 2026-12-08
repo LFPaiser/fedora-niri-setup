@@ -4,7 +4,7 @@
 - [x] 1.1 In `dotfiles/config/waybar/modules.jsonc`, prefix every command in design.md's "Wrapped" table with `niri msg action spawn -- `, keeping the rest of each string byte-for-byte (the `sh -c '...'` updates entry included)
 - [x] 1.2 Leave the "Unchanged" entries untouched; confirm with `grep -n 'on-click' modules.jsonc` that every on-click is either wrapped or in that list
 - [x] 1.3 Add the rule to the header comment of `modules.jsonc` (design.md "Rule comment")
-- [ ] 1.4 `dotfiles/config/waybar/scripts/blueman.sh:7`: replace `setsid -f blueman-applet >/dev/null 2>&1` with `niri msg action spawn -- blueman-applet`
+- [x] 1.4 `dotfiles/config/waybar/scripts/blueman.sh:7`: replace `setsid -f blueman-applet >/dev/null 2>&1` with `niri msg action spawn -- blueman-applet`
 
 ## 2. Static checks
 - [ ] 2.1 If `openspec/config.yaml` is missing on the branch, run `openspec init --tools none --no-animation .` and commit only what it adds under `openspec/`
