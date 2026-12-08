@@ -46,6 +46,7 @@ prepare_gitconfig() { # ~/.gitconfig takes --global writes; rescue what landed i
 
 fetch() { curl -fsSL --retry 3 "$@"; }
 
+prepare_gitconfig
 step "Config files -> ~/.config"
 render=$(mktemp); trap 'rm -f "$render"' EXIT
 (cd "$here/dotfiles/config" && find . -type f) | while read -r f; do
