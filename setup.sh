@@ -78,8 +78,32 @@ sudo bash "$here/scripts/system.sh" "${args[@]}" || sys_rc=$?
 if [ "$sys_rc" -eq 0 ]; then
     SETUP_STATUS="$status" bash "$here/scripts/user.sh" "${args[@]}" || user_rc=$?
 fi
-rc=$(( sys_rc ? sys_rc : user_rc ))
-[ "$rc" -eq 0 ] || exit "$rc"
+
+printf '\n\033[1;36m==> %s\033[0m\n' "Install summary"
+finished=
+grep -q '^finished'$'\t' "$status" && finished=1
+if [ "$sys_rc" -ne 0 ]; then
+    echo "system.sh: failed (exit $sys_rc)"
+    echo "user.sh: not run"
+else
+    echo "system.sh: completed"
+    echo "user.sh:"
+    # one line per step user.sh started, FAILED under the step it belongs to; the
+    # lines after "finished" are user.sh's own failure summary, not steps
+    awk -F'\t' '$1 == "finished" { exit }
+                $1 == "step"     { printf "  ran     %s\n", $2 }
+                $1 == "failed"   { printf "  FAILED  %s\n", $2 }' "$status"
+    if [ -z "$finished" ] && [ "$user_rc" -ne 0 ]; then
+        echo "user.sh stopped during the last step above (exit $user_rc); the steps after it did not run"
+    fi
+fi
 
 echo
-echo "All done. Reboot (or log out and back in) to start the themed niri session."
+if [ "$sys_rc" -eq 0 ] && [ "$user_rc" -eq 0 ]; then
+    echo "All done. Reboot (or log out and back in) to start the themed niri session."
+elif [ "$sys_rc" -eq 0 ] && [ -n "$finished" ]; then
+    echo "Not complete: fix the cause and re-run the command user.sh printed above."
+else
+    echo "Not complete: fix the cause and re-run ./setup.sh."
+fi
+exit $(( sys_rc ? sys_rc : user_rc ))
