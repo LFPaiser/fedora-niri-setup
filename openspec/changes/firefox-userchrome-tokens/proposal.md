@@ -23,16 +23,17 @@ The issue was written against Firefox 160; the installed package is now
 - Every override uses a token Firefox 161 still reads (table in design.md).
   The full set stays, including what the AMO theme also sets, so the toolbar,
   URL bar and panels keep Umbra colours with the theme off.
-- Tokens Firefox redefines below `:root` are also set where Firefox defines
-  them: panel tokens on `menupopup, panel`, URL-bar field tokens on `#urlbar`
-  and `#searchbar`.
+- Panel tokens, which Firefox redefines below `:root`, are also set on
+  `menupopup, panel`. The URL-bar field tokens are read from `:root` in 161, so
+  they are set there only.
 - `--tab-loading-fill` is dropped (no successor; the theme's `tab_loading`
   covers it).
 - The local palette names follow `waybar/colors.css`: `--umbra-violet` →
   `--umbra-surface1`, `--umbra-surface` → `--umbra-surface0`, `--umbra-sub` →
   `--umbra-subtext`, `--umbra-gold` → `--umbra-amber`.
 - The two URL-bar rules are retargeted from `#urlbar-background` (gone in 161)
-  to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background`.
+  to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background`,
+  and set only the border colour; the background comes from the field tokens.
 - The selected tab keeps its amber outline (selector rule); its background moves
   to the `--tab-background-color-selected` token.
 - A header comment names Firefox 161 as the version the token names were

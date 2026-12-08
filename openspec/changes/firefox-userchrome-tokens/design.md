@@ -18,10 +18,23 @@
 - Where tokens are defined: toolbox/toolbar tokens on `:root`
   (`design-system/toolbar.css`); tab tokens on `:root, :host`
   (`tabbrowser/tab.tokens.css`); panel tokens are redefined on
-  `:is(menupopup, panel)` (`global/popup.css:13`) and others; URL-bar field
-  tokens are redefined on `#searchbar:focus-within`, `.urlbar[in-page]`
-  (`urlbar.css:240-249`). A `:root` override does not reach an element that
-  redefines the token, so those groups are also set on their elements.
+  `:is(menupopup, panel):where(:not([type="arrow"]))` (`global/popup.css:12-15`),
+  so the panel group is also set on `menupopup, panel`. A `:root` override does
+  not reach an element that redefines the token.
+- URL-bar field tokens are not redefined on the toolbar URL bar or the search
+  bar: `.urlbar[focused], #searchbar:focus-within` (`urlbar.css:239-247`) sets
+  only `color-scheme`. `--urlbar-background-color(-focus)` resolve from
+  `--toolbar-field-background-color(-focus)` on `:root, :host`
+  (`urlbar.tokens.css:12-14`), and the border tokens on `.urlbar, #searchbar`
+  (`urlbar.css:118-122`) read `--toolbar-field-border-color(-focus)`, so the
+  `:root` overrides reach both. The only redefinition is `.urlbar[in-page]`
+  (`urlbar.css:249-267`, the in-page smartbar, which takes the page's
+  `--input-*` colours); it is out of scope.
+- `.urlbar-background` takes `--urlbar-background-color` and, under
+  `.urlbar:is([focused], [open])`, `--urlbar-background-color-focus`
+  (`urlbar.css:308-323`). Neither rule is `!important`, so an `!important`
+  `background-color` on `#urlbar > .urlbar-background` would hide the focus
+  colour.
 - `.tab-background` takes `background-color: var(--tab-background-color-selected)`
   when selected (`tabs.css:1075`).
 
@@ -66,9 +79,10 @@ keep their current values under the renamed palette variables.
 Selectors:
 
 - `:root` — palette and every token above.
-- `#urlbar, #searchbar` — the five `--toolbar-field-*` tokens again.
 - `menupopup, panel` — the three `--panel-*` tokens again (replaces the old
-  `--panel-background`/`--panel-color` rule).
+  `--panel-background`/`--panel-color` rule), with a one-line comment citing
+  `global/popup.css:12-15` as the reason.
+- No `#urlbar, #searchbar` rule: it would only repeat `:root` (see Context).
 - `.tab-background:is([selected], [multiselected])` — only
   `outline: 1px solid var(--umbra-amber) !important;` (the background now comes
   from the token).
@@ -76,13 +90,16 @@ Selectors:
   the old `#urlbar-background` rules, retargeted: in 161 the element is
   `<div class="urlbar-background"/>` with no id (`UrlbarInputBase.mjs:174`,
   styled at `urlbar.css:308`, and Firefox itself selects it as
-  `#urlbar > .urlbar-background` at `urlbar.css:1063`). Same declarations
-  (mantle background, surface1 border; amber border when focused), renamed
-  palette variables. They are what userChrome does beyond the theme API, and
+  `#urlbar > .urlbar-background` at `urlbar.css:1063`). They set only
+  `border-color` (surface1; amber when focused), renamed palette variables. The
+  background is left to the field tokens, so the bar is mantle unfocused and
+  crust focused. The rules are what userChrome does beyond the theme API, and
   they cover the border if `.urlbar-background` stops reading the field tokens.
 
 Header comment: palette source, "Token names checked against Firefox 161
-(`omni.ja` + `browser/omni.ja`)", and the one-line grep to re-check.
+(`omni.ja` + `browser/omni.ja`)", and the one-line grep to re-check. The
+command sends unzip's stderr to `/dev/null` (each `omni.ja` makes it warn about
+extra bytes; the counts are unaffected) and ends with `rm -rf "$d"`.
 
 ## Decisions
 
@@ -92,6 +109,9 @@ Header comment: palette source, "Token names checked against Firefox 161
 - Drop `--tab-loading-fill` with no replacement; no throbber selector rule — decided: user
 - Retarget the two `#urlbar-background` rules to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background` (the id is gone in 161) instead of dropping them and relying on the field tokens alone — decided: user
 - The `omni.ja` name check is a one-off verification task; a reusable checker script is a follow-up outside this ticket — decided: user
+- Review fix: drop `background-color` from `#urlbar > .urlbar-background` so the focused bar shows the crust focus token; keep both border-color rules — decided: user
+- Review fix: drop the `#urlbar, #searchbar` rule (no effect in 161, which redefines the field tokens only on `.urlbar[in-page]`); the in-page smartbar stays out of scope — decided: user
+- Review suggestions folded in: a comment on the panel rule citing `global/popup.css:12-15`; the header re-check command silences unzip's stderr and removes its temp dir — decided: propose
 
 ## Risks
 
