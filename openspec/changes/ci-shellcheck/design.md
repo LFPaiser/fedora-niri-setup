@@ -38,9 +38,16 @@ Orca gate (follow-up, see Decisions).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 git ls-files -z | while IFS= read -r -d '' f; do
-    [ -f "$f" ] && head -n1 "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)' && printf '%s\0' "$f"
+    # An if, not an && chain: the loop's status is its last command's, and
+    # under pipefail a non-matching last file would fail the pipeline.
+    if [ -f "$f" ] && head -n1 "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then
+        printf '%s\0' "$f"
+    fi
 done | xargs -0 -r shellcheck -S warning "$@"
 ```
+
+- The loop body is an `if`, not an `&&` chain: an `&&` chain fails the
+  pipeline under `pipefail` when the last file is not a shell script.
 
 - Same shebang regex as the current gate, so CI and the gate select the same
   files.
@@ -117,8 +124,9 @@ file and merge without conflict.
 
 - `ci/shellcheck.sh` locally exits 0 after the user.sh fixes, non-zero before.
 - Negative check without pushing: add a line with a known warning (e.g.
-  `x=$(false); local y=$(true)` in a function) to a scratch copy of a
-  tracked script, run `ci/shellcheck.sh`, see it fail and name SC2155; revert.
+  `x=$(false); local y=$(true)` in a function) to a tracked script, run
+  `ci/shellcheck.sh`, see it fail and name SC2155, then revert the script.
+  (An untracked scratch copy is never in `git ls-files`, so it is not checked.)
 - Workflow syntax: `actionlint` if available, else review by eye. The real
   green run is confirmed after the user pushes the branch (push is the
   user's call).
