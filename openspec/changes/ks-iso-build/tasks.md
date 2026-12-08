@@ -15,8 +15,8 @@
 - [x] 3.4 `scripts/build-ks-iso.sh --bogus` exits 2 with usage; running the script from another directory works
 
 ## 4. README
-- [ ] 4.1 §9: replace the inline `xorriso` command with `scripts/build-ks-iso.sh` and its `--check` mode (needs `xorriso`)
-- [ ] 4.2 File list at the top: add `scripts/build-ks-iso.sh` (VM only)
+- [x] 4.1 §9: replace the inline `xorriso` command with `scripts/build-ks-iso.sh` and its `--check` mode (needs `xorriso`)
+- [x] 4.2 File list at the top: add `scripts/build-ks-iso.sh` (VM only)
 
 ## 5. Gate
 - [ ] 5.1 `orca-lc gate` passes
