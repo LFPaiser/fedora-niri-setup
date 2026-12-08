@@ -246,7 +246,7 @@ gh auth login                             # uploads the key to GitHub
 | Super+1…9 | go to workspace · Super+Ctrl+1…9 move window there (Super+0 is "sistema") |
 | Super+U / Super+I | workspace down / up · Super+Tab previous workspace |
 | Super+R | cycle column width (⅓, ½, ⅔, full) |
-| Super+F / Super+Shift+F | maximize column / true fullscreen |
+| Super+F / Super+Shift+F (or Enter) | maximize column / true fullscreen (covers the bar; any app) |
 | Super+C | center column |
 | Super+- / Super+= | narrower / wider |
 | Super+V | float / tile window |
