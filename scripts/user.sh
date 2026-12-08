@@ -108,7 +108,8 @@ mkdir -p ~/Pictures/Screenshots ~/Pictures/Wallpapers
 # Session services and the gsettings calls below need the user bus, also when
 # DBUS_SESSION_BUS_ADDRESS is unset.
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "/run/user/$(id -u)/bus" ]; then
-    export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+    export DBUS_SESSION_BUS_ADDRESS
 fi
 
 step "Session services (systemd --user)"

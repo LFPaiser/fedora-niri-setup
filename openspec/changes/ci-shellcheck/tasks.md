@@ -5,7 +5,7 @@
 - [x] 1.2 Run it on the current tree: it reports exactly the two user.sh warnings (SC2155 line 113, SC2088 line 293) and exits non-zero
 
 ## 2. Fix the warnings
-- [ ] 2.1 `scripts/user.sh:113`: assign `DBUS_SESSION_BUS_ADDRESS`, then `export` it on its own line
+- [x] 2.1 `scripts/user.sh:113`: assign `DBUS_SESSION_BUS_ADDRESS`, then `export` it on its own line
 - [ ] 2.2 `scripts/user.sh:293`: add `# shellcheck disable=SC2088` with a reason on the line above the echo; printed text unchanged
 - [ ] 2.3 `ci/shellcheck.sh` exits 0
 
