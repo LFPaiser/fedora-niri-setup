@@ -5,7 +5,7 @@
 - [x] 1.2 Replace the `:root` overrides with the 161 tokens from the design.md table; drop `--tab-loading-fill`; keep the live tokens
 - [x] 1.3 Add the `#urlbar, #searchbar` rule (field tokens) and replace the `menupopup, panel` rule with the `--panel-*-color` tokens
 - [x] 1.4 Reduce `.tab-background:is([selected], [multiselected])` to the amber outline; retarget the two `#urlbar-background` rules to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background`, same declarations with the new palette names
-- [ ] 1.5 Header comment: palette source, "checked against Firefox 161", the re-check command
+- [x] 1.5 Header comment: palette source, "checked against Firefox 161", the re-check command
 
 ## 2. Verification
 - [ ] 2.1 `orca-lc gate` passes (no shell or Python files change)
