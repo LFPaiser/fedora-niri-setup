@@ -1,6 +1,7 @@
 name: Check links
 
-# Keep README/TODO links (including in-page anchors such as #7-customizing) honest.
+# Keep the links in every Markdown file (README, TODO, docs/, CANDIDATOS...)
+# honest, including in-page anchors such as #7-customizing.
 # The weekly run catches upstream URLs that move after a release.
 on:
   push:
@@ -17,12 +18,12 @@ jobs:
   lychee:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Check Markdown links and anchors
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --verbose --no-progress --include-fragments --exclude-path .git '**/*.md' '*.md'
+          args: --verbose --no-progress --include-fragments '**/*.md'
           fail: true
           jobSummary: true
