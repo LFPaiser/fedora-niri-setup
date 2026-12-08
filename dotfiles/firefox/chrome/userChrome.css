@@ -33,11 +33,10 @@
   --newtab-background-color: var(--umbra-base) !important;
 }
 .tab-background:is([selected], [multiselected]) {
-  background: var(--umbra-surface1) !important;
   outline: 1px solid var(--umbra-amber) !important;
 }
-#urlbar-background { background-color: var(--umbra-mantle) !important; border-color: var(--umbra-surface1) !important; }
-#urlbar[focused] #urlbar-background { border-color: var(--umbra-amber) !important; }
+#urlbar > .urlbar-background { background-color: var(--umbra-mantle) !important; border-color: var(--umbra-surface1) !important; }
+#urlbar[focused] > .urlbar-background { border-color: var(--umbra-amber) !important; }
 #urlbar, #searchbar {
   --toolbar-field-background-color: var(--umbra-mantle) !important;
   --toolbar-field-background-color-focus: var(--umbra-crust) !important;
