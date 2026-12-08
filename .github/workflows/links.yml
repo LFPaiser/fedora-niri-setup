@@ -1,0 +1,88 @@
+name: Check links
+
+# Keep the links in every Markdown file (README, TODO, docs/, CANDIDATOS...)
+# honest, including in-page anchors such as #7-customizing, plus the literal
+# download URLs in scripts/user.sh and scripts/system.sh (URLs built at run
+# time contain '$' and are excluded).
+# Pull requests check local files and anchors only (--offline), so an upstream
+# outage cannot fail an unrelated PR; push, manual and weekly runs also check
+# external URLs. The weekly run catches upstream URLs that move after a release;
+# when it fails, the report job opens an issue labelled link-check, or updates
+# the one already open.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Check links and anchors
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --verbose --no-progress --include-fragments
+            ${{ github.event_name == 'pull_request' && '--offline' || '' }}
+            --exclude '\$'
+            '**/*.md' scripts/user.sh scripts/system.sh
+          output: lychee/report.md
+          fail: true
+          jobSummary: true
+      - name: Keep the report for the issue
+        if: failure() && github.event_name == 'schedule'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lychee-report
+          path: lychee/report.md
+          retention-days: 7
+
+  report:
+    needs: lychee
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Fetch the report
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: lychee-report
+          path: lychee
+      - name: Open or update the link-check issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label=link-check
+          gh label create "$label" --color d73a4a --force \
+            --description 'Broken links found by the weekly link check'
+          body=$(mktemp)
+          {
+            printf 'The weekly link check failed: %s\n\n' "$RUN_URL"
+            if [ -f lychee/report.md ]; then
+              head -c 60000 lychee/report.md
+            else
+              echo 'No lychee report was produced; see the run log.'
+            fi
+          } > "$body"
+          number=$(gh issue list --state open --label "$label" --limit 1 \
+            --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$body"
+            gh issue comment "$number" --body "Still failing: $RUN_URL"
+          else
+            gh issue create --title 'Broken links found by the weekly link check' \
+              --label "$label" --body-file "$body"
+          fi
