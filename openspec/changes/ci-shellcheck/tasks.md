@@ -14,6 +14,6 @@
 - [x] 3.2 Lint the workflow with `actionlint` if installed; otherwise note that it was reviewed by eye
 
 ## 4. Verify
-- [ ] 4.1 Negative check: add a known warning (SC2155) to a tracked script, confirm `ci/shellcheck.sh` fails and names it, then revert without committing
+- [x] 4.1 Negative check: add a known warning (SC2155) to a tracked script, confirm `ci/shellcheck.sh` fails and names it, then revert without committing
 - [ ] 4.2 Run the Orca gate (`orca-lc gate`)
 - [ ] 4.3 Leave the green CI run for after the user pushes; note it in the report
