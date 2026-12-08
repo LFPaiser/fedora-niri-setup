@@ -31,6 +31,19 @@ install_file() { # src dst [mode]
     install -m "$mode" "$src" "$dst"
 }
 
+prepare_gitconfig() { # ~/.gitconfig takes --global writes; rescue what landed in the managed file
+    local xdg=$HOME/.config/git/config entry key value
+    [ -e "$HOME/.gitconfig" ] && return 0
+    touch "$HOME/.gitconfig"
+    [ -f "$xdg" ] || return 0
+    { git config --file "$xdg" -z --get-regexp '^(user|credential)\.' || true; } |
+        while IFS= read -r -d '' entry; do
+            key=${entry%%$'\n'*}; value=${entry#*$'\n'}
+            [ "$value" = "$entry" ] && value=
+            git config --file "$HOME/.gitconfig" --add "$key" "$value"
+        done
+}
+
 fetch() { curl -fsSL --retry 3 "$@"; }
 
 step "Config files -> ~/.config"
