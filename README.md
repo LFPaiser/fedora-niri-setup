@@ -202,6 +202,8 @@ gh auth login                             # uploads the key to GitHub
 | Office | **LibreOffice** (Flathub): Writer (documents), Calc (spreadsheets), Impress (presentations) |
 | Gaming (real HW) | Steam + Proton, GameMode, MangoHud, gamescope, Heroic, ProtonUp-Qt |
 
+**Docker and root equivalence.** The default install starts `docker` and adds the target user to the `docker` group (`scripts/system.sh`, "Development" step). Group membership lets any process started by that user launch a privileged container and become root without a password: it is effectively root access, and it bypasses the password prompt you expect from `sudo`. The same step installs rootless Podman, Toolbox and Distrobox, so prefer `podman` for everyday containers. If you do not need rootful Docker or Compose against the Docker daemon, remove the account from the `docker` group and log out and back in for the change to take effect.
+
 ## 6. Keyboard cheat sheet
 
 `Super` is the Windows key. **Super+/** shows the full list on screen.
