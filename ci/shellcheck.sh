@@ -3,5 +3,9 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 git ls-files -z | while IFS= read -r -d '' f; do
-    [ -f "$f" ] && head -n1 "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)' && printf '%s\0' "$f"
+    # An if, not an && chain: the loop's status is its last command's, and
+    # under pipefail a non-matching last file would fail the pipeline.
+    if [ -f "$f" ] && head -n1 "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then
+        printf '%s\0' "$f"
+    fi
 done | xargs -0 -r shellcheck -S warning "$@"

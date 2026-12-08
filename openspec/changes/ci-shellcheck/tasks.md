@@ -7,7 +7,7 @@
 ## 2. Fix the warnings
 - [x] 2.1 `scripts/user.sh:113`: assign `DBUS_SESSION_BUS_ADDRESS`, then `export` it on its own line
 - [x] 2.2 `scripts/user.sh:293`: add `# shellcheck disable=SC2088` with a reason on the line above the echo; printed text unchanged
-- [ ] 2.3 `ci/shellcheck.sh` exits 0
+- [x] 2.3 `ci/shellcheck.sh` exits 0
 
 ## 3. Workflow
 - [ ] 3.1 Add `.github/workflows/check.yml` as in design.md (triggers, `permissions: contents: read`, pinned v0.11.0 with SHA-256 check, `ci/shellcheck.sh -f gcc`)
