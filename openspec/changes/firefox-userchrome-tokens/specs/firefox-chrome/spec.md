@@ -22,7 +22,7 @@ URL bar and panels SHALL show the Umbra palette.
 #### Scenario: theme turned off
 
 - **WHEN** the Umbra theme is disabled in `about:addons` and Firefox is restarted with the profile's `chrome/userChrome.css` from this repo
-- **THEN** the tab strip is crust, the toolbar base, the URL bar mantle with a surface1 border and an amber border when focused
+- **THEN** the tab strip is crust, the toolbar base, the URL bar mantle with a surface1 border, and crust with an amber border when focused
 - **AND** menus and panels are mantle with cream text
 - **AND** the selected tab is surface1 with an amber outline
 
