@@ -4,7 +4,7 @@
 f="$HOME/.config/autostart/blueman.desktop"
 if [ -f "$f" ]; then
     rm -f "$f"
-    setsid -f blueman-applet >/dev/null 2>&1
+    niri msg action spawn -- blueman-applet
     notify-send -a Bluetooth "Blueman ligado" "O applet abre agora e a cada login."
 else
     mkdir -p "$(dirname "$f")"
