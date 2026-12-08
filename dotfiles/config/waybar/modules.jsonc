@@ -1,7 +1,7 @@
 // Module definitions shared by every preset. A preset includes this file and only
 // overrides what it changes (its config wins over keys defined here).
 {
-    "custom/launcher": { "format": "", "tooltip-format": "Apps (Super+A)", "on-click": "fuzzel" },
+    "custom/launcher": { "format": "", "tooltip-format": "Apps (Super+A)", "on-click": "niri msg action spawn -- fuzzel" },
 
     "niri/window": {
         "format": "{title}",
@@ -47,9 +47,9 @@
         "modules": [ { "type": "screenshare" } ]     // the mic has its own icon (custom/mic)
     },
 
-    "cpu":    { "format": "󰻠 {usage}%", "interval": 3, "on-click": "ghostty -e btop" },
+    "cpu":    { "format": "󰻠 {usage}%", "interval": 3, "on-click": "niri msg action spawn -- ghostty -e btop" },
     "memory": { "format": "󰍛 {percentage}%", "interval": 5,
-                "tooltip-format": "{used:0.1f} / {total:0.1f} GiB", "on-click": "ghostty -e btop" },
+                "tooltip-format": "{used:0.1f} / {total:0.1f} GiB", "on-click": "niri msg action spawn -- ghostty -e btop" },
     "disk":   { "format": "󰋊 {percentage_used}%", "path": "/", "interval": 60,
                 "tooltip-format": "{used} / {total} em /" },
     "temperature": { "format": " {temperatureC}°", "critical-threshold": 85, "interval": 5 },
@@ -60,10 +60,10 @@
         "format-icons": { "headphone": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
         "scroll-step": 5,
         "tooltip-format": "{desc}\n{volume}%\nmeio: volume por grupo / app",
-        "on-click": "pavucontrol",
+        "on-click": "niri msg action spawn -- pavucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
         // middle click: wiremix, volume per group (Media, Notifications, System, Calls) and per app
-        "on-click-middle": "ghostty --title=Volume -e wiremix"
+        "on-click-middle": "niri msg action spawn -- ghostty --title=Volume -e wiremix"
     },
 
     "network": {
@@ -77,8 +77,8 @@
         "tooltip-format-ethernet": "Cabo: {ifname}\n{ipaddr}\n {bandwidthDownBytes}   {bandwidthUpBytes}",
         "tooltip-format-disconnected": "Sem rede",
         "interval": 5,
-        "on-click": "~/.config/waybar/scripts/wifi-menu.sh",
-        "on-click-right": "ghostty --title=Rede -e nmtui"
+        "on-click": "niri msg action spawn -- ~/.config/waybar/scripts/wifi-menu.sh",
+        "on-click-right": "niri msg action spawn -- ghostty --title=Rede -e nmtui"
     },
 
     // no adapter: struck-through and dim · off: dim · on: lit · connected: amber
@@ -95,9 +95,9 @@
         "tooltip-format-no-controller": "Sem adaptador Bluetooth\n<small>clique direito: applet do Blueman liga/desliga</small>",
         "tooltip-format-connected": "{device_enumerate}",
         "tooltip-format-enumerate-connected": "{device_alias}",
-        "on-click": "blueman-manager",
+        "on-click": "niri msg action spawn -- blueman-manager",
         // Blueman's tray applet opens at login; right-click turns that off (and back on)
-        "on-click-right": "~/.config/waybar/scripts/blueman.sh"
+        "on-click-right": "niri msg action spawn -- ~/.config/waybar/scripts/blueman.sh"
     },
 
     // Hides itself when there is no backlight device (VMs, desktops).
@@ -131,8 +131,8 @@
         "return-type": "json",
         "interval": 1,
         "signal": 11,
-        "on-click": "~/.local/bin/record",
-        "on-click-right": "~/.local/bin/record region"
+        "on-click": "niri msg action spawn -- ~/.local/bin/record",
+        "on-click-right": "niri msg action spawn -- ~/.local/bin/record region"
     },
 
     // Microphone: muted (dim, crossed out) / on / in use by an app (red)
@@ -140,7 +140,7 @@
         "exec": "~/.config/waybar/scripts/mic.sh",
         "return-type": "json",
         "on-click": "~/.config/waybar/scripts/mic.sh toggle",
-        "on-click-right": "ghostty --title=Volume -e wiremix -v input",
+        "on-click-right": "niri msg action spawn -- ghostty --title=Volume -e wiremix -v input",
         "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ 5%+",
         "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"
     },
@@ -165,13 +165,13 @@
 
     "tray": { "icon-size": 16, "spacing": 8 },
 
-    "custom/power": { "format": "⏻", "tooltip-format": "Power menu (Super+P)", "on-click": "~/.local/bin/powermenu" },
+    "custom/power": { "format": "⏻", "tooltip-format": "Power menu (Super+P)", "on-click": "niri msg action spawn -- ~/.local/bin/powermenu" },
 
     // Custom modules (scripts in ~/.config/waybar/scripts)
     "custom/weather": {
         "exec": "~/.config/waybar/scripts/weather.sh",
         "return-type": "json", "interval": 900, "signal": 10,
-        "on-click": "ghostty --title=Clima -e ~/.config/waybar/scripts/weather.sh full",
+        "on-click": "niri msg action spawn -- ghostty --title=Clima -e ~/.config/waybar/scripts/weather.sh full",
         "on-click-right": "~/.config/waybar/scripts/weather.sh next"
     },
     "custom/uptime": {
@@ -181,18 +181,18 @@
     "custom/updates": {
         "exec": "~/.config/waybar/scripts/updates.sh",
         "return-type": "json", "interval": 3600, "signal": 9,
-        "on-click": "ghostty --title=Atualizações -e ~/.config/waybar/scripts/updates-pick.sh",
-        "on-click-right": "ghostty --title=Atualizações -e sh -c 'sudo dnf upgrade; pkill -RTMIN+9 waybar; printf \"Enter para fechar\"; read -r _'"
+        "on-click": "niri msg action spawn -- ghostty --title=Atualizações -e ~/.config/waybar/scripts/updates-pick.sh",
+        "on-click-right": "niri msg action spawn -- ghostty --title=Atualizações -e sh -c 'sudo dnf upgrade; pkill -RTMIN+9 waybar; printf \"Enter para fechar\"; read -r _'"
     },
     "custom/github": {
         "exec": "~/.config/waybar/scripts/github.sh",
         "return-type": "json", "interval": 300,
-        "on-click": "xdg-open https://github.com/notifications"
+        "on-click": "niri msg action spawn -- xdg-open https://github.com/notifications"
     },
     "custom/clipboard": {
         "exec": "~/.config/waybar/scripts/clipboard.sh",
         "return-type": "json", "interval": 30,
-        "on-click": "~/.config/waybar/scripts/clipboard.sh pick"
+        "on-click": "niri msg action spawn -- ~/.config/waybar/scripts/clipboard.sh pick"
     },
 
     // Groups used by faixa and solida (refinada and minimal define their own).
