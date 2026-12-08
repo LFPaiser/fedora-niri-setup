@@ -2,7 +2,7 @@
 
 ## 1. user.sh
 - [x] 1.1 Add `prepare_gitconfig` (design.md) next to `install_file` in `scripts/user.sh`, including the `|| true` on `--get-regexp` so no match cannot abort the script under `set -euo pipefail`
-- [ ] 1.2 Call `prepare_gitconfig` right before `step "Config files -> ~/.config"`
+- [x] 1.2 Call `prepare_gitconfig` right before `step "Config files -> ~/.config"`
 
 ## 2. Managed file
 - [ ] 2.1 Update the header comment of `dotfiles/config/git/config`: identity and credentials stay in `~/.gitconfig`, which scripts/user.sh creates and git reads after this file

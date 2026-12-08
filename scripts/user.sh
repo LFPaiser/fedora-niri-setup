@@ -92,6 +92,7 @@ report_failed() { # print failed steps and the re-run command; exit 1 if any
     exit 1
 }
 
+prepare_gitconfig
 step "Config files -> ~/.config"
 render=$(mktemp); trap 'rm -f "$render"' EXIT
 (cd "$here/dotfiles/config" && find . -type f) | while read -r f; do
