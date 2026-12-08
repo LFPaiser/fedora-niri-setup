@@ -5,7 +5,7 @@
 - [x] 1.2 Call `prepare_gitconfig` right before `step "Config files -> ~/.config"`
 
 ## 2. Managed file
-- [ ] 2.1 Update the header comment of `dotfiles/config/git/config`: identity and credentials stay in `~/.gitconfig`, which scripts/user.sh creates and git reads after this file
+- [x] 2.1 Update the header comment of `dotfiles/config/git/config`: identity and credentials stay in `~/.gitconfig`, which scripts/user.sh creates and git reads after this file
 
 ## 3. Verification
 - [ ] 3.1 `orca-lc gate` passes; `shellcheck scripts/user.sh` adds no new warnings over main
