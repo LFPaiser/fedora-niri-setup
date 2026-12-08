@@ -1,5 +1,7 @@
 // Module definitions shared by every preset. A preset includes this file and only
 // overrides what it changes (its config wins over keys defined here).
+// A click that opens a window, menu or terminal, or starts a long-running process, goes
+// through `niri msg action spawn --` so it lives outside waybar.service; instant commands run directly.
 {
     "custom/launcher": { "format": "", "tooltip-format": "Apps (Super+A)", "on-click": "niri msg action spawn -- fuzzel" },
 
