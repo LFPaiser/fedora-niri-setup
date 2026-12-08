@@ -1,0 +1,22 @@
+# Tasks: ks-iso-build
+
+## 1. OpenSpec
+- [ ] 1.1 Run `openspec init --tools none --no-animation .` at the repo root; commit only what it adds under `openspec/` (`config.yaml`, `specs/.gitkeep`, `changes/archive/.gitkeep`)
+- [ ] 1.2 `openspec validate ks-iso-build --strict` passes
+
+## 2. Script
+- [ ] 2.1 Add executable `scripts/build-ks-iso.sh` per design.md: build mode (temp file + `mv`, then self-check), `--check` mode (`xorriso -osirrox` extract + `cmp`, `diff -u` and rebuild hint on mismatch), missing-xorriso hint, usage, exit codes 0/1/2
+- [ ] 2.2 `shellcheck` on the script is clean (the gate runs `-S error`; aim for no warnings)
+
+## 3. Rebuild
+- [ ] 3.1 With xorriso installed, `scripts/build-ks-iso.sh --check` on the current ISO exits 1 and shows the alacritty/mako/loupe/wtype/qalculate diff
+- [ ] 3.2 Run `scripts/build-ks-iso.sh` and commit the new `oemdrv-ks.iso`
+- [ ] 3.3 `scripts/build-ks-iso.sh --check` exits 0; `7z x` of the ISO gives a `ks.cfg` that `cmp` finds identical to `ks/ks.cfg`, and the volume label is `OEMDRV`
+- [ ] 3.4 `scripts/build-ks-iso.sh --bogus` exits 2 with usage; running the script from another directory works
+
+## 4. README
+- [ ] 4.1 §9: replace the inline `xorriso` command with `scripts/build-ks-iso.sh` and its `--check` mode (needs `xorriso`)
+- [ ] 4.2 File list at the top: add `scripts/build-ks-iso.sh` (VM only)
+
+## 5. Gate
+- [ ] 5.1 `orca-lc gate` passes
