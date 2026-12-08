@@ -1,5 +1,6 @@
-# Git settings shared by every machine (identity and credentials stay in ~/.gitconfig,
-# which git reads after this file).
+# Git settings shared by every machine. Identity and credentials stay in ~/.gitconfig,
+# which scripts/user.sh creates and git reads after this file (so git config --global
+# and gh auth setup-git write there, not here).
 
 [init]
     defaultBranch = main
