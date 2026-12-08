@@ -1,13 +1,13 @@
 /* Umbra — from umbra-construction-v2.png */
 :root {
   --umbra-crust: #14031a; --umbra-mantle: #1c0624; --umbra-base: #26082f;
-  --umbra-surface: #3a1544; --umbra-violet: #57235a;
-  --umbra-text: #fdf0dc; --umbra-sub: #d9c4b8; --umbra-gold: #e0a050;
+  --umbra-surface0: #3a1544; --umbra-surface1: #57235a;
+  --umbra-text: #fdf0dc; --umbra-subtext: #d9c4b8; --umbra-amber: #e0a050;
 
   --toolbox-bgcolor: var(--umbra-crust) !important;
   --toolbox-bgcolor-inactive: var(--umbra-crust) !important;
   --toolbox-textcolor: var(--umbra-text) !important;
-  --toolbox-textcolor-inactive: var(--umbra-sub) !important;
+  --toolbox-textcolor-inactive: var(--umbra-subtext) !important;
   --toolbar-bgcolor: var(--umbra-base) !important;
   --toolbar-color: var(--umbra-text) !important;
   --tab-selected-bgcolor: var(--umbra-base) !important;
@@ -16,26 +16,26 @@
   --toolbar-field-focus-background-color: var(--umbra-crust) !important;
   --toolbar-field-color: var(--umbra-text) !important;
   --toolbar-field-focus-color: var(--umbra-text) !important;
-  --toolbar-field-focus-border-color: var(--umbra-gold) !important;
-  --urlbarView-highlight-background: var(--umbra-violet) !important;
+  --toolbar-field-focus-border-color: var(--umbra-amber) !important;
+  --urlbarView-highlight-background: var(--umbra-surface1) !important;
   --urlbarView-highlight-color: var(--umbra-text) !important;
   --arrowpanel-background: var(--umbra-mantle) !important;
   --arrowpanel-color: var(--umbra-text) !important;
-  --arrowpanel-border-color: var(--umbra-violet) !important;
+  --arrowpanel-border-color: var(--umbra-surface1) !important;
   --sidebar-background-color: var(--umbra-mantle) !important;
   --sidebar-text-color: var(--umbra-text) !important;
-  --focus-outline-color: var(--umbra-gold) !important;
-  --color-accent-primary: var(--umbra-gold) !important;
-  --button-primary-bgcolor: var(--umbra-gold) !important;
+  --focus-outline-color: var(--umbra-amber) !important;
+  --color-accent-primary: var(--umbra-amber) !important;
+  --button-primary-bgcolor: var(--umbra-amber) !important;
   --button-primary-color: var(--umbra-crust) !important;
-  --tab-loading-fill: var(--umbra-gold) !important;
-  --lwt-tab-line-color: var(--umbra-gold) !important;
+  --tab-loading-fill: var(--umbra-amber) !important;
+  --lwt-tab-line-color: var(--umbra-amber) !important;
   --newtab-background-color: var(--umbra-base) !important;
 }
 .tab-background:is([selected], [multiselected]) {
-  background: var(--umbra-violet) !important;
-  outline: 1px solid var(--umbra-gold) !important;
+  background: var(--umbra-surface1) !important;
+  outline: 1px solid var(--umbra-amber) !important;
 }
-#urlbar-background { background-color: var(--umbra-mantle) !important; border-color: var(--umbra-violet) !important; }
-#urlbar[focused] #urlbar-background { border-color: var(--umbra-gold) !important; }
+#urlbar-background { background-color: var(--umbra-mantle) !important; border-color: var(--umbra-surface1) !important; }
+#urlbar[focused] #urlbar-background { border-color: var(--umbra-amber) !important; }
 menupopup, panel { --panel-background: var(--umbra-mantle) !important; --panel-color: var(--umbra-text) !important; }

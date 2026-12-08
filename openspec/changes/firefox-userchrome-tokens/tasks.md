@@ -1,7 +1,7 @@
 # Tasks: firefox-userchrome-tokens
 
 ## 1. userChrome.css
-- [ ] 1.1 Rename the palette variables to `--umbra-surface0`, `--umbra-surface1`, `--umbra-subtext`, `--umbra-amber` and update every use (design.md, palette block)
+- [x] 1.1 Rename the palette variables to `--umbra-surface0`, `--umbra-surface1`, `--umbra-subtext`, `--umbra-amber` and update every use (design.md, palette block)
 - [ ] 1.2 Replace the `:root` overrides with the 161 tokens from the design.md table; drop `--tab-loading-fill`; keep the live tokens
 - [ ] 1.3 Add the `#urlbar, #searchbar` rule (field tokens) and replace the `menupopup, panel` rule with the `--panel-*-color` tokens
 - [ ] 1.4 Reduce `.tab-background:is([selected], [multiselected])` to the amber outline; retarget the two `#urlbar-background` rules to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background`, same declarations with the new palette names
