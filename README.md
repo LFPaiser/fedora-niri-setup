@@ -130,10 +130,11 @@ Pass flags to `./setup.sh`; set environment variables before running it.
 | `--boot-remember=` | `yes` \| `no` | Boot the last chosen entry next time; asked together with `--boot-menu` |
 | `--godot[=VERSION]`, `--no-godot` | version, e.g. `4.7.2` (default: latest stable) | Godot editor (official build); asked when run in a terminal, skipped when unattended. See below |
 | `--godot-templates` | flag | Also install Godot's export templates (~1 GB); asked together with `--godot` |
+| `--discord-phoenix`, `--no-discord-phoenix` | flags | Build and install **Discord Phoenix** (see [What you get](#5-what-you-get)); asked when run in a terminal, skipped when unattended |
 
 The choices you make for `--gaming`/`--no-gaming`, `--notifications`, `--cursors`, `--boot-menu` and
 `--boot-remember` (flags and answers) are saved to `~/.config/umbra/machine.conf` and re-used on
-later runs, attended or not, without asking again. A flag overrides and updates the saved value;
+later runs, attended or not, without asking again (Godot and Discord Phoenix are not saved). A flag overrides and updates the saved value;
 you can edit or delete the file.
 
 `--godot` installs the **Godot** game engine editor in `~/.local/opt/godot/<version>`, with
@@ -153,7 +154,7 @@ external editors and SDKs without a sandbox.
 `setup.sh` fetches code from the internet. Run it only on a network you trust.
 
 - **As root (`scripts/system.sh`):** package repositories (RPM Fusion, the Ghostty COPR, VS Code and Flathub) and their packages, plus the Layan cursor tarball from the `master` branch of `vinceliuice/Layan-cursors`.
-- **As your user (`scripts/user.sh`):** `https://mise.run` is piped to `sh` and `https://claude.ai/install.sh` is piped to `bash` (see [#297](https://github.com/LFPaiser/fedora-niri-setup/issues/297)). Release files are fetched from GitHub for JetBrainsMono Nerd Font, uosc, herdr, fastfetch and Satty, and `awww` is cloned from Codeberg; herdr is dropped into `~/.local/bin` without a checksum (see [#6](https://github.com/LFPaiser/fedora-niri-setup/issues/6)). Orca is cloned from GitHub and its `install.sh` is run.
+- **As your user (`scripts/user.sh`):** `https://mise.run` is piped to `sh` and `https://claude.ai/install.sh` is piped to `bash` (see [#297](https://github.com/LFPaiser/fedora-niri-setup/issues/297)). Release files are fetched from GitHub for JetBrainsMono Nerd Font, uosc, herdr, fastfetch and Satty, and `awww` is cloned from Codeberg; herdr is dropped into `~/.local/bin` without a checksum (see [#6](https://github.com/LFPaiser/fedora-niri-setup/issues/6)). Orca is cloned from GitHub and its `install.sh` is run. With `--discord-phoenix`, `Vendicated/DiscordPhoenixPatcher` is cloned from GitHub and run with Node, and it downloads Discord's client from Discord.
 
 To skip optional parts: `--no-gaming` skips the gaming tools, `--notifications=mako` picks mako instead of swaync, `--cursors=options|fun|all` adds extra cursor themes, and `ORCA_DIR` moves the Orca checkout. The default cursor theme is always installed.
 
@@ -222,6 +223,7 @@ gh auth login                             # uploads the key to GitHub
 | Video | full codecs (RPM Fusion ffmpeg), **mpv** with the uosc interface + thumbnails (Umbra colours, Inter font), yt-dlp (`mpv <youtube-url>` works) |
 | Browser | Firefox + uBlock Origin |
 | Office | **LibreOffice** (Flathub): Writer (documents), Calc (spreadsheets), Impress (presentations) |
+| Chat (opt-in) | **Discord Phoenix** (`setup.sh --discord-phoenix`; asked when run in a terminal): Discord's unreleased native client, downloaded from Discord and patched locally by [Vendicated/DiscordPhoenixPatcher](https://github.com/Vendicated/DiscordPhoenixPatcher) to remove its access gate and turn on Experiments. Not the regular Discord app, and modified clients break Discord's terms, so signing in carries some account risk. Patcher in `~/src/DiscordPhoenixPatcher`, app in `~/.local/opt/discord-phoenix` (launcher entry "Discord (Phoenix)"). It never updates itself: a daily timer runs `discord-phoenix-update check` and, when there is an update, shows an urgent notification rating the patcher change ✅ SAFE (patch code unchanged), ⚠️ UNKNOWN (changed, not reviewed) or ⛔ UNSAFE (runs programs, new hosts, reads env/home files, rewritten history: review first). Clicking it updates (old build kept); `discord-phoenix-update status`, `review` and `rollback` by hand. Files in `dotfiles/discord-phoenix` |
 | Gaming (real HW) | Steam + Proton, GameMode, MangoHud, gamescope, Heroic, ProtonUp-Qt |
 
 **Docker and root equivalence.** The default install starts `docker` and adds the target user to the `docker` group (`scripts/system.sh`, "Development" step). Group membership lets any process started by that user launch a privileged container and become root without a password: it is effectively root access, and it bypasses the password prompt you expect from `sudo`. The same step installs rootless Podman, Toolbox and Distrobox, so prefer `podman` for everyday containers. If you do not need rootful Docker or Compose against the Docker daemon, remove the account from the `docker` group and log out and back in for the change to take effect.

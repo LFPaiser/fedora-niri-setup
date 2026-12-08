@@ -7,6 +7,7 @@
 #   --godot[=VERSION]           Godot editor, official build (default: latest stable;
 #                               VERSION like 4.7.2 or 4.7.2-stable)
 #   --godot-templates           also its export templates (Windows, Linux, ...; ~1 GB)
+#   --discord-phoenix           build and install Discord Phoenix + its daily update check
 set -euo pipefail
 
 [ "$(id -u)" -ne 0 ] || { echo "run as your normal user, not root" >&2; exit 1; }
@@ -17,6 +18,7 @@ cursors=
 notif=swaync
 godot=
 godot_templates=no
+discord_phoenix=
 args=("$@")   # kept for the re-run command in report_failed
 for arg in "$@"; do
     case "$arg" in
@@ -26,6 +28,8 @@ for arg in "$@"; do
         --godot=*) godot=${arg#--godot=}; godot=${godot%-stable} ;;
         --no-godot) godot= ;;
         --godot-templates) godot_templates=yes ;;
+        --discord-phoenix) discord_phoenix=1 ;;
+        --no-discord-phoenix) discord_phoenix= ;;
     esac
 done
 case "$godot" in
@@ -364,6 +368,25 @@ EOF
 if [ -n "$godot" ]; then
     step "Godot (official build) + export templates: $godot_templates"
     try "godot" install_godot
+fi
+
+if [ -n "$discord_phoenix" ]; then
+    step "Discord Phoenix (patched build in ~/.local/opt, daily update check)"
+    # Vendicated/DiscordPhoenixPatcher, cloned to ~/src and run with mise's Node (24+). The
+    # first build uses the patcher commit pinned in discord-phoenix-update (REVIEWED_COMMIT);
+    # after that a daily timer checks for updates and rates each one SAFE/UNKNOWN/UNSAFE
+    # in a notification. A failed build is recorded and the setup goes on; retry with
+    # discord-phoenix-update install.
+    dp=$here/dotfiles/discord-phoenix
+    install_file "$dp/discord-phoenix-update" ~/.local/bin/discord-phoenix-update 755
+    install_file "$dp/discord-phoenix-update.service" ~/.config/systemd/user/discord-phoenix-update.service
+    install_file "$dp/discord-phoenix-update.timer" ~/.config/systemd/user/discord-phoenix-update.timer
+    sed "s|@HOME@|$HOME|g" "$dp/discord-phoenix.desktop" > "$render"
+    install_file "$render" ~/.local/share/applications/discord-phoenix.desktop
+    try "discord phoenix" discord-phoenix-update install
+    systemctl --user daemon-reload 2>/dev/null &&
+        systemctl --user enable discord-phoenix-update.timer ||
+        echo "  no user session bus: run 'systemctl --user enable --now discord-phoenix-update.timer' after login"
 fi
 
 step "herdr (terminal workspace manager for coding agents)"

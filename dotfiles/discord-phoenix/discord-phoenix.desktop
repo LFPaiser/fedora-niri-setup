@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Discord (Phoenix)
+GenericName=Chat
+Comment=Discord Phoenix desktop client (locally patched build)
+Exec=@HOME@/.local/opt/discord-phoenix/DiscordDevelopment
+Icon=discord
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+StartupWMClass=com.discord.libdiscord
+Keywords=discord;chat;voice;

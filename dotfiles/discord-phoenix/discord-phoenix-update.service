@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for Discord Phoenix updates and notify
+After=graphical-session.target network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/discord-phoenix-update check
+# The check waits on the notification until it is clicked or dismissed.
+TimeoutStartSec=infinity
+Nice=10

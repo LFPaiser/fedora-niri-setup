@@ -333,22 +333,31 @@ fresh; printf 'gaming=no\n' > "$conf"
 ok run
 ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no --no-gaming"
 
-name="unknown arguments and Godot flags forwarded unchanged"
+name="unknown arguments, Godot and Discord Phoenix flags forwarded unchanged"
 fresh
-ok run --foo --godot=4.7.2
-ok forwarded "--foo --godot=4.7.2 --notifications=swaync --boot-menu=hidden --boot-remember=no"
+ok run --foo --godot=4.7.2 --discord-phoenix
+ok forwarded "--foo --godot=4.7.2 --discord-phoenix --notifications=swaync --boot-menu=hidden --boot-remember=no"
 
-name="tty, saved choices: no prompt but Godot's"
+name="tty, Discord Phoenix flags: its prompt skipped, flag forwarded"
+for f in --discord-phoenix --no-discord-phoenix; do
+    fresh
+    ANSWERS=$'\n\n\n' ok run_tty "$f"
+    ok test "$(grep -c 'Install Discord Phoenix' "$t/out")" = 0
+    ok forwarded "$f --notifications=swaync --boot-menu=hidden --boot-remember=no"
+done
+
+name="tty, saved choices: no prompt but Godot's and Discord Phoenix's"
 fresh; export STUB_OTHER_OS=1
 printf 'notifications=mako\nboot_menu=show\nboot_remember=yes\n' > "$conf"
-ANSWERS=$'\n' ok run_tty
+ANSWERS=$'\n\n' ok run_tty
 ok grep -q 'Godot' "$t/out"
+ok grep -q 'Install Discord Phoenix' "$t/out"
 ok test "$(grep -c 'Choose \[' "$t/out")" = 0
 ok forwarded "--notifications=mako --boot-menu=show --boot-remember=yes"
 
 name="tty, Enter everywhere: current state picked and saved"
 fresh; export STUB_MAKO=1 STUB_OTHER_OS=1
-ANSWERS=$'\n\n\n\n' ok run_tty
+ANSWERS=$'\n\n\n\n\n' ok run_tty
 ok grep -q 'mako .*(current)' "$t/out"
 ok grep -q 'hidden .*(current)' "$t/out"
 ok forwarded "--notifications=mako --boot-menu=hidden --boot-remember=no"
@@ -359,34 +368,34 @@ boot_menu=hidden
 boot_remember=no
 EXP
 
-name="tty, answers: 1 = swaync, 2 = show, y = remember, Godot yes without templates"
+name="tty, answers: 1 = swaync, 2 = show, y = remember, Godot yes without templates, Discord Phoenix yes"
 fresh; export STUB_MAKO=1 STUB_OTHER_OS=1
-ANSWERS=$'1\ny\nn\n2\ny\n' ok run_tty
-ok forwarded "--godot --notifications=swaync --boot-menu=show --boot-remember=yes"
+ANSWERS=$'1\ny\nn\ny\n2\ny\n' ok run_tty
+ok forwarded "--godot --discord-phoenix --notifications=swaync --boot-menu=show --boot-remember=yes"
 
 name="tty, UEFI entry outside \\EFI\\fedora: boot prompts asked (no os-prober hit)"
 fresh; export STUB_EFI=windows
-ANSWERS=$'\n\n2\ny\n' ok run_tty
+ANSWERS=$'\n\n\n2\ny\n' ok run_tty
 ok grep -q 'Another operating system was found' "$t/out"
 ok forwarded "--notifications=swaync --boot-menu=show --boot-remember=yes"
 
 name="tty, UEFI entries only \\EFI\\fedora and \\EFI\\BOOT: no boot prompt"
 fresh; export STUB_EFI=fedora
-ANSWERS=$'\n\n' ok run_tty
+ANSWERS=$'\n\n\n' ok run_tty
 ok test "$(grep -c 'Another operating system' "$t/out")" = 0
 ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
 
 for ans in 9 0 x; do
     name="tty, notification answer $ans (out of range or not a number): current state kept"
     fresh; export STUB_MAKO=1
-    ANSWERS="$ans"$'\n\n' ok run_tty
+    ANSWERS="$ans"$'\n\n\n' ok run_tty
     ok forwarded "--notifications=mako --boot-menu=hidden --boot-remember=no"
     ok grep -qx 'notifications=mako' "$conf"
 done
 
 name="tty, boot remember currently yes: [Y/n] (current: yes), Enter keeps yes"
 fresh; export STUB_OTHER_OS=1; printf 'GRUB_SAVEDEFAULT=true\n' > "$t/grub"
-ANSWERS=$'\n\n\n\n' ok run_tty
+ANSWERS=$'\n\n\n\n\n' ok run_tty
 ok grep -qF '[Y/n] (current: yes)' "$t/out"
 ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=yes"
 ok grep -qx 'boot_remember=yes' "$conf"
