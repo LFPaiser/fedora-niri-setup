@@ -2,7 +2,7 @@
 
 ## 1. Local check
 - [x] 1.1 Add `ci/shellcheck.sh` as in design.md, executable in git (`git update-index --chmod=+x`)
-- [ ] 1.2 Run it on the current tree: it reports exactly the two user.sh warnings (SC2155 line 113, SC2088 line 293) and exits non-zero
+- [x] 1.2 Run it on the current tree: it reports exactly the two user.sh warnings (SC2155 line 113, SC2088 line 293) and exits non-zero
 
 ## 2. Fix the warnings
 - [ ] 2.1 `scripts/user.sh:113`: assign `DBUS_SESSION_BUS_ADDRESS`, then `export` it on its own line
