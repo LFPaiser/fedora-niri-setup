@@ -46,6 +46,7 @@
 }
 #urlbar > .urlbar-background { border-color: var(--umbra-surface1) !important; }
 #urlbar[focused] > .urlbar-background { border-color: var(--umbra-amber) !important; }
+/* Firefox redefines the panel tokens on popups (global/popup.css:12-15). */
 menupopup, panel {
   --panel-background-color: var(--umbra-mantle) !important;
   --panel-text-color: var(--umbra-text) !important;
