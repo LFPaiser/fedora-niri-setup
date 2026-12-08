@@ -17,6 +17,7 @@ cursors=
 notif=swaync
 godot=
 godot_templates=no
+args=("$@")   # kept for the re-run command in report_failed
 for arg in "$@"; do
     case "$arg" in
         --cursors=*) cursors=${arg#--cursors=} ;;
@@ -32,7 +33,10 @@ case "$godot" in
     *) echo "--godot must be a version like 4.7.2" >&2; exit 1 ;;
 esac
 
-step() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+# setup.sh passes a status file in SETUP_STATUS and renders it as its install summary:
+# one "<kind>\t<text>" line per step, failed optional step, and the finish.
+note() { [ -z "${SETUP_STATUS:-}" ] || printf '%s\t%s\n' "$1" "$2" >> "$SETUP_STATUS"; }
+step() { note step "$*"; printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 
 install_file() { # src dst [mode]
     local src=$1 dst=$2 mode=${3:-644}
@@ -45,6 +49,31 @@ install_file() { # src dst [mode]
 }
 
 fetch() { curl -fsSL --retry 3 "$@"; }
+
+# Optional (network) steps run through try: a failure is recorded and the script goes
+# on; report_failed lists them at the end. errexit is ignored inside if/||/&&, so the
+# step runs in a plain subshell with errexit back on and stops at its first failure.
+# Inside a step, a command that can fail never sits left of && or ||, and a temp path
+# is removed by an EXIT trap of the step's subshell; that path is a plain variable,
+# not local, since the trap runs after the function returned.
+failed=()
+try() { # name cmd...: run an optional step; a failure is recorded, not fatal
+    local name=$1 rc; shift
+    set +e
+    ( set -e; "$@" )
+    rc=$?
+    set -e
+    [ "$rc" -eq 0 ] || { failed+=("$name"); note failed "$name"; echo "  $name failed: continuing"; }
+}
+report_failed() { # print failed steps and the re-run command; exit 1 if any
+    [ "${#failed[@]}" -eq 0 ] && return 0
+    step "Some steps failed"
+    printf '  - %s\n' "${failed[@]}"
+    printf 'Fix the cause (network, niri config) and re-run:\n  %q' "$here/scripts/user.sh"
+    [ "${#args[@]}" -eq 0 ] || printf ' %q' "${args[@]}"
+    printf '\n'
+    exit 1
+}
 
 step "Config files -> ~/.config"
 render=$(mktemp); trap 'rm -f "$render"' EXIT
@@ -72,13 +101,39 @@ done
 done
 mkdir -p ~/Pictures/Screenshots ~/Pictures/Wallpapers
 
-step "Font: JetBrainsMono Nerd Font"
-font_dir=~/.local/share/fonts/JetBrainsMonoNerd
-if [ ! -d "$font_dir" ]; then
-    mkdir -p "$font_dir"
-    fetch https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz |
-        tar -xJ -C "$font_dir" --wildcards '*.ttf'
+# Session services and the gsettings calls below need the user bus, also when
+# DBUS_SESSION_BUS_ADDRESS is unset.
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "/run/user/$(id -u)/bus" ]; then
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
 fi
+
+step "Session services (systemd --user)"
+# waybar, the notification daemon (swaync or mako), swayidle and cliphist start with
+# the session and restart if they crash (units: Fedora's for waybar/swaync/mako, ours
+# in dotfiles/config/systemd/user). Both notification configs are installed; only
+# the chosen daemon is (system.sh removes the other).
+systemctl --user daemon-reload 2>/dev/null &&
+    systemctl --user enable waybar.service "$notif.service" swayidle.service cliphist.service ||
+    echo "  no user session bus: run 'systemctl --user enable waybar $notif swayidle cliphist' after login"
+
+step "Check niri config"
+try "niri validate" niri validate
+
+step "Font: JetBrainsMono Nerd Font"
+# Extracted into a temp dir and moved into place only when complete, so a failed
+# download leaves no font directory behind and the re-run fetches it again. The temp
+# dir sits next to the target, so the final mv is a rename, never a partial copy.
+install_font() {
+    local font_dir=~/.local/share/fonts/JetBrainsMonoNerd
+    [ ! -d "$font_dir" ] || return 0
+    mkdir -p "$(dirname "$font_dir")"
+    tmp=$(mktemp -d "$(dirname "$font_dir")/.font.XXXXXX"); trap 'rm -rf "$tmp"' EXIT
+    mkdir "$tmp/font"
+    fetch https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz |
+        tar -xJ -C "$tmp/font" --wildcards '*.ttf'
+    mv "$tmp/font" "$font_dir"
+}
+try "font" install_font
 fc-cache -f >/dev/null
 
 step "Cursor: Layan-White-Umbra"
@@ -89,7 +144,7 @@ printf '[Icon Theme]\nInherits=Layan-White-Umbra\n' > ~/.icons/default/index.the
 
 if [ -n "$cursors" ]; then
     step "Extra cursors: $cursors"
-    bash "$here/scripts/cursors.sh" "$cursors" || echo "  some extra cursors failed: re-run scripts/cursors.sh $cursors"
+    try "extra cursors" bash "$here/scripts/cursors.sh" "$cursors"
 fi
 
 step "Wallpaper: Umbra + awww + Waypaper"
@@ -103,28 +158,30 @@ fi
 # ".current" is what the lock screen shows; Waypaper re-points it on every change.
 [ -e ~/Pictures/Wallpapers/.current ] || ln -s ~/Pictures/Wallpapers/umbra-construction-v2.png ~/Pictures/Wallpapers/.current
 # awww (successor of swww) draws the wallpaper; not packaged, so build it.
-if ! command -v awww-daemon >/dev/null; then
-    tmp=$(mktemp -d)
+install_awww() {
+    ! command -v awww-daemon >/dev/null || return 0
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
     git clone -q --depth 1 https://codeberg.org/LGFae/awww.git "$tmp/awww"
-    (cd "$tmp/awww" && cargo build --release --locked -q)
+    cd "$tmp/awww"   # the step's own subshell
+    cargo build --release --locked -q
     install -m 755 "$tmp/awww/target/release/awww" "$tmp/awww/target/release/awww-daemon" ~/.local/bin/
-    rm -rf "$tmp"
-fi
+}
+try "awww" install_awww
 # Waypaper: wallpaper picker GUI (Super+Shift+W), in its own venv.
-if [ ! -x ~/.local/share/waypaper-venv/bin/waypaper ]; then
-    python3 -m venv --system-site-packages ~/.local/share/waypaper-venv
-    ~/.local/share/waypaper-venv/bin/pip install -q waypaper
-fi
-ln -sf ~/.local/share/waypaper-venv/bin/waypaper ~/.local/bin/waypaper
+install_waypaper() {
+    if [ ! -x ~/.local/share/waypaper-venv/bin/waypaper ]; then
+        python3 -m venv --system-site-packages ~/.local/share/waypaper-venv
+        ~/.local/share/waypaper-venv/bin/pip install -q waypaper
+    fi
+    ln -sf ~/.local/share/waypaper-venv/bin/waypaper ~/.local/bin/waypaper
+}
+try "waypaper" install_waypaper
 
 step "Icons: Papirus-Dark with violet folders"
 # A user icon theme on top of Papirus-Dark that only recolours the folders.
 bash "$here/scripts/papirus-umbra.sh" violet
 
 step "GTK / GNOME app theme (dark, Papirus violet folders, Layan-White-Umbra cursor, Inter)"
-if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "/run/user/$(id -u)/bus" ]; then
-    export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
-fi
 gs() { gsettings set org.gnome.desktop.interface "$@"; }
 gs color-scheme prefer-dark
 gs gtk-theme adw-gtk3-dark
@@ -156,8 +213,13 @@ else
 fi
 
 step "mise: tools from ~/.config/mise/config.toml (Node, Python, Go, Rust, starship, lazygit...)"
-command -v mise >/dev/null || fetch https://mise.run | sh
-mise install -y
+install_mise() {
+    if ! command -v mise >/dev/null; then
+        fetch https://mise.run | sh
+    fi
+    mise install -y
+}
+try "mise" install_mise
 
 step "btop: Umbra theme"
 # btop rewrites btop.conf on exit, so only the theme line is ours.
@@ -192,27 +254,36 @@ command -v bat >/dev/null && bat cache --build >/dev/null
 
 step "fish: fisher + plugins (dotfiles/config/fish/fish_plugins: done)"
 # fisher is not packaged, so it is fetched once; "fisher update" then installs everything
-# listed in fish_plugins (fisher itself too) and updates the rest. Offline: it is skipped.
-if command -v fish >/dev/null; then
-    fisher_src=$(mktemp)
-    if fish -c 'type -q fisher' || fetch -o "$fisher_src" https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish; then
-        fish -c "type -q fisher || source '$fisher_src'; fisher update" ||
-            echo "  fisher update failed (offline?): re-run scripts/user.sh later"
-    else
-        echo "  could not fetch fisher (offline?): re-run scripts/user.sh later"
+# listed in fish_plugins (fisher itself too) and updates the rest.
+install_fisher() {
+    command -v fish >/dev/null || return 0
+    tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
+    if ! fish -c 'type -q fisher'; then
+        fetch -o "$tmp" https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish
     fi
-    rm -f "$fisher_src"
-fi
+    fish -c "type -q fisher || source '$tmp'; fisher update"
+}
+try "fisher" install_fisher
 
 step "mpv: uosc interface + thumbnails"
-if [ ! -f ~/.config/mpv/scripts/uosc/main.lua ]; then
-    tmp=$(mktemp -d)
-    fetch -o "$tmp/uosc.zip" https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip
-    unzip -oq "$tmp/uosc.zip" -d ~/.config/mpv
-    rm -rf "$tmp"
-fi
-[ -f ~/.config/mpv/scripts/thumbfast.lua ] ||
-    fetch -o ~/.config/mpv/scripts/thumbfast.lua https://raw.githubusercontent.com/po5/thumbfast/master/thumbfast.lua
+# thumbfast goes to a temp file first: curl keeps a partial file when a transfer
+# drops, and the re-run would take it for installed. The temp file sits next to the
+# target (a dotfile, only there while the step runs), so the final mv is a rename.
+install_mpv_scripts() {
+    tmp=$(mktemp -d); tf=; trap 'rm -rf "$tmp" "$tf"' EXIT
+    if [ ! -f ~/.config/mpv/scripts/uosc/main.lua ]; then
+        fetch -o "$tmp/uosc.zip" https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip
+        unzip -oq "$tmp/uosc.zip" -d ~/.config/mpv
+    fi
+    if [ ! -f ~/.config/mpv/scripts/thumbfast.lua ]; then
+        mkdir -p ~/.config/mpv/scripts
+        tf=$(mktemp ~/.config/mpv/scripts/.thumbfast.XXXXXX)
+        fetch -o "$tf" https://raw.githubusercontent.com/po5/thumbfast/master/thumbfast.lua
+        chmod 644 "$tf"   # mktemp makes it 600; curl -o used to give 644
+        mv "$tf" ~/.config/mpv/scripts/thumbfast.lua
+    fi
+}
+try "mpv uosc + thumbfast" install_mpv_scripts
 
 step "Nemo as the default file manager"
 xdg-mime default nemo.desktop inode/directory application/x-gnome-saved-search
@@ -238,23 +309,20 @@ for app in htop kbd-layout-viewer5 gkbd-keyboard-display org.fcitx.Fcitx5 \
 done
 fc-cache -f >/dev/null   # fontconfig aliases (sans = Inter, mono = JetBrainsMono)
 
-if [ -n "$godot" ]; then
-    step "Godot (official build) + export templates: $godot_templates"
-    # The official build, not Flathub's: it reports "<version>.stable.official", which
-    # projects can pin, and it reaches external editors and SDKs without a sandbox.
-    # Each version lives in ~/.local/opt/godot/<version>; ~/.local/bin/godot points at the
-    # one installed last. Re-run with another --godot=VERSION to switch.
+# The official build, not Flathub's: it reports "<version>.stable.official", which
+# projects can pin, and it reaches external editors and SDKs without a sandbox.
+# Each version lives in ~/.local/opt/godot/<version>; ~/.local/bin/godot points at the
+# one installed last. Re-run with another --godot=VERSION to switch.
+install_godot() {
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
     if [ "$godot" = latest ]; then
         godot=$(fetch https://api.github.com/repos/godotengine/godot/releases/latest |
-            sed -n 's/.*"tag_name": *"\([^"]*\)-stable".*/\1/p' || true)
-        [ -n "$godot" ] || echo "  could not read the latest Godot version (offline?): skipped"
+            sed -n 's/.*"tag_name": *"\([^"]*\)-stable".*/\1/p')
+        [ -n "$godot" ] || { echo "  could not read the latest Godot version"; return 1; }
     fi
-fi
-if [ -n "$godot" ]; then
     gd_url=https://github.com/godotengine/godot/releases/download/$godot-stable
     gd_dir=~/.local/opt/godot/$godot
     if [ ! -x "$gd_dir/godot" ]; then
-        tmp=$(mktemp -d)
         fetch -o "$tmp/godot.zip" "$gd_url/Godot_v$godot-stable_linux.x86_64.zip"
         unzip -oq "$tmp/godot.zip" -d "$tmp"
         mkdir -p "$gd_dir"
@@ -266,7 +334,6 @@ if [ -n "$godot" ]; then
             install -Dm644 "$tmp/godot-mime.xml" ~/.local/share/mime/packages/org.godotengine.Godot.xml
             update-mime-database ~/.local/share/mime 2>/dev/null || true
         fi
-        rm -rf "$tmp"
     fi
     ln -sf "$gd_dir/godot" ~/.local/bin/godot
     mkdir -p ~/.local/share/applications
@@ -286,83 +353,92 @@ EOF
     # ~/.local/share/godot/export_templates/<version>.stable
     tpl_dir=~/.local/share/godot/export_templates/$godot.stable
     if [ "$godot_templates" = yes ] && [ ! -f "$tpl_dir/version.txt" ]; then
-        echo "  downloading the export templates (~1 GB)"
-        tmp=$(mktemp -d)
-        if fetch -o "$tmp/templates.tpz" "$gd_url/Godot_v$godot-stable_export_templates.tpz"; then
-            unzip -oq "$tmp/templates.tpz" -d "$tmp"
-            mkdir -p "$tpl_dir"
-            cp -a "$tmp"/templates/. "$tpl_dir"/
-        else
-            echo "  template download failed: re-run, or use Editor > Manage Export Templates"
-        fi
-        rm -rf "$tmp"
+        echo "  downloading the export templates (~1 GB; also Editor > Manage Export Templates)"
+        fetch -o "$tmp/templates.tpz" "$gd_url/Godot_v$godot-stable_export_templates.tpz"
+        unzip -oq "$tmp/templates.tpz" -d "$tmp"
+        mkdir -p "$tpl_dir"
+        cp -a "$tmp"/templates/. "$tpl_dir"/
     fi
     godot --headless --version 2>/dev/null | tail -n 1 | sed 's/^/  /'
+}
+if [ -n "$godot" ]; then
+    step "Godot (official build) + export templates: $godot_templates"
+    try "godot" install_godot
 fi
 
 step "herdr (terminal workspace manager for coding agents)"
-if ! command -v herdr >/dev/null; then
-    fetch -o ~/.local/bin/herdr "https://github.com/herdrdev/herdr/releases/latest/download/herdr-linux-$(uname -m)"
-    chmod 755 ~/.local/bin/herdr
-fi
+install_herdr() {
+    if ! command -v herdr >/dev/null; then
+        fetch -o ~/.local/bin/herdr "https://github.com/herdrdev/herdr/releases/latest/download/herdr-linux-$(uname -m)"
+        chmod 755 ~/.local/bin/herdr
+    fi
+}
+try "herdr" install_herdr
 
 # The "sistema" workspace can use the 3D spinning logo (--logo-type spin), new in fastfetch
 # 2.69. Until Fedora ships that, use upstream's build in ~/.local (ahead of /usr/bin in PATH);
 # once Fedora's is new enough, drop the local copy and use the official package again.
 FASTFETCH_MIN=2.69
 step "fastfetch >= $FASTFETCH_MIN"
-sys_ff=$(rpm -q --qf '%{VERSION}' fastfetch 2>/dev/null || echo 0)
-if [ "$(printf '%s\n' "$FASTFETCH_MIN" "$sys_ff" | sort -V | head -1)" = "$FASTFETCH_MIN" ]; then
-    if [ -d ~/.local/opt/fastfetch ]; then
-        echo "  Fedora's fastfetch $sys_ff is new enough: removing the upstream copy"
-        rm -rf ~/.local/opt/fastfetch ~/.local/bin/fastfetch
+install_fastfetch() {
+    sys_ff=$(rpm -q --qf '%{VERSION}' fastfetch 2>/dev/null || echo 0)
+    if [ "$(printf '%s\n' "$FASTFETCH_MIN" "$sys_ff" | sort -V | head -1)" = "$FASTFETCH_MIN" ]; then
+        if [ -d ~/.local/opt/fastfetch ]; then
+            echo "  Fedora's fastfetch $sys_ff is new enough: removing the upstream copy"
+            rm -rf ~/.local/opt/fastfetch ~/.local/bin/fastfetch
+        fi
+    elif ! ~/.local/bin/fastfetch --version 2>/dev/null | grep -q .; then
+        echo "  Fedora has $sys_ff: installing upstream's latest release in ~/.local/opt/fastfetch"
+        tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+        fetch "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-$( [ "$(uname -m)" = aarch64 ] && echo aarch64 || echo amd64).tar.gz" |
+            tar -xz -C "$tmp"
+        rm -rf ~/.local/opt/fastfetch
+        mkdir -p ~/.local/opt
+        mv "$tmp"/fastfetch-linux-*/usr ~/.local/opt/fastfetch
+        ln -sf ~/.local/opt/fastfetch/bin/fastfetch ~/.local/bin/fastfetch
     fi
-elif ! ~/.local/bin/fastfetch --version 2>/dev/null | grep -q .; then
-    echo "  Fedora has $sys_ff: installing upstream's latest release in ~/.local/opt/fastfetch"
-    tmp_ff=$(mktemp -d)
-    fetch "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-$( [ "$(uname -m)" = aarch64 ] && echo aarch64 || echo amd64).tar.gz" |
-        tar -xz -C "$tmp_ff"
-    rm -rf ~/.local/opt/fastfetch && mkdir -p ~/.local/opt
-    mv "$tmp_ff"/fastfetch-linux-*/usr ~/.local/opt/fastfetch && rm -rf "$tmp_ff"
-    ln -sf ~/.local/opt/fastfetch/bin/fastfetch ~/.local/bin/fastfetch
-fi
+}
+try "fastfetch" install_fastfetch
 
 step "satty (screenshot annotation, Shift+Print)"
 # Not packaged by Fedora: upstream's release binary in ~/.local/bin. Re-run with
 # SATTY_UPDATE=1 to fetch the latest release again.
-if ! command -v satty >/dev/null || [ -n "${SATTY_UPDATE:-}" ]; then
-    tmp=$(mktemp -d)
-    fetch https://github.com/Satty-org/Satty/releases/latest/download/satty-x86_64-unknown-linux-gnu.tar.gz |
-        tar -xz -C "$tmp"
-    install -Dm755 "$tmp/satty" ~/.local/bin/satty
-    install -Dm644 "$tmp/completions/satty.fish" ~/.config/fish/completions/satty.fish
-    rm -rf "$tmp"
-fi
+install_satty() {
+    if ! command -v satty >/dev/null || [ -n "${SATTY_UPDATE:-}" ]; then
+        tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+        fetch https://github.com/Satty-org/Satty/releases/latest/download/satty-x86_64-unknown-linux-gnu.tar.gz |
+            tar -xz -C "$tmp"
+        install -Dm755 "$tmp/satty" ~/.local/bin/satty
+        install -Dm644 "$tmp/completions/satty.fish" ~/.config/fish/completions/satty.fish
+    fi
+}
+try "satty" install_satty
 mkdir -p ~/Videos/Recordings
 
 step "Claude Code + Orca (stable checkout)"
-command -v claude >/dev/null || fetch https://claude.ai/install.sh | bash
+install_claude() {
+    if ! command -v claude >/dev/null; then
+        fetch https://claude.ai/install.sh | bash
+    fi
+}
+try "claude code" install_claude
 # Orca lives in its own "stable" checkout; orca-lc and the Claude hooks/skills
 # link into it, so updating Orca is a git pull + install.sh there.
 ORCA_DIR=${ORCA_DIR:-$HOME/.local/src/orca-stable}
-if [ ! -d "$ORCA_DIR/.git" ]; then
-    mkdir -p "$(dirname "$ORCA_DIR")"
-    git clone -q https://github.com/Umbra-Productions-Development/Orca.git "$ORCA_DIR"
-fi
-(cd "$ORCA_DIR" && ./install.sh)
-
-step "Session services (systemd --user)"
-# waybar, the notification daemon (swaync or mako), swayidle and cliphist start with
-# the session and restart if they crash (units: Fedora's for waybar/swaync/mako, ours
-# in dotfiles/config/systemd/user). Both notification configs are installed; only
-# the chosen daemon is (system.sh removes the other).
-systemctl --user daemon-reload 2>/dev/null &&
-    systemctl --user enable waybar.service "$notif.service" swayidle.service cliphist.service ||
-    echo "  no user session bus: run 'systemctl --user enable waybar $notif swayidle cliphist' after login"
-
-step "Check niri config"
-niri validate
+install_orca() {
+    if [ ! -d "$ORCA_DIR/.git" ]; then
+        mkdir -p "$(dirname "$ORCA_DIR")"
+        git clone -q https://github.com/Umbra-Productions-Development/Orca.git "$ORCA_DIR"
+    fi
+    cd "$ORCA_DIR"   # the step's own subshell
+    ./install.sh
+}
+try "orca" install_orca
 
 step "User part done"
 echo "Weather in the bar defaults to Liberdade, São Paulo. To use your city, create"
 echo "~/.config/waybar/weather.local (see the top of ~/.config/waybar/scripts/weather.sh)."
+# Order matters: setup.sh's summary reads the status file up to "finished", so
+# report_failed (its "Some steps failed" step line and the exit 1) must come after.
+note finished ""
+report_failed
