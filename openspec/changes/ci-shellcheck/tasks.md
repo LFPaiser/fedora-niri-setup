@@ -6,7 +6,7 @@
 
 ## 2. Fix the warnings
 - [x] 2.1 `scripts/user.sh:113`: assign `DBUS_SESSION_BUS_ADDRESS`, then `export` it on its own line
-- [ ] 2.2 `scripts/user.sh:293`: add `# shellcheck disable=SC2088` with a reason on the line above the echo; printed text unchanged
+- [x] 2.2 `scripts/user.sh:293`: add `# shellcheck disable=SC2088` with a reason on the line above the echo; printed text unchanged
 - [ ] 2.3 `ci/shellcheck.sh` exits 0
 
 ## 3. Workflow
