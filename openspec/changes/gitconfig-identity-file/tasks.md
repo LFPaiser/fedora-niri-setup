@@ -1,7 +1,7 @@
 # Tasks: gitconfig-identity-file
 
 ## 1. user.sh
-- [ ] 1.1 Add `prepare_gitconfig` (design.md) next to `install_file` in `scripts/user.sh`, including the `|| true` on `--get-regexp` so no match cannot abort the script under `set -euo pipefail`
+- [x] 1.1 Add `prepare_gitconfig` (design.md) next to `install_file` in `scripts/user.sh`, including the `|| true` on `--get-regexp` so no match cannot abort the script under `set -euo pipefail`
 - [ ] 1.2 Call `prepare_gitconfig` right before `step "Config files -> ~/.config"`
 
 ## 2. Managed file
