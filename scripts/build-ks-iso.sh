@@ -14,43 +14,52 @@ usage() {
   exit 2
 }
 
-# check: 0 when the ISO's /ks.cfg equals ks/ks.cfg, 1 otherwise (diff printed).
-check() {
-  local tmpdir rc=0
+# Temp files and directories removed on any exit, interrupt included.
+cleanup=()
+trap 'rm -rf "${cleanup[@]}"' EXIT
+
+# matches ISO: 0 when ISO's /ks.cfg equals ks/ks.cfg, 1 otherwise (diff printed).
+matches() {
+  local image=$1 tmpdir
   tmpdir=$(mktemp -d)
-  if [[ -f "$iso" ]] \
-    && xorriso -osirrox on -indev "$iso" -extract /ks.cfg "$tmpdir/ks.cfg" >/dev/null 2>&1 \
+  cleanup+=("$tmpdir")
+  if [[ -f "$image" ]] \
+    && xorriso -osirrox on -indev "$image" -extract /ks.cfg "$tmpdir/ks.cfg" >/dev/null 2>&1 \
     && cmp -s "$tmpdir/ks.cfg" "$ks"; then
-    echo "oemdrv-ks.iso is up to date"
-  else
-    if [[ -f "$tmpdir/ks.cfg" ]]; then
-      diff -u --label "oemdrv-ks.iso:/ks.cfg" --label "ks/ks.cfg" "$tmpdir/ks.cfg" "$ks" || true
-    else
-      echo "oemdrv-ks.iso is missing or holds no /ks.cfg" >&2
-    fi
-    echo "rebuild: scripts/build-ks-iso.sh" >&2
-    rc=1
+    return 0
   fi
-  rm -rf "$tmpdir"
-  return "$rc"
+  if [[ -f "$tmpdir/ks.cfg" ]]; then
+    diff -u --label "oemdrv-ks.iso:/ks.cfg" --label "ks/ks.cfg" "$tmpdir/ks.cfg" "$ks" || true
+  else
+    echo "oemdrv-ks.iso is missing or holds no /ks.cfg" >&2
+  fi
+  return 1
 }
 
+check() {
+  if matches "$iso"; then
+    echo "oemdrv-ks.iso is up to date"
+  else
+    echo "rebuild: scripts/build-ks-iso.sh" >&2
+    return 1
+  fi
+}
+
+# build: write the ISO to a temp file, check it, and only then replace oemdrv-ks.iso.
 build() {
   local tmp
   tmp=$(mktemp "$root/.oemdrv-ks.iso.XXXXXX")
-  # shellcheck disable=SC2064 # expand $tmp now: it is local to this function
-  trap "rm -f '$tmp'" EXIT
+  cleanup+=("$tmp")
   if ! xorriso -as mkisofs -V OEMDRV -J -r -o "$tmp" "$ks" >/dev/null 2>&1; then
     echo "xorriso failed to build the ISO" >&2
     exit 2
   fi
-  chmod 0644 "$tmp" # mktemp creates it 0600
-  mv "$tmp" "$iso"
-  trap - EXIT
-  if ! check; then
+  if ! matches "$tmp" >/dev/null 2>&1; then
     echo "built ISO does not match ks/ks.cfg" >&2
     exit 2
   fi
+  chmod 0644 "$tmp" # mktemp creates it 0600
+  mv "$tmp" "$iso"
 }
 
 case $# in
