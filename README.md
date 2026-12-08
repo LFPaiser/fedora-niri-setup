@@ -15,19 +15,20 @@ as `<file>.bak-<date>`.
 
 ```
 setup.sh                  entry point (run as your user, asks for sudo once)
-scripts/system.sh         repos, packages, drivers, services (root)
-scripts/user.sh           dotfiles, fonts, cursor, wallpaper, theme, dev runtimes (user)
-scripts/cursor-recolor.py recolours a cursor theme (builds the default Layan-White-Umbra)
-scripts/cursors.sh        optional extra cursor themes (options / fun / all)
-scripts/build-ks-iso.sh   VM only: rebuilds oemdrv-ks.iso from ks/ks.cfg (--check compares them)
-dotfiles/config/...       copied to ~/.config/... (@HOME@ is replaced with your home dir)
-dotfiles/local-bin/...    copied to ~/.local/bin/ (osd, powermenu, sistema, fastfetch-umbra)
-system-files/             Firefox policy (uBlock Origin, no telemetry), greetd login config
-wallpapers/umbra-construction-v2.png  default wallpaper (the Umbra palette is derived from it;
+scripts/                  installer steps: scripts/system.sh (root), scripts/user.sh (user),
+                          scripts/cursor-recolor.py, scripts/cursors.sh,
+                          scripts/papirus-umbra.sh, scripts/gen-emoji.py;
+                          VM only: scripts/build-ks-iso.sh rebuilds oemdrv-ks.iso from
+                          ks/ks.cfg (--check compares them)
+system-files/             system config copied into place: firefox-policies.json,
+                          greetd-config.toml, umbra-vtrgb.service and vtrgb
+dotfiles/                 config/, local-bin/, local-share/, firefox/ and the rest of the
+                          dotfiles copied into $HOME (@HOME@ is replaced with your home dir)
+docs/                     extra documentation (apps.md, ...)
+wallpapers/               default wallpaper (the Umbra palette is derived from it;
                           Fedora's own night wallpaper is set up as the second option)
-ks/ks.cfg, oemdrv-ks.iso  VM only: unattended install (wipes the disk!)
+ks/                       VM only: unattended install (wipes the disk!) and oemdrv-ks.iso
 vm_ed25519                VM only (optional, not committed): SSH key for the test VM
-docs/apps.md              suggested apps that are not installed yet
 ```
 
 Planned work and known bugs are tracked in [GitHub issues](https://github.com/LFPaiser/fedora-niri-setup/issues)
@@ -119,6 +120,22 @@ background), then **reboot**. Check with `nvidia-smi`, which should list your NV
 Flags: `./setup.sh --no-gaming` skips the gaming tools; `--gaming` forces them in a VM. `--notifications=swaync` or `--notifications=mako` picks the notification daemon (asked when omitted in a terminal; swaync when unattended).
 `--cursors=options`, `--cursors=fun` or `--cursors=all` also installs extra cursor themes
 (see [Customizing](#7-customizing)); the default cursor is always installed.
+`--godot` installs the **Godot** game engine editor (official build, latest stable) in
+`~/.local/opt/godot/<version>`, with `godot` on `PATH`, a launcher entry and the `project.godot`
+file type. `--godot=4.7.2` picks a version (re-run with another version to switch; older ones
+stay installed). `--godot-templates` also installs its export templates (~1 GB, for exporting
+to Windows, Linux and the rest). Both are asked when omitted in a terminal, and skipped when unattended.
+The official build is used instead of Flathub's because it reports `<version>.stable.official`
+(projects can pin that) and it reaches external editors and SDKs without a sandbox.
+
+### What gets downloaded and run
+
+`setup.sh` fetches code from the internet. Run it only on a network you trust.
+
+- **As root (`scripts/system.sh`):** package repositories (RPM Fusion, the Ghostty COPR, VS Code and Flathub) and their packages, plus the Layan cursor tarball from the `master` branch of `vinceliuice/Layan-cursors`.
+- **As your user (`scripts/user.sh`):** `https://mise.run` is piped to `sh` and `https://claude.ai/install.sh` is piped to `bash` (see [#297](https://github.com/LFPaiser/fedora-niri-setup/issues/297)). Release files are fetched from GitHub for JetBrainsMono Nerd Font, uosc, herdr, fastfetch and Satty, and `awww` is cloned from Codeberg; herdr is dropped into `~/.local/bin` without a checksum (see [#6](https://github.com/LFPaiser/fedora-niri-setup/issues/6)). Orca is cloned from GitHub and its `install.sh` is run.
+
+To skip optional parts: `--no-gaming` skips the gaming tools, `--notifications=mako` picks mako instead of swaync, `--cursors=options|fun|all` adds extra cursor themes, and `ORCA_DIR` moves the Orca checkout. The default cursor theme is always installed.
 
 ## 4. After the first login
 
@@ -181,11 +198,13 @@ gh auth login                             # uploads the key to GitHub
 | Agents | **herdr** (agent workspaces) + **Claude Code** + **Orca** (stable checkout in `~/.local/src/orca-stable`) |
 | Shell | fish + Starship prompt (Umbra, two lines: blocks with folder · git · project language, slow-command time and clock on the right; `❯` turns red on failure), zoxide (`z`), fzf (Ctrl+R/Ctrl+T), fisher + the `done` plugin (desktop notification when a command over 10 s ends while another niri window has focus; interactive programs excluded), eza (`ls`/`ll`/`la`/`tree`, Umbra theme), file colours via vivid `LS_COLORS` (Umbra), bat (`cat`, Umbra theme), lazygit (`lg`, Umbra, diffs through delta; `|` toggles side by side), btop. Shortcuts are fish `abbr` (expand on Space: `ll`, `cat`, `lg`, git `g` `gs` `gd` `ga` `gc` `gp` `gl` `gsw`, `!!`), plus `mkcd` and `extract` functions and the direnv hook |
 | Git | `~/.config/git/config`: delta as pager (Umbra syntax colours, line numbers, changed words highlighted; `n`/`N` jump between files), `git ds` for a side-by-side diff (`git dss` for a commit), zdiff3 conflicts, rerere, histogram diffs, push without `-u`; aliases `st` `sw` `co` `br` `ci` `amend` `unstage` `undo` `last` `lg` (graph log). Identity stays in `~/.gitconfig` |
-| Dev | VS Code (themes, extensions and profiles via its Settings Sync), gcc/cmake, **mise** (Node LTS + Python 3.13; per project: `mise use node@22`), uv, gh, Podman + Toolbox + Distrobox, Docker (+ Compose, Buildx) |
+| Dev | VS Code (themes, extensions and profiles via its Settings Sync), gcc/cmake, **mise** (Node LTS + Python 3.13; per project: `mise use node@22`), uv, gh, Podman + Toolbox + Distrobox, Docker (+ Compose, Buildx), optional **Godot** (`--godot`) |
 | Video | full codecs (RPM Fusion ffmpeg), **mpv** with the uosc interface + thumbnails (Umbra colours, Inter font), yt-dlp (`mpv <youtube-url>` works) |
 | Browser | Firefox + uBlock Origin |
 | Office | **LibreOffice** (Flathub): Writer (documents), Calc (spreadsheets), Impress (presentations) |
 | Gaming (real HW) | Steam + Proton, GameMode, MangoHud, gamescope, Heroic, ProtonUp-Qt |
+
+**Docker and root equivalence.** The default install starts `docker` and adds the target user to the `docker` group (`scripts/system.sh`, "Development" step). Group membership lets any process started by that user launch a privileged container and become root without a password: it is effectively root access, and it bypasses the password prompt you expect from `sudo`. The same step installs rootless Podman, Toolbox and Distrobox, so prefer `podman` for everyday containers. If you do not need rootful Docker or Compose against the Docker daemon, remove the account from the `docker` group and log out and back in for the change to take effect.
 
 ## 6. Keyboard cheat sheet
 
@@ -261,13 +280,12 @@ What is still left to tune (problems to fix and ideas, by priority) is tracked i
   format is at the top of `waybar/scripts/weather.sh`. Right-click the weather
   to cycle sources (Open-Meteo, INPE + Open-Meteo, CPTEC/INPE, MET Norway,
   wttr.in); if one is down, the next one is used automatically.
-- **Different theme:** the Umbra colors live in `niri/config.kdl` (focus ring),
-  `waybar/colors.css`, `fuzzel/fuzzel.ini`, `swaync/style.css`, `mako/config`,
-  `kitty/kitty.conf`, `gtklock/style.css`, `gtk-4.0/gtk.css`,
-  `ghostty/themes/Umbra` (switch with `theme = ...` in `ghostty/config.ghostty`; list the
-  built-in options with `ghostty +list-themes`). The previous Catppuccin Mocha look is one
-  `theme = Catppuccin Mocha` + palette swap away. Edit the files in this repo and
-  re-run `./setup.sh` to keep them in sync.
+- **Different theme:** Umbra colours are spread across many files. List the files that
+  carry the palette from a checkout with
+  `git grep -l -i -E '#(26082f|e0a050|c58bd6)' -- dotfiles system-files`, then edit the
+  colour definitions in those files. Ghostty also has a theme in `ghostty/themes/Umbra`
+  (select it with `theme = ...` in `ghostty/config.ghostty`; list the built-in options
+  with `ghostty +list-themes`). Re-run `./setup.sh` after changing files in this repo.
 - **"sistema" workspace logo:** `sistema logo umbra` (default: colour wave),
   `sistema logo spin` (fastfetch's 3D spinning logo) or `sistema logo fastfetch`
   (static). The choice is remembered. `spin` needs fastfetch 2.69+: until Fedora ships
@@ -284,8 +302,11 @@ What is still left to tune (problems to fix and ideas, by priority) is tracked i
   (Banana, Miku, NieR, PopCat, Retrosmart 8-bit, WarCraft III) or `all`;
   `scripts/cursors.sh list` shows them all. Each is downloaded from its own project.
   To switch theme, change `xcursor-theme` in `niri/config.kdl`,
-  `gtk-cursor-theme-name` in `gtk-3.0/settings.ini` and
-  `gsettings set org.gnome.desktop.interface cursor-theme NAME`.
+  `gtk-cursor-theme-name` in `gtk-3.0/settings.ini`, the `Inherits` name in
+  `~/.icons/default/index.theme` (written by `scripts/user.sh`) and in
+  `/usr/share/icons/default/index.theme` (written by `scripts/system.sh`, needs
+  sudo), and the Flatpak `XCURSOR_THEME` override set by `scripts/user.sh`; then
+  run `gsettings set org.gnome.desktop.interface cursor-theme NAME`.
 - **Lock screen:** `~/.config/gtklock/style.css` (look) and `layout.ui` (which
   widgets show; the Unlock button and "Password:" label are hidden). Test with `gtklock`.
 - **A fancier bar/shell (real hardware only):** [Noctalia](https://github.com/noctalia-dev/noctalia-shell)
@@ -299,6 +320,16 @@ What is still left to tune (problems to fix and ideas, by priority) is tracked i
   (`dnf copr enable alternateved/keyd`) and map `capslock = overload(control, esc)`.
 - **More apps (Flathub):** `flatpak install flathub com.discordapp.Discord com.spotify.Client com.obsproject.Studio`.
   `user.sh` themes Flatpak apps too: user-level overrides share `gtk-3.0`/`gtk-4.0`/`fontconfig` read-only (Umbra `gtk.css`, font aliases) and set the cursor, and it installs the `adw-gtk3-dark` Flatpak theme. Icons, cursor and fonts are forwarded by Flatpak itself; `GTK_THEME` is intentionally unset (it breaks libadwaita apps). Electron apps ignore `gtk.css`. Undo with `flatpak override --user --reset`.
+
+### Language policy
+
+User-facing UI strings are written in Portuguese. Documentation, issue titles and bodies, code comments and commit messages are written in English. File and directory names are English.
+
+Mixed strings to be fixed by their component owners:
+
+- `dotfiles/config/niri/config.kdl:203-256` mixes "App launcher" and "Power menu" with "Arquivos: Nemo" and "Fechar janela em foco"
+- `dotfiles/config/waybar/modules.jsonc:168` says "Power menu (Super+P)" while `dotfiles/config/waybar/scripts/github.sh:3` says "gh: sem acesso"
+- `TODO.md` and `dotfiles/config/waybar/CANDIDATOS.md` are Portuguese notes; new work belongs in English GitHub issues
 
 ## 8. Troubleshooting
 
@@ -315,6 +346,24 @@ What is still left to tune (problems to fix and ideas, by priority) is tracked i
 | Laptop fans / keyboard RGB | Often not handled by stock Linux on gaming laptops. Look for community projects for your model, such as `nbfc-linux` (fan control). |
 
 ## 9. The test VM (VirtualBox on Windows)
+
+### Verification status
+
+Recorded against **Fedora 44** in the VirtualBox VM on **2026-11-28**. Where the VM has
+no equivalent device, real-hardware behaviour is deliberately left unmarked; the
+remaining checks are the `[HW]` items in `TODO.md`.
+
+| Feature | VM | Real hardware | Notes |
+| --- | --- | --- | --- |
+| Kickstart install, ABNT2 keyboard, `en_US.UTF-8`, UTC | Verified | Not verified | `ks/ks.cfg` + `oemdrv-ks.iso` |
+| niri, greetd/tuigreet, fish, themes and fonts | Verified | Not verified | — |
+| Chrony clock sync, SSH access | Verified | Not verified | — |
+| Ghostty with software rendering | Verified | Not needed | VM OpenGL is 4.1; a real GPU provides 4.3 |
+| GPU drivers (NVIDIA/MOK, AMD freeworld, PRIME offload) | n/a | Untested | no GPU in the VM; `TODO.md [HW]` |
+| Gaming (Steam, GameMode, MangoHud, gamescope) | Not testable | Untested | `setup.sh` skips it in the VM |
+| Laptop power, touchpad, monitor scaling/refresh, audio names, firmware | n/a | Untested | `TODO.md [HW]` |
+
+This table is a status record, not a promise: update it when a hardware ticket closes.
 
 - Attach `oemdrv-ks.iso` to the VM next to the Fedora install ISO. The unattended
   installer reads `ks/ks.cfg` from it (volume label `OEMDRV`). It **wipes the VM disk**;
@@ -335,6 +384,13 @@ What is still left to tune (problems to fix and ideas, by priority) is tracked i
 - The VM's virtual GPU only offers OpenGL 4.1 and Ghostty needs 4.3, so in a VM
   `setup.sh` adds `/usr/local/bin/ghostty`, which runs it with software rendering.
   Real hardware doesn't need this.
+- `journalctl -b -p warning` in the VM shows `vmwgfx ... seems to be running on an
+  unsupported hypervisor`, `This configuration is likely broken` and repeated
+  `[drm:vmw_msg_ioctl [vmwgfx]] *ERROR* Failed to open channel.` These are expected
+  VirtualBox VMSVGA quirks, not a broken install (`lspci -k` shows the VMware SVGA II
+  Adapter using `vmwgfx`). Use the **VMSVGA** display controller with **3D acceleration
+  enabled** and at least 128 MB of video memory; none of these messages appear on
+  real hardware.
 - Clock off by a few seconds at boot (`chronyd: System clock wrong by N seconds`, then
   stepped): VirtualBox starts the guest clock from the Windows host clock, and Windows
   only syncs it now and then. Chrony corrects it a few seconds after boot. The guest
