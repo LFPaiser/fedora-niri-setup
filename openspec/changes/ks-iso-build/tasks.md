@@ -11,8 +11,8 @@
 ## 3. Rebuild
 - [x] 3.1 With xorriso installed, `scripts/build-ks-iso.sh --check` on the current ISO exits 1 and shows the alacritty/mako/loupe/wtype/qalculate diff
 - [x] 3.2 Run `scripts/build-ks-iso.sh` and commit the new `oemdrv-ks.iso`
-- [ ] 3.3 `scripts/build-ks-iso.sh --check` exits 0; `7z x` of the ISO gives a `ks.cfg` that `cmp` finds identical to `ks/ks.cfg`, and the volume label is `OEMDRV`
-- [ ] 3.4 `scripts/build-ks-iso.sh --bogus` exits 2 with usage; running the script from another directory works
+- [x] 3.3 `scripts/build-ks-iso.sh --check` exits 0; `7z x` of the ISO gives a `ks.cfg` that `cmp` finds identical to `ks/ks.cfg`, and the volume label is `OEMDRV`
+- [x] 3.4 `scripts/build-ks-iso.sh --bogus` exits 2 with usage; running the script from another directory works
 
 ## 4. README
 - [ ] 4.1 §9: replace the inline `xorriso` command with `scripts/build-ks-iso.sh` and its `--check` mode (needs `xorriso`)
