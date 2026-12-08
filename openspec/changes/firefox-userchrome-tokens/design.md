@@ -4,7 +4,7 @@
 
 - Checked against `firefox-161.0-1.fc44`: the `.css` files of
   `/usr/lib64/firefox/omni.ja` and `/usr/lib64/firefox/browser/omni.ja`,
-  grepped for `var(--X)` (uses) and `--X:` (definitions).
+  grepped for `var\(--X[,) ]` (uses) and `--X:` (definitions).
 - Dead in 161 (0 uses, 0 definitions): `--toolbox-bgcolor(-inactive)`,
   `--toolbox-textcolor(-inactive)`, `--toolbar-bgcolor`, `--toolbar-color`,
   `--tab-selected-bgcolor/-textcolor`, `--toolbar-field-focus-background-color`,
@@ -48,7 +48,7 @@ Token map (all `!important`):
 | `--toolbar-field-focus-background-color` | `--toolbar-field-background-color-focus` | crust |
 | `--toolbar-field-color` | `--toolbar-field-text-color` | text |
 | `--toolbar-field-focus-color` | `--toolbar-field-text-color-focus` | text |
-| (was on `#urlbar-background`) | `--toolbar-field-border-color` | surface1 |
+| (was on the old `#urlbar-background` rule) | `--toolbar-field-border-color` | surface1 |
 | `--toolbar-field-focus-border-color` | `--toolbar-field-border-color-focus` | amber |
 | `--urlbarView-highlight-background` | `--urlbarview-background-color-selected` | surface1 |
 | `--urlbarView-highlight-color` | `--urlbarview-text-color-selected` | text |
@@ -72,10 +72,14 @@ Selectors:
 - `.tab-background:is([selected], [multiselected])` — only
   `outline: 1px solid var(--umbra-amber) !important;` (the background now comes
   from the token).
-- `#urlbar-background` / `#urlbar[focused] #urlbar-background` — keep as they
-  are, with renamed palette variables. They are what userChrome does beyond the
-  theme API, and they cover the border if `#urlbar-background` stops reading the
-  field tokens.
+- `#urlbar > .urlbar-background` / `#urlbar[focused] > .urlbar-background` —
+  the old `#urlbar-background` rules, retargeted: in 161 the element is
+  `<div class="urlbar-background"/>` with no id (`UrlbarInputBase.mjs:174`,
+  styled at `urlbar.css:308`, and Firefox itself selects it as
+  `#urlbar > .urlbar-background` at `urlbar.css:1063`). Same declarations
+  (mantle background, surface1 border; amber border when focused), renamed
+  palette variables. They are what userChrome does beyond the theme API, and
+  they cover the border if `.urlbar-background` stops reading the field tokens.
 
 Header comment: palette source, "Token names checked against Firefox 161
 (`omni.ja` + `browser/omni.ja`)", and the one-line grep to re-check.
@@ -86,6 +90,7 @@ Header comment: palette source, "Token names checked against Firefox 161
 - The header comment names Firefox 161 (installed and re-checked), not 160 — decided: user
 - Rename all four local palette variables to the `waybar/colors.css` names (`surface0`, `surface1`, `subtext`, `amber`), not only `--umbra-violet` — decided: user
 - Drop `--tab-loading-fill` with no replacement; no throbber selector rule — decided: user
+- Retarget the two `#urlbar-background` rules to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background` (the id is gone in 161) instead of dropping them and relying on the field tokens alone — decided: user
 - The `omni.ja` name check is a one-off verification task; a reusable checker script is a follow-up outside this ticket — decided: user
 
 ## Risks

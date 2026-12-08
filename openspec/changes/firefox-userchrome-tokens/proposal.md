@@ -7,8 +7,10 @@ Ticket: FDRN-206 (GitHub issue #206)
 Most custom properties set in `dotfiles/firefox/chrome/userChrome.css:7-33` were
 renamed in recent Firefox releases, so they do nothing. Only the AMO theme
 (`dotfiles/firefox/umbra-theme/manifest.json`) and the two selector rules
-(`.tab-background`, `#urlbar-background`) still colour the chrome; with the
-theme off, Firefox's default colours show. The file also calls `#57235a`
+(`.tab-background`) still colours the chrome; the `#urlbar-background` rules
+match nothing, since Firefox 161 renders that element as
+`<div class="urlbar-background">` (no id). With the theme off, Firefox's default
+colours show. The file also calls `#57235a`
 `--umbra-violet`, but in the palette (`dotfiles/config/waybar/colors.css`) that
 colour is `surface1`; `violet` is `#b48ee0`.
 
@@ -29,6 +31,8 @@ The issue was written against Firefox 160; the installed package is now
 - The local palette names follow `waybar/colors.css`: `--umbra-violet` →
   `--umbra-surface1`, `--umbra-surface` → `--umbra-surface0`, `--umbra-sub` →
   `--umbra-subtext`, `--umbra-gold` → `--umbra-amber`.
+- The two URL-bar rules are retargeted from `#urlbar-background` (gone in 161)
+  to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background`.
 - The selected tab keeps its amber outline (selector rule); its background moves
   to the `--tab-background-color-selected` token.
 - A header comment names Firefox 161 as the version the token names were
