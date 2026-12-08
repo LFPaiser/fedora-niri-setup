@@ -19,4 +19,4 @@
 - [x] 4.2 File list at the top: add `scripts/build-ks-iso.sh` (VM only)
 
 ## 5. Gate
-- [ ] 5.1 `orca-lc gate` passes
+- [x] 5.1 `orca-lc gate` passes
