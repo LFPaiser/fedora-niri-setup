@@ -33,7 +33,10 @@ case "$godot" in
     *) echo "--godot must be a version like 4.7.2" >&2; exit 1 ;;
 esac
 
-step() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+# setup.sh passes a status file in SETUP_STATUS and renders it as its install summary:
+# one "<kind>\t<text>" line per step, failed optional step, and the finish.
+note() { [ -z "${SETUP_STATUS:-}" ] || printf '%s\t%s\n' "$1" "$2" >> "$SETUP_STATUS"; }
+step() { note step "$*"; printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 
 install_file() { # src dst [mode]
     local src=$1 dst=$2 mode=${3:-644}
@@ -60,7 +63,7 @@ try() { # name cmd...: run an optional step; a failure is recorded, not fatal
     ( set -e; "$@" )
     rc=$?
     set -e
-    [ "$rc" -eq 0 ] || { failed+=("$name"); echo "  $name failed: continuing"; }
+    [ "$rc" -eq 0 ] || { failed+=("$name"); note failed "$name"; echo "  $name failed: continuing"; }
 }
 report_failed() { # print failed steps and the re-run command; exit 1 if any
     [ "${#failed[@]}" -eq 0 ] && return 0
@@ -436,4 +439,5 @@ try "orca" install_orca
 step "User part done"
 echo "Weather in the bar defaults to Liberdade, São Paulo. To use your city, create"
 echo "~/.config/waybar/weather.local (see the top of ~/.config/waybar/scripts/weather.sh)."
+note finished ""
 report_failed
