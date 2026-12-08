@@ -57,7 +57,7 @@ failed `mv` stops the step instead of being reported as success.
 A function that makes a temporary file or directory removes it with
 `trap 'rm -rf "$tmp"' EXIT` set right after creating it. The trap belongs to
 the step's subshell, so it runs whether the step succeeds or fails, and a
-failed step leaves nothing behind in /tmp (awww's leftover would hold a cargo
+failed step leaves no temp files behind (awww's leftover would hold a cargo
 target). This covers awww, uosc, fastfetch, satty, the font temp dir and
 fisher's temp file.
 
@@ -125,13 +125,15 @@ leave behind what its guard reads as "installed":
 
 - Font: today `mkdir -p "$font_dir"` precedes the download, so a failed
   download leaves an empty directory and the `[ ! -d "$font_dir" ]` guard
-  skips it on the re-run. The step extracts into a temporary directory and
-  moves it to `$font_dir` only after `tar` succeeded. `fc-cache` stays outside
+  skips it on the re-run. The step extracts into a temporary directory next
+  to `$font_dir` (same filesystem, so the move is a rename and never a partial
+  copy) and moves it to `$font_dir` only after `tar` succeeded. `fc-cache` stays outside
   `try`.
 - thumbfast (`:201-202`): `curl -o` writes straight to
   `~/.config/mpv/scripts/thumbfast.lua`, guarded by `[ -f ... ]`; curl keeps
   a partial file when a transfer drops midway, so the re-run would skip it.
-  The step downloads to a temporary file and `mv`s it into place only after
+  The step downloads to a temporary dotfile in `~/.config/mpv/scripts` (same
+  filesystem, so the move is a rename) and `mv`s it into place only after
   curl succeeded.
 
 The other guards already retry after a failure: herdr's file is not executable

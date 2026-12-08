@@ -121,15 +121,16 @@ try "niri validate" niri validate
 
 step "Font: JetBrainsMono Nerd Font"
 # Extracted into a temp dir and moved into place only when complete, so a failed
-# download leaves no font directory behind and the re-run fetches it again.
+# download leaves no font directory behind and the re-run fetches it again. The temp
+# dir sits next to the target, so the final mv is a rename, never a partial copy.
 install_font() {
     local font_dir=~/.local/share/fonts/JetBrainsMonoNerd
     [ ! -d "$font_dir" ] || return 0
-    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    mkdir -p "$(dirname "$font_dir")"
+    tmp=$(mktemp -d "$(dirname "$font_dir")/.font.XXXXXX"); trap 'rm -rf "$tmp"' EXIT
     mkdir "$tmp/font"
     fetch https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz |
         tar -xJ -C "$tmp/font" --wildcards '*.ttf'
-    mkdir -p "$(dirname "$font_dir")"
     mv "$tmp/font" "$font_dir"
 }
 try "font" install_font
@@ -266,17 +267,20 @@ try "fisher" install_fisher
 
 step "mpv: uosc interface + thumbnails"
 # thumbfast goes to a temp file first: curl keeps a partial file when a transfer
-# drops, and the re-run would take it for installed.
+# drops, and the re-run would take it for installed. The temp file sits next to the
+# target (a dotfile, only there while the step runs), so the final mv is a rename.
 install_mpv_scripts() {
-    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    tmp=$(mktemp -d); tf=; trap 'rm -rf "$tmp" "$tf"' EXIT
     if [ ! -f ~/.config/mpv/scripts/uosc/main.lua ]; then
         fetch -o "$tmp/uosc.zip" https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip
         unzip -oq "$tmp/uosc.zip" -d ~/.config/mpv
     fi
     if [ ! -f ~/.config/mpv/scripts/thumbfast.lua ]; then
-        fetch -o "$tmp/thumbfast.lua" https://raw.githubusercontent.com/po5/thumbfast/master/thumbfast.lua
         mkdir -p ~/.config/mpv/scripts
-        mv "$tmp/thumbfast.lua" ~/.config/mpv/scripts/thumbfast.lua
+        tf=$(mktemp ~/.config/mpv/scripts/.thumbfast.XXXXXX)
+        fetch -o "$tf" https://raw.githubusercontent.com/po5/thumbfast/master/thumbfast.lua
+        chmod 644 "$tf"   # mktemp makes it 600; curl -o used to give 644
+        mv "$tf" ~/.config/mpv/scripts/thumbfast.lua
     fi
 }
 try "mpv uosc + thumbfast" install_mpv_scripts
