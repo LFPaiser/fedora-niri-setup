@@ -19,8 +19,9 @@ cleanup=()
 trap 'rm -rf "${cleanup[@]}"' EXIT
 
 # matches ISO: 0 when ISO's /ks.cfg equals ks/ks.cfg, 1 otherwise (diff printed).
+# Output names the ISO by its file name.
 matches() {
-  local image=$1 tmpdir
+  local image=$1 name=${1##*/} tmpdir
   tmpdir=$(mktemp -d)
   cleanup+=("$tmpdir")
   if [[ -f "$image" ]] \
@@ -29,9 +30,9 @@ matches() {
     return 0
   fi
   if [[ -f "$tmpdir/ks.cfg" ]]; then
-    diff -u --label "oemdrv-ks.iso:/ks.cfg" --label "ks/ks.cfg" "$tmpdir/ks.cfg" "$ks" || true
+    diff -u --label "$name:/ks.cfg" --label "ks/ks.cfg" "$tmpdir/ks.cfg" "$ks" || true
   else
-    echo "oemdrv-ks.iso is missing or holds no /ks.cfg" >&2
+    echo "$name is missing or holds no /ks.cfg" >&2
   fi
   return 1
 }
