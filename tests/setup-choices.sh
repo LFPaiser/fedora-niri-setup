@@ -160,6 +160,13 @@ ok run --cursors=none
 ok test ! -e "$conf"
 ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
 
+name="unattended first run: no flags, no file, fresh state"
+fresh
+ok run
+ok test "$(wc -l < "$t/log")" = 2
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
+ok test ! -e "$conf"
+
 name="bad flag: exit 1, no file, stubs not called"
 fresh
 run --notifications=dunst; ok test $? = 1
