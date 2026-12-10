@@ -138,6 +138,12 @@ for bad in --boot-menu=x:'--boot-menu must be hidden or show' --boot-remember=x:
     ok test ! -e "$t/log"
 done
 
+name="bad flag with a saved file: exit 1, file byte identical, stubs not called"
+fresh; printf '%s' "$hand_edited" > "$conf"; cp "$conf" "$t/before"
+run --notifications=dunst; ok test $? = 1
+ok cmp -s "$conf" "$t/before"
+ok no_temp
+ok test ! -e "$t/log"
 
 name="first save: new file, mode 644, no temp left, re-used next run"
 fresh

@@ -45,3 +45,4 @@
 ## 6. Review of cb6abe1 (PR #350): the should-fix findings
 - [x] 6.1 Forwarding loops over the key list (task 5.3): each key forwards its chosen value, else its current state; gaming as `--gaming`/`--no-gaming`, every other key as `--key=value`; an empty value forwards nothing
 - [x] 6.2 `tests/setup-choices.sh`: the "saved `notifications=mako`, run `--notifications=swaync`" case (4.2, spec "Flag overrides and updates the saved value") also checks what is forwarded, not only what is saved
+- [x] 6.3 `tests/setup-choices.sh`: a bad flag (`--notifications=dunst`) against an existing hand-edited machine.conf exits 1 and leaves the file byte identical, with no temp file left and the stubs not called (4.2, spec "Bad flag value")
