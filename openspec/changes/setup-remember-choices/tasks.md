@@ -3,7 +3,7 @@
 ## 1. Arguments and saved file
 - [x] 1.1 In `setup.sh`, replace the pass-through `args=("$@")` with one parse loop: `--notifications=`, `--boot-menu=`, `--boot-remember=`, `--gaming`/`--no-gaming`, `--cursors=` set `flag[key]` (last wins); every other argument goes unchanged into `rest`
 - [x] 1.2 Validate the known flag values (notifications swaync|mako, boot-menu hidden|show, boot-remember yes|no, cursors options|fun|all|none); an invalid one exits 1 before any save or install: notifications, boot-menu and boot-remember with system.sh's wording; cursors with a new message in the same form (system.sh has no `--cursors` check and user.sh passes the value straight to cursors.sh)
-- [x] 1.3 `load_saved`: read `${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf` with a `while IFS='=' read -r key value || [ -n "$key" ]` loop (so a last line without a trailing newline is still read), skipping blank and `#` lines; accept only the keys and values of the design.md table into `saved[key]`; warn (file + line) and ignore anything else; never `source`/`eval`
+- [x] 1.3 `load_saved`: read `${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf` with a `while IFS= read -r line || [ -n "$line" ]` loop (so a last line without a trailing newline is still read), each line split at its first `=` into key and value by `split_line`, skipping blank and `#` lines; accept only the keys and values of the design.md table into `saved[key]`; warn (file + line) and ignore anything else; never `source`/`eval`
 - [x] 1.4 `save_choices`: write the chosen keys (flag, prompt answer, or already saved; `cursors=none` drops the key) with the header comment, through a temp file in the same directory and `mv`, `mkdir -p` first, only when a value changed
 
 ## 2. Resolution
@@ -68,4 +68,4 @@
 ## 8. Verifier findings at 516103a (PR #350)
 - [x] 8.1 `save_choices`: a failing write to the temp file (header, kept line or key line) fails the save, so the temp file is removed, machine.conf is left untouched and the "could not save choices" warning is shown; the `{ … } > "$tmp"` group alone returns only its last command's status
 - [x] 8.2 `tests/setup-choices.sh`: a write, `chmod` or `mv` failure after `mktemp` leaves machine.conf byte identical and no temp file, warns, and the install runs; a dangling symlinked machine.conf gets a new file at the target with the header and mode 644; `pick` with an out-of-range or non-numeric answer keeps the current state; `ask_remember` with current yes shows `[Y/n] (current: yes)` and Enter keeps yes
-- [ ] 8.3 design.md "Saved choices file" and task 1.3 describe the `IFS= read -r line` loop with `split_line`, not an `IFS='=' read -r key value` loop
+- [x] 8.3 design.md "Saved choices file" and task 1.3 describe the `IFS= read -r line` loop with `split_line`, not an `IFS='=' read -r key value` loop

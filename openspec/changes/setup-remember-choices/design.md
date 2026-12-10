@@ -47,7 +47,8 @@ cursors=fun
 | `gaming` | `yes` `no` | `--gaming` / `--no-gaming` |
 | `cursors` | `options` `fun` `all` | `--cursors=` (`none` removes the key) |
 
-Read with a `while IFS='=' read -r key value` loop. A known key with a valid
+Read with a `while IFS= read -r line` loop, each line split at its first `=`
+into key and value by `split_line` (shared with the writer). A known key with a valid
 value sets `saved[key]`; anything else (unknown key, bad value, junk) prints a
 one-line warning naming the file and line and is ignored. The file is never
 sourced, so its content cannot run code.
