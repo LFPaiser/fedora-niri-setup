@@ -133,6 +133,14 @@ EXP
 ok test "$(stat -c %a "$t/real/machine.conf")" = 600
 ok test -z "$(find "$t/real" -name 'machine.conf.*')"
 
+name="save fails: warned, install still runs, summary says so"
+fresh; rm -rf "$t/config/umbra"; touch "$t/config/umbra"
+ok run --gaming
+ok grep -q "could not save choices to $conf" "$t/err"
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no --gaming"
+ok grep -q '^choices: not saved' "$t/out"
+ok grep -q '^All done' "$t/out"
+
 name="--cursors=none drops the saved key, keeps the rest"
 fresh; printf '%s\n' "$hand_edited" > "$conf"
 ok run --cursors=none

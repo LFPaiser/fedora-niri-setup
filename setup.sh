@@ -133,7 +133,8 @@ emit_choice() {
 # takes the key's new value too when it has one, so its warning stops; keys FILE
 # lacks are added at the end. Atomic: temp file + mv, written to the file a
 # symlinked FILE points to (so the link stays), with an existing file's mode or
-# 644 for a new one.
+# 644 for a new one. Returns non-zero, leaving no temp file, when any step fails;
+# each step is checked here since set -e does not apply to a call under `if`.
 save_choices() {
     local file=$1 key value line changed='' tmp
     local -n new=$2 old=$3
@@ -142,9 +143,8 @@ save_choices() {
         [ "${new[$key]}" = "${old[$key]:-}" ] || changed=1
     done
     [ -n "$changed" ] || return 0
-    mkdir -p "$(dirname "$file")"
-    file=$(readlink -f "$file")
-    tmp=$(mktemp "$file.XXXXXX")
+    mkdir -p "$(dirname "$file")" && file=$(readlink -f "$file") &&
+        tmp=$(mktemp "$file.XXXXXX") || return 1
     {
         if [ -f "$file" ]; then
             while IFS= read -r line || [ -n "$line" ]; do
@@ -159,9 +159,11 @@ save_choices() {
             echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
         fi
         for key in "${keys[@]}"; do emit_choice "$key"; done
-    } > "$tmp"
-    if [ -f "$file" ]; then chmod --reference="$file" "$tmp"; else chmod 644 "$tmp"; fi
-    mv "$tmp" "$file"
+    } > "$tmp" &&
+        if [ -f "$file" ]; then chmod --reference="$file" "$tmp"; else chmod 644 "$tmp"; fi &&
+        mv "$tmp" "$file" && return 0
+    rm -f "$tmp"
+    return 1
 }
 
 # Each choice: flag, then saved, then the prompt (TTY only), then the current
@@ -237,8 +239,13 @@ if [ -z "${chosen[boot_menu]}" ] && [ -t 0 ] && other_os; then
     [ -n "${chosen[boot_remember]}" ] || ask_remember
 fi
 
-# Saved before installing, so a failure later keeps what was chosen.
-save_choices "$conf" chosen saved
+# Saved before installing, so a failure later keeps what was chosen. A failed
+# save does not stop the install: it is warned about here and in the summary.
+save_failed=
+if ! save_choices "$conf" chosen saved; then
+    save_failed=1
+    echo "warning: could not save choices to $conf; they apply to this run only" >&2
+fi
 
 # Forwarded: rest, Godot answers, then each key in keys order: its chosen value,
 # else its current state (notifications and boot only; gaming and cursors have
@@ -282,6 +289,7 @@ else
         echo "user.sh stopped during the last step above (exit $user_rc); the steps after it did not run"
     fi
 fi
+[ -z "$save_failed" ] || echo "choices: not saved to $conf; pass the flags again next run"
 
 echo
 if [ "$sys_rc" -eq 0 ] && [ "$user_rc" -eq 0 ]; then
