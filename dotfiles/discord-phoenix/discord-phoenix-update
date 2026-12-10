@@ -1,0 +1,336 @@
+#!/usr/bin/env bash
+# discord-phoenix-update — check for and apply updates to the locally patched
+# Discord Phoenix build in ~/.local/opt/discord-phoenix.
+#
+#   install [commit] first install with the reviewed patcher commit (used by the OS setup)
+#   check            look for a new Discord build or patcher change; notify (daily timer runs this)
+#   apply [--reviewed]  update to the assessed version (refuses UNSAFE without --reviewed)
+#   review           open a terminal with the patcher changes since the installed build
+#   rollback         swap back to the previous build (~/.local/opt/discord-phoenix.old)
+#   status           show installed / latest versions and the safety verdict
+#
+# Safety verdict on the patcher code (the Discord build itself is always checked
+# against the SHA-256 in Discord's manifest by the patcher):
+#   SAFE     no change to any file the desktop patcher loads since the installed build
+#            (first install: REVIEWED_COMMIT below, read in full on 2026-12-07)
+#   UNKNOWN  desktop patcher code changed, no risky pattern found — not reviewed
+#   UNSAFE   risky pattern added (process exec, new network host, env/home access,
+#            eval/dynamic import, npm dependency) or upstream history rewritten
+set -euo pipefail
+
+PATCHER_URL="https://github.com/Vendicated/DiscordPhoenixPatcher.git"
+# Last patcher commit whose desktop code was read in full (2026-12-07). Bump only after
+# reading `git log -p <old>..<new>` of the files `closure` lists.
+REVIEWED_COMMIT="d832927885590c29d9d800a48f1cbb631df428ac"
+REPO="${DPU_REPO:-$HOME/src/DiscordPhoenixPatcher}"
+APP="${DPU_APP:-$HOME/.local/opt/discord-phoenix}"
+STAGING="$(dirname "$APP")/.discord-phoenix-staging"
+STATE="${DPU_STATE:-$HOME/.local/state/discord-phoenix-update}"
+INSTALLED="$STATE/installed.json"
+INSTALLED_OLD="$STATE/installed.old.json"   # the same record for the build in $APP.old
+PENDING="$STATE/pending.json"
+LOG="$STATE/apply.log"
+LOCK="$STATE/lock"
+ENTRY="scripts/patchDesktop.ts"
+MANIFEST='https://updates.discord.com/distributions/phoenix/manifests/latest?platform=linux&arch=x64&channel=development'
+ALLOWED_HOSTS='updates\.discord\.com|development\.dl2\.discordapp\.net'   # ERE, matched whole
+SELF="$(realpath "$0")"
+
+mkdir -p "$STATE"
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >&2; }
+die() { log "error: $*"; exit 1; }
+
+node_bin() {
+    local n
+    n="$("$HOME/.local/bin/mise" which node 2>/dev/null)" || n="$(command -v node)" || die "node not found"
+    local major; major="$("$n" -p 'process.versions.node.split(".")[0]')"
+    (( major >= 24 )) || die "node $major is too old (need 24+)"
+    printf '%s' "$n"
+}
+
+notify() { # notify <urgency> <title> <body> [notify-send args...] — prints chosen action
+    local urgency=$1 title=$2 body=$3; shift 3
+    notify-send -a "Discord Phoenix updater" -i discord -u "$urgency" "$@" "${DPU_TEST:+[TEST ${DPU_TEST}] }$title" "$body" || true
+}
+
+spawn() { # start a program outside this service's cgroup so it outlives it
+    if [[ -n "${NIRI_SOCKET:-}" ]] && niri msg action spawn -- "$@" >/dev/null 2>&1; then return; fi
+    setsid -f "$@" >/dev/null 2>&1 </dev/null
+}
+
+installed_field() { jq -r ".$1 // empty" "$INSTALLED" 2>/dev/null || true; }
+
+latest_version() {
+    curl -fsS --max-time 30 "$MANIFEST" | jq -r '.full.host_version | map(tostring) | join(".")'
+}
+
+# Files the desktop patcher loads at <rev>: import closure of scripts/patchDesktop.ts.
+# Bare (non-node:) imports are printed as "BARE:<name>".
+closure() {
+    local rev=$1 queue=("$ENTRY") seen=() f spec dir path
+    declare -A visited=()
+    while ((${#queue[@]})); do
+        f=${queue[0]}; queue=("${queue[@]:1}")
+        [[ -n ${visited[$f]:-} ]] && continue
+        visited[$f]=1; seen+=("$f")
+        git -C "$REPO" cat-file -e "$rev:$f" 2>/dev/null || continue
+        while IFS= read -r spec; do
+            case $spec in
+                node:*) ;;
+                ./*|../*)
+                    dir=$(dirname "$f")
+                    path=$(realpath -m "/r/$dir/$spec"); path=${path#/r/}
+                    queue+=("$path") ;;
+                *) seen+=("BARE:$spec") ;;
+            esac
+        done < <(git -C "$REPO" show "$rev:$f" \
+            | grep -oE "(from|import)[[:space:]]+[\"'][^\"']+[\"']" \
+            | sed -E "s/^(from|import)[[:space:]]+[\"']([^\"']+)[\"']$/\2/")
+    done
+    printf '%s\n' "${seen[@]}" | sort -u
+}
+
+# assess <base> <target> → sets VERDICT, REASONS, PATCH_CHANGED
+assess() {
+    local base=$1 target=$2
+    VERDICT=SAFE; REASONS=(); PATCH_CHANGED=0
+    if [[ $base == "$target" ]]; then REASONS+=("patcher unchanged"); return; fi
+    if ! git -C "$REPO" merge-base --is-ancestor "$base" "$target" 2>/dev/null; then
+        VERDICT=UNSAFE; PATCH_CHANGED=1
+        REASONS+=("upstream history was rewritten (installed patcher commit is no longer on main)")
+        return
+    fi
+    local files=() bare=() line
+    while IFS= read -r line; do
+        if [[ $line == BARE:* ]]; then bare+=("${line#BARE:}"); else files+=("$line"); fi
+    done < <({ closure "$base"; closure "$target"; } | sort -u)
+    if ((${#bare[@]})); then
+        VERDICT=UNSAFE; REASONS+=("patcher now imports packages: ${bare[*]}")
+    fi
+    local changed
+    changed=$(git -C "$REPO" diff --name-only "$base" "$target" -- "${files[@]}")
+    if [[ -z $changed ]]; then
+        local n; n=$(git -C "$REPO" rev-list --count "$base..$target")
+        REASONS+=("$n patcher commit(s), none touch the desktop patch code")
+        return
+    fi
+    PATCH_CHANGED=1
+    [[ $VERDICT == UNSAFE ]] || VERDICT=UNKNOWN
+    REASONS+=("desktop patch code changed: $(echo "$changed" | tr '\n' ' ')")
+    local added
+    added=$(git -C "$REPO" diff "$base" "$target" -- "${files[@]}" | grep -E '^\+[^+]' || true)
+    local -a flags=(
+        'child_process|\bexecFile?\(|\bspawn(Sync)?\(|\bexecSync\('::'runs other programs'
+        "node:(net|http2?|https|dgram|tls|dns|vm|worker_threads|cluster)\b"::'new network/VM module'
+        '\beval\(|new Function\(|\bimport\(|\brequire\('::'dynamic code loading'
+        'process\.env|homedir\(|\.ssh|\.config/|\.local/share'::'reads environment or home files'
+    )
+    local entry pat what
+    for entry in "${flags[@]}"; do
+        pat=${entry%%::*}; what=${entry##*::}
+        if grep -qE "$pat" <<<"$added"; then VERDICT=UNSAFE; REASONS+=("added code $what"); fi
+    done
+    local hosts
+    hosts=$(grep -oE 'https?://[^/"'"'"'` ]+' <<<"$added" | sed -E 's#https?://##' | sort -u \
+        | grep -vxE "$ALLOWED_HOSTS" || true)
+    if [[ -n $hosts ]]; then VERDICT=UNSAFE; REASONS+=("added URLs to new hosts: $(echo "$hosts" | tr '\n' ' ')"); fi
+    local authors
+    authors=$(git -C "$REPO" log --format='%an' "$base..$target" -- "${files[@]}" | sort -u | grep -vx Vendicated || true)
+    [[ -z $authors ]] || REASONS+=("changes by non-owner authors: $(echo "$authors" | tr '\n' ' ')")
+}
+
+verdict_line() {
+    case $VERDICT in
+        SAFE)    echo "✅ SAFE — the patcher code is unchanged since the installed build; Discord's download is checksum-verified." ;;
+        UNKNOWN) echo "⚠️ UNKNOWN — the patcher code changed and hasn't been reviewed. No risky patterns found." ;;
+        UNSAFE)  echo "⛔ UNSAFE — risky change in the patcher. Review before updating." ;;
+    esac
+}
+
+fetch_repo() { git -C "$REPO" fetch --quiet origin main; git -C "$REPO" rev-parse origin/main; }
+
+cmd_status() {
+    local base target latest
+    base=$(installed_field patcher); target=$(fetch_repo); latest=$(latest_version)
+    assess "$base" "$target"
+    echo "installed: Discord Phoenix $(installed_field version), patcher ${base:0:7}"
+    echo "latest:    Discord Phoenix $latest, patcher ${target:0:7}"
+    verdict_line; printf '  - %s\n' "${REASONS[@]}"
+}
+
+cmd_check() {
+    exec 9>"$LOCK"; flock -n 9 || { log "another run is active"; exit 0; }
+    [[ -f $INSTALLED ]] || die "missing $INSTALLED"
+    local base target latest current
+    base=$(installed_field patcher); current=$(installed_field version)
+    latest=$(latest_version) || die "could not read Discord's manifest"
+    target=$(fetch_repo) || die "git fetch failed"
+    assess "$base" "$target"
+    local discord_new=0; [[ $latest != "$current" ]] && discord_new=1
+    if (( !discord_new && !PATCH_CHANGED )); then
+        log "up to date (Discord Phoenix $current, patcher ${base:0:7}; ${REASONS[*]})"; rm -f "$PENDING"; exit 0
+    fi
+    jq -n --arg v "$latest" --arg t "$target" --arg verdict "$VERDICT" \
+        '{version:$v, patcher:$t, verdict:$verdict}' >"$PENDING"
+    local what
+    if (( discord_new )); then what="Discord Phoenix $current → $latest"; else what="Patcher update (Discord Phoenix $current)"; fi
+    local body
+    body="$what (patched Phoenix build, not the regular Discord app)
+$(verdict_line)
+$(printf '• %s\n' "${REASONS[@]}")"
+    log "update available: $what; verdict $VERDICT"
+    flock -u 9
+    # Actions: update (SAFE/UNKNOWN), show (the changes), force (UNSAFE, after show).
+    # A click on the notification body comes back as "default" and runs $click.
+    local action click title text reviewed=0
+    local -a actions
+    while :; do
+        case $VERDICT/$reviewed in
+            UNSAFE/0) # first: only show the changes
+                title="Discord Phoenix update — needs review"; text="$body
+Click to see the changes."
+                click=show; actions=(--action=default="Show changes") ;;
+            UNSAFE/1) # after showing them: show again, or update anyway
+                title="Discord Phoenix update — needs review"; text=$body
+                click=show; actions=(--action=show="Show changes again" --action=force="Update anyway (I reviewed it)") ;;
+            *) # SAFE or UNKNOWN: update, or show the changes first
+                title="Discord Phoenix update available"; text="$body
+Click to update."
+                click=update; actions=(--action=default="Update now" --action=show="Show changes") ;;
+        esac
+        action=$(notify critical "$title" "$text" --wait "${actions[@]}")
+        [[ $action == default ]] && action=$click
+        case $action in
+            update) exec "$SELF" apply ;;
+            show)   cmd_review; reviewed=1 ;;
+            force)  exec "$SELF" apply --reviewed ;;
+            *)      log "notification dismissed"; exit 0 ;;
+        esac
+    done
+}
+
+cmd_review() {
+    local base target
+    base=$(installed_field patcher)
+    target=$(jq -r '.patcher // empty' "$PENDING" 2>/dev/null) || true
+    [[ -n $target ]] || target=$(git -C "$REPO" rev-parse origin/main)
+    local cmd="git -C '$REPO' log --stat -p --color=always '$base..$target' | less -R"
+    [[ $base == "$target" ]] && cmd="echo 'Patcher unchanged — only the Discord build is new.'; read -rp 'Press Enter to close'"
+    spawn ghostty --title="Discord patcher changes" -e bash -c "$cmd"
+}
+
+stop_discord() { # returns 0 if it was running and is now stopped, 1 if it was not running
+    pgrep -f "^$APP/bin/discord-phoenix" >/dev/null || return 1
+    pkill -TERM -f "^$APP/bin/discord-phoenix" || true
+    for _ in $(seq 1 30); do pgrep -f "^$APP/bin/discord-phoenix" >/dev/null || return 0; sleep 0.5; done
+    die "Discord did not quit within 15 s"
+}
+
+cmd_apply() {
+    local reviewed=0; [[ ${1:-} == --reviewed ]] && reviewed=1
+    exec 9>"$LOCK"; flock -n 9 || die "another run is active"
+    exec > >(tee -a "$LOG") 2>&1
+    trap 'rc=$?; ((rc == 0)) || notify critical "Discord Phoenix update failed" "The current build is left in place unless the log says otherwise. Log: $LOG"' EXIT
+    log "=== apply ==="
+    local base target
+    base=$(installed_field patcher)
+    fetch_repo >/dev/null
+    target=$(jq -r '.patcher // empty' "$PENDING" 2>/dev/null) || true
+    [[ -n $target ]] || target=$(git -C "$REPO" rev-parse origin/main)
+    assess "$base" "$target"   # re-check exactly what will run
+    log "verdict $VERDICT: ${REASONS[*]}"
+    if [[ $VERDICT == UNSAFE && $reviewed == 0 ]]; then
+        trap - EXIT
+        notify critical "Discord Phoenix update not applied" "$(verdict_line) Run: discord-phoenix-update review"
+        die "refusing UNSAFE update without --reviewed"
+    fi
+    build_and_swap "$target"
+    trap - EXIT
+    (( BUILD_WAS_RUNNING )) && spawn "$APP/DiscordDevelopment"
+    notify normal "Discord Phoenix updated to $BUILD_VERSION" "Previous build kept; undo with: discord-phoenix-update rollback"
+}
+
+# build_and_swap <commit>: check out exactly <commit> (the code that was assessed),
+# build in a staging dir, then replace $APP (previous build kept as $APP.old).
+# Sets BUILD_VERSION and BUILD_WAS_RUNNING.
+build_and_swap() {
+    local target=$1
+    [[ -z $(git -C "$REPO" status --porcelain) ]] || die "local changes in $REPO"
+    git -C "$REPO" checkout --quiet --detach "$target" || die "cannot check out patcher ${target:0:7}"
+
+    rm -rf "$STAGING"; mkdir -p "$STAGING"
+    local node; node=$(node_bin)
+    log "building with patcher ${target:0:7} ($node)"
+    (cd "$STAGING" && TERM=dumb "$node" "$REPO/$ENTRY")
+    local built; built=$(find "$STAGING" -mindepth 1 -maxdepth 1 -type d -name 'discord-phoenix-*-linux-x64')
+    [[ -n $built && -x $built/bin/discord-phoenix && -x $built/DiscordDevelopment ]] || die "build output missing"
+    BUILD_VERSION=$(basename "$built"); BUILD_VERSION=${BUILD_VERSION#discord-phoenix-}; BUILD_VERSION=${BUILD_VERSION%-linux-x64}
+
+    BUILD_WAS_RUNNING=0
+    if stop_discord; then BUILD_WAS_RUNNING=1; log "closed running Discord Phoenix"; fi
+    rm -rf "$APP.old"; rm -f "$INSTALLED_OLD"
+    if [[ -e $APP ]]; then
+        mv "$APP" "$APP.old"
+        [[ ! -f $INSTALLED ]] || cp "$INSTALLED" "$INSTALLED_OLD"
+    fi
+    mv "$built" "$APP"
+    rm -rf "$STAGING"
+    jq -n --arg v "$BUILD_VERSION" --arg p "$target" --arg d "$(date -Iseconds)" \
+        '{version:$v, patcher:$p, installed:$d}' >"$INSTALLED"
+    rm -f "$PENDING"
+    log "installed Discord Phoenix $BUILD_VERSION (patcher ${target:0:7}) in $APP"
+}
+
+# install [commit]: first install, used by the OS setup. Builds with the reviewed
+# patcher commit (not upstream's tip); later updates go through check/apply.
+cmd_install() {
+    local commit=${1:-$REVIEWED_COMMIT}
+    exec 9>"$LOCK"; flock -n 9 || die "another run is active"
+    if [[ -x $APP/DiscordDevelopment ]]; then
+        if [[ ! -f $INSTALLED ]]; then
+            jq -n --arg p "$commit" '{version:"unknown", patcher:$p}' >"$INSTALLED"
+            log "found an existing build; recorded it (the next check will offer an update)"
+        fi
+        log "already installed in $APP ($(installed_field version)); updates come from the daily check"
+        return
+    fi
+    if [[ ! -d $REPO/.git ]]; then
+        mkdir -p "$(dirname "$REPO")"
+        git clone --quiet "$PATCHER_URL" "$REPO"
+    fi
+    git -C "$REPO" fetch --quiet origin main
+    commit=$(git -C "$REPO" rev-parse --verify --quiet "$commit^{commit}") || die "patcher commit $commit not found"
+    mkdir -p "$(dirname "$APP")"
+    build_and_swap "$commit"
+}
+
+cmd_rollback() {
+    exec 9>"$LOCK"; flock -n 9 || die "another run is active"
+    [[ -d $APP.old ]] || die "no previous build at $APP.old"
+    local was_running=0
+    if stop_discord; then was_running=1; fi
+    mv "$APP" "$APP.rollback-tmp"; mv "$APP.old" "$APP"; mv "$APP.rollback-tmp" "$APP.old"
+    # Swap the records too, so the next check rates the update against the patcher
+    # commit of the build now running, and offers it again since the version differs.
+    if [[ -f $INSTALLED_OLD && -f $INSTALLED ]]; then
+        mv "$INSTALLED" "$INSTALLED.tmp"; mv "$INSTALLED_OLD" "$INSTALLED"; mv "$INSTALLED.tmp" "$INSTALLED_OLD"
+        log "swapped $APP and $APP.old: now Discord Phoenix $(installed_field version), patcher $(installed_field patcher | cut -c1-7)"
+    else
+        log "swapped $APP and $APP.old; warning: no record of the previous build's patcher commit" \
+            "(built before rollback kept one), so the next check compares against the newer build's"
+        jq '.version = "rolled-back"' "$INSTALLED" >"$INSTALLED.tmp" && mv "$INSTALLED.tmp" "$INSTALLED"
+    fi
+    (( was_running )) && spawn "$APP/DiscordDevelopment"
+    true
+}
+
+case ${1:-} in
+    install)  shift; cmd_install "$@" ;;
+    check)    cmd_check ;;
+    apply)    shift; cmd_apply "$@" ;;
+    review)   cmd_review ;;
+    rollback) cmd_rollback ;;
+    status)   cmd_status ;;
+    *) sed -n '2,/^set -euo/p' "$SELF" | grep '^#' | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
