@@ -63,8 +63,11 @@ so it takes the new value in place and its warning stops repeating, and stays
 as it is otherwise; a key the file lacks is added at the end. A
 new file starts with the header comment above. The write happens after
 resolution and before `sudo bash scripts/system.sh` runs, so a failure later in
-the install keeps what the user chose. A failed write (e.g. an unwritable
-`~/.config`) does not stop the install: setup.sh warns "could not save choices
+the install keeps what the user chose. The writer reads the existing file whole
+before it creates the temp file; a failed read (the file cannot be opened, or
+an I/O error stops the read part way) fails the save like a failed write, so
+the file is never rewritten from a partial read. A failed write (e.g. an
+unwritable `~/.config`) or read does not stop the install: setup.sh warns "could not save choices
 to …", leaves no temp file, runs system.sh and user.sh with this run's choices,
 and the install summary says the choices were not saved. Only keys with a
 **chosen** value are written: one that came from a flag, from a prompt answer,
@@ -137,6 +140,7 @@ in tasks.md can point it at a temp file. The whole thing stays inside setup.sh a
 - A known key's line with a bad value is replaced in place by the key's chosen value on a rewrite (so the warning stops); bad lines of keys not being written stay as they are — decided by: user, 2026-12-10, via review
 - A symlinked machine.conf is rewritten at its resolved target (`readlink -f`) so the link survives; a rewrite keeps an existing file's mode, a new file gets 644 — decided by: user, 2026-12-10, via review
 - A failing save warns ("could not save choices to …") and the install continues to system.sh, user.sh and the install summary, which notes it — decided by: user, 2026-12-10, via review
+- A failed read of the existing machine.conf while saving (open fails, or an I/O error part way) fails the save like a failed write: the file is left untouched, no temp file stays, the "could not save choices" warning and summary line follow — decided by: user, 2026-12-10, via review
 - Prompt default answer = current state, labelled `(current)` — decided: propose (recommended; user delegated)
 - Validate known flag values in setup.sh before saving; `--cursors=none` clears the saved cursor choice and is not forwarded — decided: propose (recommended; user delegated)
 - One OpenSpec change, one PR; the merged duplicate's weather/machine-type/outputs part is not split into a second change here but sent to the orchestrator as follow-ups — decided: propose (recommended; user delegated)

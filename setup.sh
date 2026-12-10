@@ -80,6 +80,14 @@ done
 # the first =. load_saved and save_choices read machine.conf lines through it.
 split_line() { IFS='=' read -r key value <<<"$1"; }
 
+# read_file FILE VAR: FILE's whole content, trailing newlines included, into the
+# caller's VAR; non-zero when FILE cannot be opened or read to the end (cat's
+# status, which a read loop's redirection or an I/O error mid-read would not give).
+read_file() {
+    local -n _content=$2
+    _content=$(cat -- "$1" && echo .) && _content=${_content%.}
+}
+
 # load_saved FILE: the valid key=value lines of FILE into saved[]; anything else is
 # warned about and ignored. Read as data, never sourced.
 load_saved() {
@@ -134,22 +142,26 @@ emit_choice() {
 # takes the key's new value too when it has one, so its warning stops; keys FILE
 # lacks are added at the end. Atomic: temp file + mv, written to the file a
 # symlinked FILE points to (so the link stays), with an existing file's mode or
-# 644 for a new one. Returns non-zero, leaving no temp file, when any step fails;
-# each step, every write to the temp file included, is checked here since set -e
-# does not apply to a call under `if` and a { } group returns only its last
-# command's status.
+# 644 for a new one. Returns non-zero, leaving FILE untouched and no temp file,
+# when any step fails, reading FILE included; each step, every write to the temp
+# file included, is checked here since set -e does not apply to a call under
+# `if` and a { } group returns only its last command's status.
 save_choices() {
-    local file=$1 key value line changed='' tmp werr=''
+    local file=$1 key value line changed='' tmp werr='' exists='' content=''
     local -n new=$2 old=$3
     local -A written=()
     for key in "${keys[@]}"; do
         [ "${new[$key]}" = "${old[$key]:-}" ] || changed=1
     done
     [ -n "$changed" ] || return 0
-    mkdir -p "$(dirname "$file")" && file=$(readlink -f "$file") &&
-        tmp=$(mktemp "$file.XXXXXX") || return 1
+    mkdir -p "$(dirname "$file")" && file=$(readlink -f "$file") || return 1
+    if [ -f "$file" ]; then
+        exists=1
+        read_file "$file" content || return 1
+    fi
+    tmp=$(mktemp "$file.XXXXXX") || return 1
     {
-        if [ -f "$file" ]; then
+        if [ -n "$exists" ]; then
             while IFS= read -r line || [ -n "$line" ]; do
                 split_line "$line"
                 if valid "$key" "$value" || { known "$key" && [ -n "${new[$key]}" ]; }; then
@@ -157,7 +169,7 @@ save_choices() {
                 else
                     printf '%s\n' "$line" || werr=1
                 fi
-            done < "$file"
+            done < <(printf '%s' "$content")
         else
             echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again." || werr=1
         fi
