@@ -89,10 +89,18 @@ read_file() {
 }
 
 # load_saved FILE: the valid key=value lines of FILE into saved[]; anything else is
-# warned about and ignored. Read as data, never sourced.
+# warned about and ignored. Read as data, never sourced. An existing FILE that
+# cannot be read is warned about and loads nothing, and sets conf_unread so it
+# is not saved over this run.
+conf_unread=
 load_saved() {
-    local file=$1 line key value n=0
+    local file=$1 line key value n=0 content
     [ -f "$file" ] || return 0
+    if ! read_file "$file" content; then
+        conf_unread=1
+        echo "warning: could not read $file; saved choices ignored and not saved this run" >&2
+        return 0
+    fi
     while IFS= read -r line || [ -n "$line" ]; do
         n=$((n + 1))
         split_line "$line"
@@ -103,7 +111,7 @@ load_saved() {
         else
             echo "warning: $file line $n ignored: $key${value:+=$value}" >&2
         fi
-    done < "$file"
+    done < <(printf '%s' "$content")
 }
 conf=${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf
 load_saved "$conf"
@@ -256,8 +264,11 @@ fi
 
 # Saved before installing, so a failure later keeps what was chosen. A failed
 # save does not stop the install: it is warned about here and in the summary.
+# A machine.conf load_saved could not read is not saved over (warned there).
 save_failed=
-if ! save_choices "$conf" chosen saved; then
+if [ -n "$conf_unread" ]; then
+    save_failed=1
+elif ! save_choices "$conf" chosen saved; then
     save_failed=1
     echo "warning: could not save choices to $conf; they apply to this run only" >&2
 fi
