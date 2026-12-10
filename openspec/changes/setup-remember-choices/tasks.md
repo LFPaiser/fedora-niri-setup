@@ -64,3 +64,8 @@
 - [x] 7.14 `tests/setup-choices.sh`: the exact unattended first run (no flags, no file, fresh state) forwards swaync/hidden/no and nothing else, and writes no file
 - [x] 7.15 `tests/setup-choices.sh`: the efibootmgr branch of `other_os` (an entry outside `\EFI\fedora`, and one inside it only)
 - [x] 7.16 `tests/setup-choices.sh`: `--no-gaming` is forwarded, by flag and from a saved `gaming=no`
+
+## 8. Verifier findings at 516103a (PR #350)
+- [x] 8.1 `save_choices`: a failing write to the temp file (header, kept line or key line) fails the save, so the temp file is removed, machine.conf is left untouched and the "could not save choices" warning is shown; the `{ … } > "$tmp"` group alone returns only its last command's status
+- [ ] 8.2 `tests/setup-choices.sh`: a write, `chmod` or `mv` failure after `mktemp` leaves machine.conf byte identical and no temp file, warns, and the install runs; a dangling symlinked machine.conf gets a new file at the target with the header and mode 644; `pick` with an out-of-range or non-numeric answer keeps the current state; `ask_remember` with current yes shows `[Y/n] (current: yes)` and Enter keeps yes
+- [ ] 8.3 design.md "Saved choices file" and task 1.3 describe the `IFS= read -r line` loop with `split_line`, not an `IFS='=' read -r key value` loop

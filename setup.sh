@@ -118,9 +118,10 @@ current() {
 }
 
 # emit_choice KEY: inside save_choices, print KEY=new value once per rewrite
-# (nothing when KEY has no value) and mark KEY written.
+# (nothing when KEY has no value) and mark KEY written; non-zero when the write
+# fails.
 emit_choice() {
-    [ -n "${written[$1]:-}" ] || [ -z "${new[$1]}" ] || echo "$1=${new[$1]}"
+    [ -n "${written[$1]:-}" ] || [ -z "${new[$1]}" ] || echo "$1=${new[$1]}" || return 1
     written[$1]=1
 }
 
@@ -134,9 +135,11 @@ emit_choice() {
 # lacks are added at the end. Atomic: temp file + mv, written to the file a
 # symlinked FILE points to (so the link stays), with an existing file's mode or
 # 644 for a new one. Returns non-zero, leaving no temp file, when any step fails;
-# each step is checked here since set -e does not apply to a call under `if`.
+# each step, every write to the temp file included, is checked here since set -e
+# does not apply to a call under `if` and a { } group returns only its last
+# command's status.
 save_choices() {
-    local file=$1 key value line changed='' tmp
+    local file=$1 key value line changed='' tmp werr=''
     local -n new=$2 old=$3
     local -A written=()
     for key in "${keys[@]}"; do
@@ -150,16 +153,16 @@ save_choices() {
             while IFS= read -r line || [ -n "$line" ]; do
                 split_line "$line"
                 if valid "$key" "$value" || { known "$key" && [ -n "${new[$key]}" ]; }; then
-                    emit_choice "$key"
+                    emit_choice "$key" || werr=1
                 else
-                    printf '%s\n' "$line"
+                    printf '%s\n' "$line" || werr=1
                 fi
             done < "$file"
         else
-            echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
+            echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again." || werr=1
         fi
-        for key in "${keys[@]}"; do emit_choice "$key"; done
-    } > "$tmp" &&
+        for key in "${keys[@]}"; do emit_choice "$key" || werr=1; done
+    } > "$tmp" && [ -z "$werr" ] &&
         if [ -f "$file" ]; then chmod --reference="$file" "$tmp"; else chmod 644 "$tmp"; fi &&
         mv "$tmp" "$file" && return 0
     rm -f "$tmp"
