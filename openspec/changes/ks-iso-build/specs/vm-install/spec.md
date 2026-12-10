@@ -18,7 +18,8 @@ from any working directory, and the committed `oemdrv-ks.iso` SHALL contain a
 ### Requirement: The script reports ISO drift
 `scripts/build-ks-iso.sh --check` SHALL compare the `ks.cfg` inside the
 committed ISO with `ks/ks.cfg` and exit 0 when they are byte-identical and 1
-otherwise, printing the differences and the rebuild command.
+otherwise, printing the differences (or that the ISO is missing or holds no
+`ks.cfg`) and the rebuild command.
 
 #### Scenario: ISO up to date
 - **WHEN** the ISO's `ks.cfg` equals `ks/ks.cfg`

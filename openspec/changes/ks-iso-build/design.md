@@ -34,9 +34,11 @@ usage: scripts/build-ks-iso.sh [--check]
   by a single `EXIT` trap, interrupts included.
 - `--check`: `mktemp -d`, `xorriso -osirrox on -indev "$iso" -extract /ks.cfg
   "$tmpdir/ks.cfg"` (quiet), `cmp -s` against `ks/ks.cfg`. Equal → print
-  `oemdrv-ks.iso is up to date`, exit 0. Different or missing → `diff -u`
-  (ISO first, repo second), then `rebuild: scripts/build-ks-iso.sh`, exit 1.
-  A missing ISO is reported as out of date (exit 1).
+  `oemdrv-ks.iso is up to date`, exit 0. Different → `diff -u` (ISO first,
+  repo second); ISO missing or without `/ks.cfg` →
+  `oemdrv-ks.iso is missing or holds no /ks.cfg`; either way then
+  `rebuild: scripts/build-ks-iso.sh`, exit 1. A missing ISO is reported as
+  out of date (exit 1).
 - Any other argument → usage on stderr, exit 2.
 - Exit codes: 0 ok, 1 out of date, 2 usage / missing dependency / build error.
 
