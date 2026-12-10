@@ -46,7 +46,7 @@ cursors=fun
 | `cursors` | `options` `fun` `all` | `--cursors=` (`none` removes the key) |
 
 Read with a `while IFS='=' read -r key value` loop. A known key with a valid
-value sets `saved_<key>`; anything else (unknown key, bad value, junk) prints a
+value sets `saved[key]`; anything else (unknown key, bad value, junk) prints a
 one-line warning naming the file and line and is ignored. The file is never
 sourced, so its content cannot run code.
 
@@ -66,14 +66,15 @@ dual-boot still triggers the boot prompt).
 ### Resolution in setup.sh
 
 setup.sh parses its own arguments in one loop (last one wins, like system.sh):
-the five known flags set `flag_<key>`; every other argument goes unchanged into
+the five known flags set `flag[key]`; every other argument goes unchanged into
 `rest`. An invalid value for a known flag exits 1 with the same message
 system.sh gives, before anything is saved or installed.
 
-Per key, first hit wins:
+Per key, first hit wins; the result is `chosen[key]`, empty when nothing was
+chosen (steps 4 and 5 are derived, not chosen):
 
-1. `flag_<key>` (also saved)
-2. `saved_<key>`
+1. `flag[key]` (also saved)
+2. `saved[key]`
 3. prompt, only where it prompts today: notifications on a TTY; boot menu and
    remember on a TTY when `other_os` finds another OS (saved)
 4. current state (`notifications`, `boot_menu`, `boot_remember` only):

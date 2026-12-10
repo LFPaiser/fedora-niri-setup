@@ -1,9 +1,9 @@
 # Tasks: setup-remember-choices
 
 ## 1. Arguments and saved file
-- [x] 1.1 In `setup.sh`, replace the pass-through `args=("$@")` with one parse loop: `--notifications=`, `--boot-menu=`, `--boot-remember=`, `--gaming`/`--no-gaming`, `--cursors=` set `flag_<key>` (last wins); every other argument goes unchanged into `rest`
+- [x] 1.1 In `setup.sh`, replace the pass-through `args=("$@")` with one parse loop: `--notifications=`, `--boot-menu=`, `--boot-remember=`, `--gaming`/`--no-gaming`, `--cursors=` set `flag[key]` (last wins); every other argument goes unchanged into `rest`
 - [x] 1.2 Validate the known flag values (notifications swaync|mako, boot-menu hidden|show, boot-remember yes|no, cursors options|fun|all|none); an invalid one exits 1 before any save or install: notifications, boot-menu and boot-remember with system.sh's wording; cursors with a new message in the same form (system.sh has no `--cursors` check and user.sh passes the value straight to cursors.sh)
-- [x] 1.3 `load_saved`: read `${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf` with a `while IFS='=' read -r key value || [ -n "$key" ]` loop (so a last line without a trailing newline is still read), skipping blank and `#` lines; accept only the keys and values of the design.md table into `saved_<key>`; warn (file + line) and ignore anything else; never `source`/`eval`
+- [x] 1.3 `load_saved`: read `${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf` with a `while IFS='=' read -r key value || [ -n "$key" ]` loop (so a last line without a trailing newline is still read), skipping blank and `#` lines; accept only the keys and values of the design.md table into `saved[key]`; warn (file + line) and ignore anything else; never `source`/`eval`
 - [x] 1.4 `save_choices`: write the chosen keys (flag, prompt answer, or already saved; `cursors=none` drops the key) with the header comment, through a temp file in the same directory and `mv`, `mkdir -p` first, only when a value changed
 
 ## 2. Resolution
@@ -50,7 +50,7 @@
 ## 7. Review of cb6abe1 (PR #350): the suggestions (user: "go for all", 2026-12-10)
 - [x] 7.1 Task 5.6 names README.md's `tests/` layout line, so that line is asked for
 - [x] 7.2 proposal.md Impact names `tests/setup-choices.sh` and README's `tests/` line
-- [ ] 7.3 design.md and tasks 1.1/1.3 describe the `flag[]`/`saved[]`/`chosen[]` arrays, not `flag_<key>`/`saved_<key>`
+- [x] 7.3 design.md and tasks 1.1/1.3 describe the `flag[]`/`saved[]`/`chosen[]` arrays, not `flag_<key>`/`saved_<key>`
 - [ ] 7.4 design.md Context and Resolution: no line count, Godot answers (`godot_args`) in the forwarded arguments, `current` instead of `state_<key>`/`current_state`
 - [ ] 7.5 design.md `## Decisions`: Godot is not saved
 - [ ] 7.6 A known key with a bad value (e.g. `boot_menu=show me`): on a rewrite the chosen value replaces that line in place (it counts as the key's line), so the warning stops repeating; bad lines of keys not being written stay as they are; tested; recorded in design.md
