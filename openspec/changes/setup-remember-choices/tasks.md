@@ -40,9 +40,27 @@
 - [x] 5.3 One key list drives init, load, save and forward of the five choices; `save_choices` takes what it writes from that list, not from five named globals
 - [x] 5.4 Allowed values defined once in setup.sh and used by both the argument loop and `load_saved`
 - [x] 5.5 One prompt helper for the notification and boot-menu prompts; behaviour unchanged (`(current)` label, Enter = current, TTY only, os-prober skipped when set, remember sub-prompt rules)
-- [x] 5.6 `tests/setup-choices.sh`: the stubbed check of 4.2 as a committed script (stub sudo, rpm, efibootmgr, os-prober, system.sh and user.sh; `XDG_CONFIG_HOME` in a temp dir) covering: no flags + hand-edited file → byte identical; value change → comments kept + key updated; `--cursors=none` with no file → no file; bad flag → exit 1, no file; mode 644, no temp left; passes `shellcheck -S error`
+- [x] 5.6 `tests/setup-choices.sh`: the stubbed check of 4.2 as a committed script (stub sudo, rpm, efibootmgr, os-prober, system.sh and user.sh; `XDG_CONFIG_HOME` in a temp dir) covering: no flags + hand-edited file → byte identical; value change → comments kept + key updated; `--cursors=none` with no file → no file; bad flag → exit 1, no file; mode 644, no temp left; passes `shellcheck -S error`; README.md's layout block gets a `tests/` line naming it
 
 ## 6. Review of cb6abe1 (PR #350): the should-fix findings
 - [x] 6.1 Forwarding loops over the key list (task 5.3): each key forwards its chosen value, else its current state; gaming as `--gaming`/`--no-gaming`, every other key as `--key=value`; an empty value forwards nothing
 - [x] 6.2 `tests/setup-choices.sh`: the "saved `notifications=mako`, run `--notifications=swaync`" case (4.2, spec "Flag overrides and updates the saved value") also checks what is forwarded, not only what is saved
 - [x] 6.3 `tests/setup-choices.sh`: a bad flag (`--notifications=dunst`) against an existing hand-edited machine.conf exits 1 and leaves the file byte identical, with no temp file left and the stubs not called (4.2, spec "Bad flag value")
+
+## 7. Review of cb6abe1 (PR #350): the suggestions (user: "go for all", 2026-12-10)
+- [x] 7.1 Task 5.6 names README.md's `tests/` layout line, so that line is asked for
+- [ ] 7.2 proposal.md Impact names `tests/setup-choices.sh` and README's `tests/` line
+- [ ] 7.3 design.md and tasks 1.1/1.3 describe the `flag[]`/`saved[]`/`chosen[]` arrays, not `flag_<key>`/`saved_<key>`
+- [ ] 7.4 design.md Context and Resolution: no line count, Godot answers (`godot_args`) in the forwarded arguments, `current` instead of `state_<key>`/`current_state`
+- [ ] 7.5 design.md `## Decisions`: Godot is not saved
+- [ ] 7.6 A known key with a bad value (e.g. `boot_menu=show me`): on a rewrite the chosen value replaces that line in place (it counts as the key's line), so the warning stops repeating; bad lines of keys not being written stay as they are; tested; recorded in design.md
+- [ ] 7.7 A symlinked machine.conf: the rewrite goes to the resolved target (`readlink -f`), so the link survives; an existing file keeps its mode, a new one gets 644; tested; recorded in design.md
+- [ ] 7.8 A failing `save_choices` does not stop the install: setup.sh warns "could not save choices to …", runs system.sh and user.sh, and the install summary says the choices were not saved; tested; recorded in design.md
+- [ ] 7.9 `pick` reads the answer from a local array, not `${!ans%% *}`
+- [ ] 7.10 The `--cursors=none` clearing value is defined in one place
+- [ ] 7.11 `save_choices` writes a key's line through one helper, not two copies of the emit line
+- [ ] 7.12 `load_saved` and `save_choices` split a line with one shared helper
+- [ ] 7.13 The boot-remember prompt keeps its `cur`/`hint`/`ans` local (a function)
+- [ ] 7.14 `tests/setup-choices.sh`: the exact unattended first run (no flags, no file, fresh state) forwards swaync/hidden/no and nothing else, and writes no file
+- [ ] 7.15 `tests/setup-choices.sh`: the efibootmgr branch of `other_os` (an entry outside `\EFI\fedora`, and one inside it only)
+- [ ] 7.16 `tests/setup-choices.sh`: `--no-gaming` is forwarded, by flag and from a saved `gaming=no`
