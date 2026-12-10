@@ -60,7 +60,7 @@
 - [x] 7.10 The `--cursors=none` clearing value is defined in one place
 - [x] 7.11 `save_choices` writes a key's line through one helper, not two copies of the emit line
 - [x] 7.12 `load_saved` and `save_choices` split a line with one shared helper
-- [ ] 7.13 The boot-remember prompt keeps its `cur`/`hint`/`ans` local (a function)
+- [x] 7.13 The boot-remember prompt keeps its `cur`/`hint`/`ans` local (a function)
 - [ ] 7.14 `tests/setup-choices.sh`: the exact unattended first run (no flags, no file, fresh state) forwards swaync/hidden/no and nothing else, and writes no file
 - [ ] 7.15 `tests/setup-choices.sh`: the efibootmgr branch of `other_os` (an entry outside `\EFI\fedora`, and one inside it only)
 - [ ] 7.16 `tests/setup-choices.sh`: `--no-gaming` is forwarded, by flag and from a saved `gaming=no`

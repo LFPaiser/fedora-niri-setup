@@ -214,17 +214,23 @@ other_os() {
     efibootmgr -v 2>/dev/null | grep -oiE '\\EFI\\[^\\]+\\' | grep -viqE '\\EFI\\(fedora|BOOT)\\' && return
     command -v os-prober >/dev/null && [ -n "$(sudo os-prober 2>/dev/null)" ]
 }
+
+# ask_remember: the yes/no boot_remember prompt; sets chosen[boot_remember], the
+# current state on Enter or any other answer.
+ask_remember() {
+    local cur hint ans
+    cur=$(current boot_remember)
+    echo "Remember the last choice? (if you booted Windows, it boots by default next time)"
+    if [ "$cur" = yes ]; then hint='[Y/n] (current: yes)'; else hint='[y/N] (current: no)'; fi
+    read -rp "  $hint: " ans
+    case $ans in [yYsS]*) cur=yes ;; [nN]*) cur=no ;; esac
+    chosen[boot_remember]=$cur
+}
 if [ -z "${chosen[boot_menu]}" ] && [ -t 0 ] && other_os; then
     pick boot_menu "Another operating system was found. GRUB boot menu:" \
         "hidden  boots Fedora after 1 s; press Esc right after power-on for the menu" \
         "show    the menu appears every boot, 5 s to choose"
-    if [ -z "${chosen[boot_remember]}" ]; then
-        cur=$(current boot_remember)
-        echo "Remember the last choice? (if you booted Windows, it boots by default next time)"
-        [ "$cur" = yes ] && hint='[Y/n] (current: yes)' || hint='[y/N] (current: no)'
-        read -rp "  $hint: " ans
-        case $ans in [yYsS]*) chosen[boot_remember]=yes ;; [nN]*) chosen[boot_remember]=no ;; *) chosen[boot_remember]=$cur ;; esac
-    fi
+    [ -n "${chosen[boot_remember]}" ] || ask_remember
 fi
 
 # Saved before installing, so a failure later keeps what was chosen.
