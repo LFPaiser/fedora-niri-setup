@@ -196,7 +196,7 @@ gh auth login                             # uploads the key to GitHub
 | Compositor | niri, rounded corners, thin shadows, gradient focus ring, overview with wallpaper backdrop |
 | Bar | **waybar**, 4 interchangeable presets (default: *faixa*, a thin floating band). Workspaces, window title with app icon, clock + calendar (day and month in Portuguese), weather (5 sources with automatic fallback; expected rain in mm next to the temperature on rainy days), media, CPU/RAM/uptime, dnf updates (click to pick which), GitHub notifications, clipboard, input method, Wi-Fi menu, Bluetooth, battery, volume, notifications (bell + count; click: notification center, right-click: do-not-disturb, middle: clear all), stay-awake, power menu |
 | Input method | **fcitx5**: ABNT2 + US layouts, plus Japanese (Mozc), Chinese (Pinyin) and Korean (Hangul). Candidate window in the Umbra theme (`dotfiles/local-share/fcitx5/themes/umbra`, same card as the notifications) |
-| Terminal | **Ghostty**, one process for all windows (Kitty as fallback on Super+Alt+Enter, same image protocol and split keys; Foot for emergencies). Default for `Terminal=true` apps and Nemo via `xdg-terminal-exec`. Bar pop-ups (volume, network, weather, updates) open floating |
+| Terminal | **Ghostty**, one process for all windows (Kitty as fallback on Super+Alt+T, same image protocol and split keys; Foot for emergencies). Default for `Terminal=true` apps and Nemo via `xdg-terminal-exec`. Bar pop-ups (volume, network, weather, updates) open floating |
 | Launcher / notifications / lock | fuzzel / **swaync** by default, or mako (`setup.sh --notifications=mako`; asked when run in a terminal). swaync pauses a notification while the mouse is over it and keeps a notification center; clicking a notification runs its default action, its × only closes it. Both play a sound through the Notifications volume group, silent in do-not-disturb and for low urgency / gtklock + swayidle (after 1 h idle the screen dims to 60% black with `idle-fade`, locks 1 min later, screens off 30 min after the lock) |
 | Volume/brightness pop-up | wob, via `~/.local/bin/osd` |
 | Volume groups | **Media**, **Notifications**, **System**, **Calls**: each its own volume in front of the master (PipeWire loopbacks + WirePlumber role routing; apps that set no role are Media). **wiremix** (middle-click the volume icon) adjusts groups and single apps |
@@ -226,9 +226,9 @@ gh auth login                             # uploads the key to GitHub
 
 | Keys | Action |
 |---|---|
-| Super+Enter (or T) | Ghostty terminal |
-| Super+Shift+Enter | Foot terminal (emergency: CPU-rendered, works when the GPU/Ghostty breaks) |
-| Super+Alt+Enter | Kitty terminal (fallback) |
+| Super+T | Ghostty terminal |
+| Super+Shift+T | Foot terminal (emergency: CPU-rendered, works when the GPU/Ghostty breaks) |
+| Super+Alt+T | Kitty terminal (fallback) |
 | Super+A (or Space) | app launcher |
 | Super+B / Super+E | Firefox / Files (Nemo) |
 | Super+; | VS Code |
@@ -246,7 +246,7 @@ gh auth login                             # uploads the key to GitHub
 | Super+1…9 | go to workspace · Super+Ctrl+1…9 move window there (Super+0 is "sistema") |
 | Super+U / Super+I | workspace down / up · Super+Tab previous workspace |
 | Super+R | cycle column width (⅓, ½, ⅔, full) |
-| Super+F / Super+Shift+F | maximize column / true fullscreen |
+| Super+F / Super+Enter | maximize column / true fullscreen (covers the bar; any app) |
 | Super+C | center column |
 | Super+- / Super+= | narrower / wider |
 | Super+V | float / tile window |

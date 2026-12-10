@@ -196,10 +196,9 @@ binds {
     Mod+Slash { show-hotkey-overlay; }
 
     // Apps
-    Mod+Return hotkey-overlay-title="Terminal: Ghostty" { spawn "ghostty"; }
-    Mod+T { spawn "ghostty"; }
-    Mod+Shift+Return hotkey-overlay-title="Terminal de emergência: Foot" { spawn "foot"; }
-    Mod+Alt+Return hotkey-overlay-title="Terminal reserva: Kitty" { spawn "kitty"; }
+    Mod+T hotkey-overlay-title="Terminal: Ghostty" { spawn "ghostty"; }
+    Mod+Shift+T hotkey-overlay-title="Terminal de emergência: Foot" { spawn "foot"; }
+    Mod+Alt+T hotkey-overlay-title="Terminal reserva: Kitty" { spawn "kitty"; }
     Mod+Space hotkey-overlay-title="App launcher" { spawn "fuzzel"; }
     Mod+A { spawn "fuzzel"; }
     Mod+B hotkey-overlay-title="Browser: Firefox" { spawn "firefox"; }
@@ -335,7 +334,7 @@ binds {
     Mod+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
     Mod+F { maximize-column; }
-    Mod+Shift+F { fullscreen-window; }
+    Mod+Return hotkey-overlay-title="Tela cheia (sobre a barra)" { fullscreen-window; }
     Mod+Ctrl+F { expand-column-to-available-width; }
     Mod+C { center-column; }
     Mod+Ctrl+C { center-visible-columns; }
