@@ -25,7 +25,15 @@ case "$*" in
     *) exit 1 ;;
 esac
 STUB
-printf '#!/usr/bin/env bash\ntrue\n' > "$t/bin/efibootmgr"
+# efibootmgr -v: Fedora's entries, plus Windows' when STUB_EFI=windows; nothing
+# when STUB_EFI is unset
+cat > "$t/bin/efibootmgr" <<'STUB'
+#!/usr/bin/env bash
+[ -n "${STUB_EFI:-}" ] || exit 0
+printf 'Boot0001* Fedora\tHD(1,GPT,x)/File(\\EFI\\fedora\\shimx64.efi)\n'
+printf 'Boot0002* Fallback\tHD(1,GPT,x)/File(\\EFI\\BOOT\\BOOTX64.EFI)\n'
+[ "$STUB_EFI" != windows ] || printf 'Boot0000* Windows Boot Manager\tHD(1,GPT,x)/File(\\EFI\\Microsoft\\Boot\\bootmgfw.efi)\n'
+STUB
 printf '#!/usr/bin/env bash\n[ -z "${STUB_OTHER_OS:-}" ] || echo "/dev/sda1:Windows Boot Manager:Windows:efi"\n' > "$t/bin/os-prober"
 chmod +x "$t/bin/"* "$t/scripts/"*
 
@@ -33,7 +41,7 @@ export PATH="$t/bin:$PATH" XDG_CONFIG_HOME="$t/config" STUB_LOG="$t/log"
 conf=$t/config/umbra/machine.conf
 
 # fresh: empty config dir, no grub file, no stub log, fresh machine state
-fresh() { rm -rf "$t/config" "$t/grub" "$t/log"; mkdir -p "$t/config/umbra"; unset STUB_MAKO STUB_OTHER_OS; }
+fresh() { rm -rf "$t/config" "$t/grub" "$t/log"; mkdir -p "$t/config/umbra"; unset STUB_MAKO STUB_OTHER_OS STUB_EFI; }
 run() { bash "$t/setup.sh" "$@" </dev/null >"$t/out" 2>"$t/err"; }
 # run in a pty (python3), answering each prompt with the lines of $answers
 run_tty() {
@@ -247,6 +255,18 @@ name="tty, answers: 1 = swaync, 2 = show, y = remember, Godot yes without templa
 fresh; export STUB_MAKO=1 STUB_OTHER_OS=1
 ANSWERS=$'1\ny\nn\n2\ny\n' ok run_tty
 ok forwarded "--godot --notifications=swaync --boot-menu=show --boot-remember=yes"
+
+name="tty, UEFI entry outside \\EFI\\fedora: boot prompts asked (no os-prober hit)"
+fresh; export STUB_EFI=windows
+ANSWERS=$'\n\n2\ny\n' ok run_tty
+ok grep -q 'Another operating system was found' "$t/out"
+ok forwarded "--notifications=swaync --boot-menu=show --boot-remember=yes"
+
+name="tty, UEFI entries only \\EFI\\fedora and \\EFI\\BOOT: no boot prompt"
+fresh; export STUB_EFI=fedora
+ANSWERS=$'\n\n' ok run_tty
+ok test "$(grep -c 'Another operating system' "$t/out")" = 0
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
 
 echo "$checks checks, $fails failed"
 [ "$fails" -eq 0 ]
