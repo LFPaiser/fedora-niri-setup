@@ -2,16 +2,19 @@
 
 ## Context
 
-- 27 tracked files carry an sh/bash shebang: 5 under `scripts/` plus
-  `setup.sh`, 11 under `dotfiles/config/waybar/scripts/` (one, `try`, without
-  extension) and 11 under `dotfiles/local-bin/` (none with an extension).
+- 31 tracked files carry an sh/bash shebang (after the rebase onto main of
+  2026-12-10): 5 under `scripts/` plus `setup.sh`, 11 under
+  `dotfiles/config/waybar/scripts/` (one, `try`, without extension), 11 under
+  `dotfiles/local-bin/` (none with an extension),
+  `dotfiles/discord-phoenix/discord-phoenix-update`,
+  `tests/setup-choices.sh`, and this change's `ci/shellcheck.sh`.
   Four other tracked files have a Python shebang.
 - shellcheck 0.11.0 (mise, `latest`) over them at `-S warning`: exactly two
   findings, both in `scripts/user.sh`:
-  - line 113, SC2155: `export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"`
-  - line 293, SC2088: `echo "~/.config/waybar/weather.local (see ...)."` — the
+  - line 111, SC2155: `export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"`
+  - line 463, SC2088: `echo "~/.config/waybar/weather.local (see ...)."` — the
     tilde is text for a person, a false positive.
-  At default severity there are 12 more notes (SC2086, SC2012, SC2028, SC2016,
+  At default severity there are 16 more notes (SC2086, SC2012, SC2028, SC2016,
   SC2181, SC1091, SC1003), out of scope here.
 - The Orca gate (`.orca/config.json`, untracked symlink to the shared dir)
   already selects the same files with the same shebang regex but runs
@@ -98,14 +101,14 @@ jobs:
 
 ### `scripts/user.sh`
 
-Line 113:
+Line 111:
 
 ```bash
     DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
     export DBUS_SESSION_BUS_ADDRESS
 ```
 
-Line 293:
+Line 463:
 
 ```bash
 # shellcheck disable=SC2088  # the ~ is text for the reader, not a path
@@ -116,9 +119,10 @@ Neither changes what the script does or prints.
 
 ### `openspec/`
 
-Created by `openspec init --tools none --no-animation`. Its `config.yaml` is
-byte-identical to the one on `fdrn-002/work`, so both branches add the same
-file and merge without conflict.
+Main already carries `openspec/` (`config.yaml`, `specs/.gitkeep`,
+`changes/archive/.gitkeep`), byte-identical to what
+`openspec init --tools none --no-animation` created here, so after the rebase
+this change adds only `openspec/changes/ci-shellcheck/`.
 
 ## Verification
 
@@ -147,8 +151,9 @@ file and merge without conflict.
 
 ## Risks
 
-- FDRN-002 (`fdrn-002/work`, unmerged) rewrites `scripts/user.sh` and moves
-  the line-113 block; whichever merges second resolves a small conflict and
-  must keep both fixes. Reported to the orchestrator.
-- FDRN-034 adds `scripts/build-ks-iso.sh`; it is clean at `-S warning` today.
-  Any other open branch that adds a warning will turn red once this lands.
+- FDRN-002's rewrite of `scripts/user.sh` is on main; the rebase kept it and
+  applied the SC2155 fix where the block now sits (line 111).
+- Main's newer scripts (`scripts/build-ks-iso.sh`, `setup.sh`,
+  `dotfiles/discord-phoenix/discord-phoenix-update`, `tests/setup-choices.sh`)
+  are clean at `-S warning`. Any other open branch that adds a warning will
+  turn red once this lands.
