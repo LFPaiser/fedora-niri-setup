@@ -26,6 +26,7 @@ docs/                     extra documentation (apps.md, ...)
 wallpapers/               default wallpaper (the Umbra palette is derived from it;
                           Fedora's own night wallpaper is set up as the second option)
 ks/                       VM only: unattended install (wipes the disk!) and oemdrv-ks.iso
+tests/                    stubbed checks that install nothing: tests/setup-choices.sh (saved choices)
 vm_ed25519                VM only (optional, not committed): SSH key for the test VM
 ```
 
@@ -75,7 +76,7 @@ Fedora installer may not see the drives.
 4. Create your user, tick *Make this user administrator*, and finish.
 5. Reboot. The GRUB menu offers both Fedora and Windows Boot Manager, but it is
    hidden by default: the default entry boots after 1 s, and pressing **Esc** repeatedly
-   right after power-on shows it. When another OS is found, `setup.sh` asks instead:
+   right after power-on shows it. When another OS is found, `setup.sh` asks instead, unless already saved:
    hidden or shown every boot (5 s), and whether to remember the last choice
    (`--boot-menu=hidden|show`, `--boot-remember=yes|no`; set up by `scripts/system.sh`).
 
@@ -123,12 +124,17 @@ Pass flags to `./setup.sh`; set environment variables before running it.
 | Flag | Values | Effect |
 |---|---|---|
 | `--gaming`, `--no-gaming` | flags | Force or skip the gaming tools; by default they are installed only on real hardware |
-| `--notifications=` | `swaync` \| `mako` | Notification daemon; asked when run in a terminal, `swaync` when unattended |
-| `--cursors=` | `options` \| `fun` \| `all` | Extra cursor themes (see [Customizing](#7-customizing)); the default cursor is always installed |
+| `--notifications=` | `swaync` \| `mako` | Notification daemon; asked when run in a terminal, else the installed one is kept |
+| `--cursors=` | `options` \| `fun` \| `all` \| `none` | Extra cursor themes (see [Customizing](#7-customizing)); the default cursor is always installed. `none` clears a saved cursor choice |
 | `--boot-menu=` | `hidden` \| `show` | GRUB menu; asked only when another OS is installed |
 | `--boot-remember=` | `yes` \| `no` | Boot the last chosen entry next time; asked together with `--boot-menu` |
 | `--godot[=VERSION]`, `--no-godot` | version, e.g. `4.7.2` (default: latest stable) | Godot editor (official build); asked when run in a terminal, skipped when unattended. See below |
 | `--godot-templates` | flag | Also install Godot's export templates (~1 GB); asked together with `--godot` |
+
+The choices you make for `--gaming`/`--no-gaming`, `--notifications`, `--cursors`, `--boot-menu` and
+`--boot-remember` (flags and answers) are saved to `~/.config/umbra/machine.conf` and re-used on
+later runs, attended or not, without asking again. A flag overrides and updates the saved value;
+you can edit or delete the file.
 
 `--godot` installs the **Godot** game engine editor in `~/.local/opt/godot/<version>`, with
 `godot` on `PATH`, a launcher entry and the `project.godot` file type. Re-run with another
@@ -197,7 +203,7 @@ gh auth login                             # uploads the key to GitHub
 | Bar | **waybar**, 4 interchangeable presets (default: *faixa*, a thin floating band). Workspaces, window title with app icon, clock + calendar (day and month in Portuguese), weather (5 sources with automatic fallback; expected rain in mm next to the temperature on rainy days), media, CPU/RAM/uptime, dnf updates (click to pick which), GitHub notifications, clipboard, input method, Wi-Fi menu, Bluetooth, battery, volume, notifications (bell + count; click: notification center, right-click: do-not-disturb, middle: clear all), stay-awake, power menu |
 | Input method | **fcitx5**: ABNT2 + US layouts, plus Japanese (Mozc), Chinese (Pinyin) and Korean (Hangul). Candidate window in the Umbra theme (`dotfiles/local-share/fcitx5/themes/umbra`, same card as the notifications) |
 | Terminal | **Ghostty**, one process for all windows (Kitty as fallback on Super+Alt+Enter, same image protocol and split keys; Foot for emergencies). Default for `Terminal=true` apps and Nemo via `xdg-terminal-exec`. Bar pop-ups (volume, network, weather, updates) open floating |
-| Launcher / notifications / lock | fuzzel / **swaync** by default, or mako (`setup.sh --notifications=mako`; asked when run in a terminal). swaync pauses a notification while the mouse is over it and keeps a notification center; clicking a notification runs its default action, its × only closes it. Both play a sound through the Notifications volume group, silent in do-not-disturb and for low urgency / gtklock + swayidle (after 1 h idle the screen dims to 60% black with `idle-fade`, locks 1 min later, screens off 30 min after the lock) |
+| Launcher / notifications / lock | fuzzel / **swaync** by default, or mako (`setup.sh --notifications=mako`; asked once in a terminal, then saved). swaync pauses a notification while the mouse is over it and keeps a notification center; clicking a notification runs its default action, its × only closes it. Both play a sound through the Notifications volume group, silent in do-not-disturb and for low urgency / gtklock + swayidle (after 1 h idle the screen dims to 60% black with `idle-fade`, locks 1 min later, screens off 30 min after the lock) |
 | Volume/brightness pop-up | wob, via `~/.local/bin/osd` |
 | Volume groups | **Media**, **Notifications**, **System**, **Calls**: each its own volume in front of the master (PipeWire loopbacks + WirePlumber role routing; apps that set no role are Media). **wiremix** (middle-click the volume icon) adjusts groups and single apps |
 | Screen recording / annotation | `~/.local/bin/record` (wf-recorder, H.264 + AAC, with the computer's sound) / satty |
