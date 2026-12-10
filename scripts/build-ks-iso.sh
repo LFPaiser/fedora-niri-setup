@@ -14,6 +14,13 @@ usage() {
   exit 2
 }
 
+need_xorriso() {
+  if ! command -v xorriso >/dev/null 2>&1; then
+    echo "xorriso not found: install it with 'sudo dnf install xorriso'" >&2
+    exit 2
+  fi
+}
+
 # Temp files and directories removed on any exit, interrupt included.
 cleanup=()
 trap 'rm -rf "${cleanup[@]}"' EXIT
@@ -64,18 +71,7 @@ build() {
 }
 
 case $# in
-  0) mode=build ;;
-  1) [[ $1 == --check ]] || usage; mode=check ;;
+  0) need_xorriso; build ;;
+  1) [[ $1 == --check ]] || usage; need_xorriso; check ;;
   *) usage ;;
 esac
-
-if ! command -v xorriso >/dev/null 2>&1; then
-  echo "xorriso not found: install it with 'sudo dnf install xorriso'" >&2
-  exit 2
-fi
-
-if [[ $mode == check ]]; then
-  check
-else
-  build
-fi
