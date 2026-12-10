@@ -77,8 +77,12 @@ for arg in "$@"; do
 done
 
 # split_line LINE: sets the caller's key and value to LINE's text before and after
-# the first =. load_saved and save_choices read machine.conf lines through it.
-split_line() { IFS='=' read -r key value <<<"$1"; }
+# its first = (value keeps any later =; a line without = is all key).
+# load_saved and save_choices read machine.conf lines through it.
+split_line() {
+    key=${1%%=*} value=
+    [ "$key" = "$1" ] || value=${1#*=}
+}
 
 # read_file FILE VAR: FILE's whole content, trailing newlines included, into the
 # caller's VAR; non-zero when FILE cannot be opened or read to the end (cat's

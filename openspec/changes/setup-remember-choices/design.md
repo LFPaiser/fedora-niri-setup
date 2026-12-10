@@ -48,7 +48,9 @@ cursors=fun
 | `cursors` | `options` `fun` `all` | `--cursors=` (`none` removes the key) |
 
 Read with a `while IFS= read -r line` loop, each line split at its first `=`
-into key and value by `split_line` (shared with the writer). A known key with a valid
+into key and value by `split_line` (shared with the writer), by parameter
+expansion: the value keeps every later `=` (`notifications=mako=` has the value
+`mako=`, which is not valid), and a line without `=` is all key. A known key with a valid
 value sets `saved[key]`; anything else (unknown key, bad value, junk) prints a
 one-line warning naming the file and line and is ignored. The file is never
 sourced, so its content cannot run code. An existing file that cannot be read
@@ -145,6 +147,7 @@ in tasks.md can point it at a temp file. The whole thing stays inside setup.sh a
 - A known key's line with a bad value is replaced in place by the key's chosen value on a rewrite (so the warning stops); bad lines of keys not being written stay as they are — decided by: user, 2026-12-10, via review
 - A symlinked machine.conf is rewritten at its resolved target (`readlink -f`) so the link survives; a rewrite keeps an existing file's mode, a new file gets 644 — decided by: user, 2026-12-10, via review
 - A failing save warns ("could not save choices to …") and the install continues to system.sh, user.sh and the install summary, which notes it — decided by: user, 2026-12-10, via review
+- A line is split strictly at its first `=`, so a trailing or later `=` stays in the value (`notifications=mako=` is warned and ignored, not read as `mako`) — decided by: user, 2026-12-10, via review
 - An existing machine.conf that cannot be read is warned about and ignored (setup goes on as if nothing were saved), and is not saved over this run; the summary says the choices were not saved — decided by: user, 2026-12-10, via review (skip saving: apply's pick within the handoff's preference)
 - A failed read of the existing machine.conf while saving (open fails, or an I/O error part way) fails the save like a failed write: the file is left untouched, no temp file stays, the "could not save choices" warning and summary line follow — decided by: user, 2026-12-10, via review
 - Prompt default answer = current state, labelled `(current)` — decided: propose (recommended; user delegated)
