@@ -63,4 +63,4 @@
 - [x] 7.13 The boot-remember prompt keeps its `cur`/`hint`/`ans` local (a function)
 - [x] 7.14 `tests/setup-choices.sh`: the exact unattended first run (no flags, no file, fresh state) forwards swaync/hidden/no and nothing else, and writes no file
 - [x] 7.15 `tests/setup-choices.sh`: the efibootmgr branch of `other_os` (an entry outside `\EFI\fedora`, and one inside it only)
-- [ ] 7.16 `tests/setup-choices.sh`: `--no-gaming` is forwarded, by flag and from a saved `gaming=no`
+- [x] 7.16 `tests/setup-choices.sh`: `--no-gaming` is forwarded, by flag and from a saved `gaming=no`

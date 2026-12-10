@@ -225,6 +225,15 @@ ok test ! -e "$t/pwned"
 ok test "$(grep -c 'ignored' "$t/err")" = 3
 ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
 
+name="--no-gaming forwarded: by flag (and saved), then from saved gaming=no"
+fresh
+ok run --no-gaming
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no --no-gaming"
+ok grep -qx 'gaming=no' "$conf"
+fresh; printf 'gaming=no\n' > "$conf"
+ok run
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no --no-gaming"
+
 name="unknown arguments and Godot flags forwarded unchanged"
 fresh
 ok run --foo --godot=4.7.2
