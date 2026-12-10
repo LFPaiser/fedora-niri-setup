@@ -51,8 +51,13 @@ one-line warning naming the file and line and is ignored. The file is never
 sourced, so its content cannot run code.
 
 Written only when a value changed, through a temp file in the same directory
-and `mv`, after resolution and before `sudo bash scripts/system.sh` runs, so a
-failure later in the install keeps what the user chose. Only keys with a
+and `mv`, keeping the user's edits: `#` comments, blank lines, key order and the
+lines the reader ignored stay as they are; a valid `key=value` line takes the
+key's new value, or is dropped when the key has no chosen value (later lines
+for the same key are dropped too); a key the file lacks is added at the end. A
+new file starts with the header comment above. The write happens after
+resolution and before `sudo bash scripts/system.sh` runs, so a failure later in
+the install keeps what the user chose. Only keys with a
 **chosen** value are written: one that came from a flag, from a prompt answer,
 or was already saved. Values derived from the machine state or from today's
 defaults are not saved, so they are derived again next time (and a later
@@ -115,6 +120,7 @@ in tasks.md can point it at a temp file. The whole thing stays inside setup.sh a
 - A saved value suppresses its prompt; to change a choice, pass the flag (which re-saves it) or edit/delete the file; no new `--ask` flag — decided: propose (recommended; user delegated)
 - Save only chosen values (flag, prompt answer, already saved), never derived ones — decided: propose (recommended; user delegated)
 - Write the file after resolution and before system.sh runs, atomically, only when it changed — decided: propose (recommended; user delegated)
+- A rewrite keeps the file's comments, blank lines, key order and ignored lines, updating known keys in place and appending new ones — decided by: user, 2026-12-10, via review
 - Prompt default answer = current state, labelled `(current)` — decided: propose (recommended; user delegated)
 - Validate known flag values in setup.sh before saving; `--cursors=none` clears the saved cursor choice and is not forwarded — decided: propose (recommended; user delegated)
 - One OpenSpec change, one PR; the merged duplicate's weather/machine-type/outputs part is not split into a second change here but sent to the orchestrator as follow-ups — decided: propose (recommended; user delegated)

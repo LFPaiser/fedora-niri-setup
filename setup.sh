@@ -35,10 +35,12 @@ declare -A allowed=(
     [gaming]='yes no'
     [cursors]='options fun all'
 )
+# known KEY: KEY is a saved choice (checked as a plain word before the lookup).
+known() { [[ $1 =~ ^[a-z_]+$ ]] && [ -n "${allowed[$1]+set}" ]; }
 # valid KEY VALUE: KEY is a saved choice and VALUE one of its allowed values.
 valid() {
     local v vals
-    [[ $1 =~ ^[a-z_]+$ ]] && [ -n "${allowed[$1]+set}" ] || return 1
+    known "$1" || return 1
     read -ra vals <<<"${allowed[$1]}"
     for v in "${vals[@]}"; do [ "$v" = "$2" ] && return 0; done
     return 1
@@ -109,11 +111,15 @@ current() {
 
 # save_choices FILE NEW OLD: write the NEW[] choices (flag, prompt answer or already
 # saved; empty means not chosen) to FILE when one differs from OLD[], the values
-# FILE held. Comparing values, not text, leaves a hand-edited file untouched when
-# nothing changed. Atomic: temp file + mv.
+# FILE held; when none differs FILE is left as it is. A rewrite keeps FILE's
+# comments, blank lines, order and the lines load_saved ignored, as they are; a
+# valid key=value line takes the key's new value, or is dropped when it has none
+# (as are later lines for the same key); keys FILE lacks are added at the end.
+# Atomic: temp file + mv.
 save_choices() {
-    local file=$1 key changed='' tmp
+    local file=$1 key value line changed='' tmp
     local -n new=$2 old=$3
+    local -A written=()
     for key in "${keys[@]}"; do
         [ "${new[$key]}" = "${old[$key]:-}" ] || changed=1
     done
@@ -121,9 +127,21 @@ save_choices() {
     mkdir -p "$(dirname "$file")"
     tmp=$(mktemp "$file.XXXXXX")
     {
-        echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
+        if [ -f "$file" ]; then
+            while IFS= read -r line || [ -n "$line" ]; do
+                IFS='=' read -r key value <<<"$line"   # split as load_saved does
+                if ! valid "$key" "$value"; then
+                    printf '%s\n' "$line"
+                    continue
+                fi
+                [ -n "${written[$key]:-}" ] || [ -z "${new[$key]}" ] || echo "$key=${new[$key]}"
+                written[$key]=1
+            done < "$file"
+        else
+            echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
+        fi
         for key in "${keys[@]}"; do
-            [ -z "${new[$key]}" ] || echo "$key=${new[$key]}"
+            [ -n "${written[$key]:-}" ] || [ -z "${new[$key]}" ] || echo "$key=${new[$key]}"
         done
     } > "$tmp"
     chmod 644 "$tmp"
