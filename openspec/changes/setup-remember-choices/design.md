@@ -54,7 +54,10 @@ Written only when a value changed, through a temp file in the same directory
 and `mv`, keeping the user's edits: `#` comments, blank lines, key order and the
 lines the reader ignored stay as they are; a valid `key=value` line takes the
 key's new value, or is dropped when the key has no chosen value (later lines
-for the same key are dropped too); a key the file lacks is added at the end. A
+for the same key are dropped too); a known key's line with a bad value (e.g.
+`boot_menu=show me`) counts as that key's line when the key has a chosen value,
+so it takes the new value in place and its warning stops repeating, and stays
+as it is otherwise; a key the file lacks is added at the end. A
 new file starts with the header comment above. The write happens after
 resolution and before `sudo bash scripts/system.sh` runs, so a failure later in
 the install keeps what the user chose. Only keys with a
@@ -125,6 +128,7 @@ in tasks.md can point it at a temp file. The whole thing stays inside setup.sh a
 - Write the file after resolution and before system.sh runs, atomically, only when it changed — decided: propose (recommended; user delegated)
 - A rewrite keeps the file's comments, blank lines, key order and ignored lines, updating known keys in place and appending new ones — decided by: user, 2026-12-10, via review
 - Godot is not saved: its prompt is asked on each run in a terminal and is off when unattended; its answers are only forwarded — decided by: apply, accepted by user 2026-12-10
+- A known key's line with a bad value is replaced in place by the key's chosen value on a rewrite (so the warning stops); bad lines of keys not being written stay as they are — decided by: user, 2026-12-10, via review
 - Prompt default answer = current state, labelled `(current)` — decided: propose (recommended; user delegated)
 - Validate known flag values in setup.sh before saving; `--cursors=none` clears the saved cursor choice and is not forwarded — decided: propose (recommended; user delegated)
 - One OpenSpec change, one PR; the merged duplicate's weather/machine-type/outputs part is not split into a second change here but sent to the orchestrator as follow-ups — decided: propose (recommended; user delegated)

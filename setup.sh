@@ -129,7 +129,9 @@ emit_choice() {
 # FILE held; when none differs FILE is left as it is. A rewrite keeps FILE's
 # comments, blank lines, order and the lines load_saved ignored, as they are; a
 # valid key=value line takes the key's new value, or is dropped when it has none
-# (as are later lines for the same key); keys FILE lacks are added at the end.
+# (as are later lines for the same key); a known key's line with a bad value
+# takes the key's new value too when it has one, so its warning stops; keys FILE
+# lacks are added at the end.
 # Atomic: temp file + mv.
 save_choices() {
     local file=$1 key value line changed='' tmp
@@ -145,11 +147,11 @@ save_choices() {
         if [ -f "$file" ]; then
             while IFS= read -r line || [ -n "$line" ]; do
                 split_line "$line"
-                if ! valid "$key" "$value"; then
+                if valid "$key" "$value" || { known "$key" && [ -n "${new[$key]}" ]; }; then
+                    emit_choice "$key"
+                else
                     printf '%s\n' "$line"
-                    continue
                 fi
-                emit_choice "$key"
             done < "$file"
         else
             echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."

@@ -106,6 +106,19 @@ boot_menu=show me
 gaming=yes
 EXP
 
+name="bad value of a key being written: replaced in place, warning stops"
+fresh; printf '# mine\nboot_menu=show me\nnotifications=bogus\ngaming=yes\nboot_menu=hidden\n' > "$conf"
+ok run --boot-menu=show
+ok diff - "$conf" <<'EXP'
+# mine
+boot_menu=show
+notifications=bogus
+gaming=yes
+EXP
+ok run
+ok test "$(grep -c 'ignored' "$t/err")" = 1
+ok grep -q 'line 3 ignored: notifications=bogus' "$t/err"
+
 name="--cursors=none drops the saved key, keeps the rest"
 fresh; printf '%s\n' "$hand_edited" > "$conf"
 ok run --cursors=none
