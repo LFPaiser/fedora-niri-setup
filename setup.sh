@@ -161,14 +161,15 @@ done
 # Enter or any other answer.
 pick() {
     local key=$1 cur opt ans n=0
+    local -a opts=("${@:3}")
     cur=$(current "$key")
-    echo "$2"; shift 2
-    for opt; do
+    echo "$2"
+    for opt in "${opts[@]}"; do
         n=$((n + 1))
         if [ "${opt%% *}" = "$cur" ]; then echo "  $n) $opt (current)"; else echo "  $n) $opt"; fi
     done
     read -rp "Choose [1/$n]: " ans
-    case $ans in [1-9]) [ "$ans" -gt "$n" ] || cur=${!ans%% *} ;; esac
+    case $ans in [1-9]) [ "$ans" -gt "$n" ] || cur=${opts[ans - 1]%% *} ;; esac
     chosen[$key]=$cur
 }
 
