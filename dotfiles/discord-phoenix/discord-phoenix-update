@@ -142,7 +142,7 @@ assess() {
 
 verdict_line() {
     case $VERDICT in
-        SAFE)    echo "✅ SAFE — the reviewed patcher code is unchanged; Discord's download is checksum-verified." ;;
+        SAFE)    echo "✅ SAFE — the patcher code is unchanged since the installed build; Discord's download is checksum-verified." ;;
         UNKNOWN) echo "⚠️ UNKNOWN — the patcher code changed and hasn't been reviewed. No risky patterns found." ;;
         UNSAFE)  echo "⛔ UNSAFE — risky change in the patcher. Review before updating." ;;
     esac
