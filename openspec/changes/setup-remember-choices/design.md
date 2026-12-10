@@ -124,6 +124,7 @@ in tasks.md can point it at a temp file. The whole thing stays inside setup.sh a
 - Save only chosen values (flag, prompt answer, already saved), never derived ones — decided: propose (recommended; user delegated)
 - Write the file after resolution and before system.sh runs, atomically, only when it changed — decided: propose (recommended; user delegated)
 - A rewrite keeps the file's comments, blank lines, key order and ignored lines, updating known keys in place and appending new ones — decided by: user, 2026-12-10, via review
+- Godot is not saved: its prompt is asked on each run in a terminal and is off when unattended; its answers are only forwarded — decided by: apply, accepted by user 2026-12-10
 - Prompt default answer = current state, labelled `(current)` — decided: propose (recommended; user delegated)
 - Validate known flag values in setup.sh before saving; `--cursors=none` clears the saved cursor choice and is not forwarded — decided: propose (recommended; user delegated)
 - One OpenSpec change, one PR; the merged duplicate's weather/machine-type/outputs part is not split into a second change here but sent to the orchestrator as follow-ups — decided: propose (recommended; user delegated)

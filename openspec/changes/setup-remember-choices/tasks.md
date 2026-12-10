@@ -52,7 +52,7 @@
 - [x] 7.2 proposal.md Impact names `tests/setup-choices.sh` and README's `tests/` line
 - [x] 7.3 design.md and tasks 1.1/1.3 describe the `flag[]`/`saved[]`/`chosen[]` arrays, not `flag_<key>`/`saved_<key>`
 - [x] 7.4 design.md Context and Resolution: no line count, Godot answers (`godot_args`) in the forwarded arguments, `current` instead of `state_<key>`/`current_state`
-- [ ] 7.5 design.md `## Decisions`: Godot is not saved
+- [x] 7.5 design.md `## Decisions`: Godot is not saved
 - [ ] 7.6 A known key with a bad value (e.g. `boot_menu=show me`): on a rewrite the chosen value replaces that line in place (it counts as the key's line), so the warning stops repeating; bad lines of keys not being written stay as they are; tested; recorded in design.md
 - [ ] 7.7 A symlinked machine.conf: the rewrite goes to the resolved target (`readlink -f`), so the link survives; an existing file keeps its mode, a new one gets 644; tested; recorded in design.md
 - [ ] 7.8 A failing `save_choices` does not stop the install: setup.sh warns "could not save choices to …", runs system.sh and user.sh, and the install summary says the choices were not saved; tested; recorded in design.md
