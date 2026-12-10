@@ -119,6 +119,20 @@ ok run
 ok test "$(grep -c 'ignored' "$t/err")" = 1
 ok grep -q 'line 3 ignored: notifications=bogus' "$t/err"
 
+name="symlinked machine.conf: target rewritten, link and mode kept"
+fresh; rm -rf "$t/real"; mkdir -p "$t/real"
+printf 'notifications=mako\n' > "$t/real/machine.conf"; chmod 600 "$t/real/machine.conf"
+ln -s "$t/real/machine.conf" "$conf"
+ok run --gaming
+ok test -L "$conf"
+ok test "$(readlink "$conf")" = "$t/real/machine.conf"
+ok diff - "$t/real/machine.conf" <<'EXP'
+notifications=mako
+gaming=yes
+EXP
+ok test "$(stat -c %a "$t/real/machine.conf")" = 600
+ok test -z "$(find "$t/real" -name 'machine.conf.*')"
+
 name="--cursors=none drops the saved key, keeps the rest"
 fresh; printf '%s\n' "$hand_edited" > "$conf"
 ok run --cursors=none

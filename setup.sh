@@ -131,8 +131,9 @@ emit_choice() {
 # valid key=value line takes the key's new value, or is dropped when it has none
 # (as are later lines for the same key); a known key's line with a bad value
 # takes the key's new value too when it has one, so its warning stops; keys FILE
-# lacks are added at the end.
-# Atomic: temp file + mv.
+# lacks are added at the end. Atomic: temp file + mv, written to the file a
+# symlinked FILE points to (so the link stays), with an existing file's mode or
+# 644 for a new one.
 save_choices() {
     local file=$1 key value line changed='' tmp
     local -n new=$2 old=$3
@@ -142,6 +143,7 @@ save_choices() {
     done
     [ -n "$changed" ] || return 0
     mkdir -p "$(dirname "$file")"
+    file=$(readlink -f "$file")
     tmp=$(mktemp "$file.XXXXXX")
     {
         if [ -f "$file" ]; then
@@ -158,7 +160,7 @@ save_choices() {
         fi
         for key in "${keys[@]}"; do emit_choice "$key"; done
     } > "$tmp"
-    chmod 644 "$tmp"
+    if [ -f "$file" ]; then chmod --reference="$file" "$tmp"; else chmod 644 "$tmp"; fi
     mv "$tmp" "$file"
 }
 

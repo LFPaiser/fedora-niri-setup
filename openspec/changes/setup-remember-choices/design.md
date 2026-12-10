@@ -26,7 +26,9 @@ Facts checked on a Fedora 44 install:
 ### Saved choices file
 
 Path: `${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf`, owned by the user,
-mode 0644. One `key=value` per line, `#` comments allowed:
+mode 0644 when setup.sh creates it; a rewrite keeps an existing file's mode, and
+when the path is a symlink the rewrite goes to the file it points to
+(`readlink -f`), so the link stays. One `key=value` per line, `#` comments allowed:
 
 ```
 # Choices made with setup.sh; edit, delete a line, or pass the flag again.
@@ -129,6 +131,7 @@ in tasks.md can point it at a temp file. The whole thing stays inside setup.sh a
 - A rewrite keeps the file's comments, blank lines, key order and ignored lines, updating known keys in place and appending new ones — decided by: user, 2026-12-10, via review
 - Godot is not saved: its prompt is asked on each run in a terminal and is off when unattended; its answers are only forwarded — decided by: apply, accepted by user 2026-12-10
 - A known key's line with a bad value is replaced in place by the key's chosen value on a rewrite (so the warning stops); bad lines of keys not being written stay as they are — decided by: user, 2026-12-10, via review
+- A symlinked machine.conf is rewritten at its resolved target (`readlink -f`) so the link survives; a rewrite keeps an existing file's mode, a new file gets 644 — decided by: user, 2026-12-10, via review
 - Prompt default answer = current state, labelled `(current)` — decided: propose (recommended; user delegated)
 - Validate known flag values in setup.sh before saving; `--cursors=none` clears the saved cursor choice and is not forwarded — decided: propose (recommended; user delegated)
 - One OpenSpec change, one PR; the merged duplicate's weather/machine-type/outputs part is not split into a second change here but sent to the orchestrator as follow-ups — decided: propose (recommended; user delegated)
