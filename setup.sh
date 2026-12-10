@@ -156,15 +156,26 @@ for key in "${keys[@]}"; do
 done
 [ "${flag[cursors]:-}" != none ] || chosen[cursors]=
 
+# pick KEY TITLE "VALUE  description"...: numbered menu on the terminal; sets
+# chosen[KEY] to the VALUE answered, or to current KEY (labelled "(current)") on
+# Enter or any other answer.
+pick() {
+    local key=$1 cur opt ans n=0
+    cur=$(current "$key")
+    echo "$2"; shift 2
+    for opt; do
+        n=$((n + 1))
+        if [ "${opt%% *}" = "$cur" ]; then echo "  $n) $opt (current)"; else echo "  $n) $opt"; fi
+    done
+    read -rp "Choose [1/$n]: " ans
+    case $ans in [1-9]) [ "$ans" -gt "$n" ] || cur=${!ans%% *} ;; esac
+    chosen[$key]=$cur
+}
+
 if [ -z "${chosen[notifications]}" ] && [ -t 0 ]; then
-    cur=$(current notifications)
-    mark_swaync='' mark_mako=''
-    [ "$cur" = mako ] && mark_mako=' (current)' || mark_swaync=' (current)'
-    echo "Notification daemon:"
-    echo "  1) swaync  pauses on hover, notification center with history$mark_swaync"
-    echo "  2) mako    minimal and lighter; Super+Ctrl+N brings back the last one$mark_mako"
-    read -rp "Choose [1/2]: " ans
-    case $ans in 1) chosen[notifications]=swaync ;; 2) chosen[notifications]=mako ;; *) chosen[notifications]=$cur ;; esac
+    pick notifications "Notification daemon:" \
+        "swaync  pauses on hover, notification center with history" \
+        "mako    minimal and lighter; Super+Ctrl+N brings back the last one"
 fi
 
 # Godot answers are added to the forwarded arguments; Godot flags stay in rest.
@@ -191,14 +202,9 @@ other_os() {
     command -v os-prober >/dev/null && [ -n "$(sudo os-prober 2>/dev/null)" ]
 }
 if [ -z "${chosen[boot_menu]}" ] && [ -t 0 ] && other_os; then
-    cur=$(current boot_menu)
-    mark_hidden='' mark_show=''
-    [ "$cur" = show ] && mark_show=' (current)' || mark_hidden=' (current)'
-    echo "Another operating system was found. GRUB boot menu:"
-    echo "  1) hidden  boots Fedora after 1 s; press Esc right after power-on for the menu$mark_hidden"
-    echo "  2) show    the menu appears every boot, 5 s to choose$mark_show"
-    read -rp "Choose [1/2]: " ans
-    case $ans in 1) chosen[boot_menu]=hidden ;; 2) chosen[boot_menu]=show ;; *) chosen[boot_menu]=$cur ;; esac
+    pick boot_menu "Another operating system was found. GRUB boot menu:" \
+        "hidden  boots Fedora after 1 s; press Esc right after power-on for the menu" \
+        "show    the menu appears every boot, 5 s to choose"
     if [ -z "${chosen[boot_remember]}" ]; then
         cur=$(current boot_remember)
         echo "Remember the last choice? (if you booted Windows, it boots by default next time)"
