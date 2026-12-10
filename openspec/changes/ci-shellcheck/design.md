@@ -108,7 +108,7 @@ this change adds only `openspec/changes/ci-shellcheck/`.
 - Runner `ubuntu-latest` with shellcheck v0.11.0 downloaded from its GitHub release (matches the local mise version), not the image's apt shellcheck nor a Fedora container — decided: user (accepted recommendation)
 - The selection rule lives in a tracked `ci/shellcheck.sh` (new `ci/` dir, not `scripts/`, which holds install steps), called by the workflow and runnable locally — decided: user (accepted recommendation)
 - Triggers: `push` on all branches, `pull_request`, `workflow_dispatch` — decided: user (accepted recommendation)
-- user.sh:113 SC2155 is fixed (declare, then export); user.sh:293 SC2088 is silenced with a `# shellcheck disable=SC2088` directive, output unchanged — decided: user (accepted recommendation)
+- user.sh:111 SC2155 is fixed (declare, then export); user.sh:463 SC2088 is silenced with a `# shellcheck disable=SC2088` directive, output unchanged — decided: user (accepted recommendation)
 - Severity `-S warning`; info/style notes stay as they are — decided: user (accepted recommendation)
 - The Orca gate is not changed in this change; raising it to call `ci/shellcheck.sh` is a follow-up for the orchestrator after merge — decided: user (accepted recommendation)
 - No Python check in CI in this change — decided: user (accepted recommendation)
