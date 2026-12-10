@@ -23,8 +23,11 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 grub_file=/etc/default/grub
 
-# Allowed values of each saved choice, for the flags and for machine.conf. The
-# gaming flags are --gaming/--no-gaming; --cursors=none clears the cursor choice.
+# The saved choices, in machine.conf order, and the allowed values of each, for the
+# flags and for machine.conf. The gaming flags are --gaming/--no-gaming;
+# --cursors=none clears the cursor choice. flag[], saved[] and chosen[] are keyed
+# by these names.
+keys=(notifications boot_menu boot_remember gaming cursors)
 declare -A allowed=(
     [notifications]='swaync mako'
     [boot_menu]='hidden show'
@@ -48,17 +51,17 @@ or_list() {
     echo "$out"
 }
 
-flag_notifications='' flag_boot_menu='' flag_boot_remember='' flag_gaming='' flag_cursors=''
+declare -A flag=() saved=() chosen=()
 rest=()
 for arg in "$@"; do
     case "$arg" in
-        --gaming) flag_gaming=yes ;;
-        --no-gaming) flag_gaming=no ;;
+        --gaming) flag[gaming]=yes ;;
+        --no-gaming) flag[gaming]=no ;;
         --notifications=*|--boot-menu=*|--boot-remember=*|--cursors=*)
             name=${arg%%=*} value=${arg#*=}
             key=${name#--} key=${key//-/_}
             if valid "$key" "$value" || [ "$arg" = --cursors=none ]; then
-                printf -v "flag_$key" '%s' "$value"
+                flag[$key]=$value
             else
                 read -ra vals <<<"${allowed[$key]}"
                 [ "$key" != cursors ] || vals+=(none)
@@ -68,80 +71,83 @@ for arg in "$@"; do
     esac
 done
 
-# Choices saved by earlier runs: key=value lines, read as data (never sourced).
-conf=${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf
-saved_notifications='' saved_boot_menu='' saved_boot_remember='' saved_gaming='' saved_cursors=''
+# load_saved FILE: the valid key=value lines of FILE into saved[]; anything else is
+# warned about and ignored. Read as data, never sourced.
 load_saved() {
-    local key value n=0
-    [ -f "$conf" ] || return 0
+    local file=$1 key value n=0
+    [ -f "$file" ] || return 0
     while IFS='=' read -r key value || [ -n "$key" ]; do
         n=$((n + 1))
         case "$key" in '#'*) continue ;; esac
         [ -z "$key$value" ] && continue
         if valid "$key" "$value"; then
-            printf -v "saved_$key" '%s' "$value"
+            saved[$key]=$value
         else
-            echo "warning: $conf line $n ignored: $key${value:+=$value}" >&2
+            echo "warning: $file line $n ignored: $key${value:+=$value}" >&2
         fi
-    done < "$conf"
+    done < "$file"
 }
-load_saved
+conf=${XDG_CONFIG_HOME:-$HOME/.config}/umbra/machine.conf
+load_saved "$conf"
 
-# The machine's current state, used when nothing is chosen (a missing grub file
-# reads as hidden/no).
-current_notifications() {
-    if rpm -q mako >/dev/null 2>&1 && ! rpm -q SwayNotificationCenter >/dev/null 2>&1; then
-        echo mako
-    else
-        echo swaync
-    fi
-}
-current_boot_menu() {
-    if grep -qx GRUB_TIMEOUT_STYLE=menu "$grub_file" 2>/dev/null; then echo show; else echo hidden; fi
-}
-current_boot_remember() {
-    if grep -qx GRUB_SAVEDEFAULT=true "$grub_file" 2>/dev/null; then echo yes; else echo no; fi
+# current KEY: the machine's state for notifications, boot_menu and boot_remember,
+# used when nothing is chosen (a missing grub file reads as hidden/no).
+current() {
+    case $1 in
+        notifications)
+            if rpm -q mako >/dev/null 2>&1 && ! rpm -q SwayNotificationCenter >/dev/null 2>&1; then
+                echo mako
+            else
+                echo swaync
+            fi ;;
+        boot_menu)
+            if grep -qx GRUB_TIMEOUT_STYLE=menu "$grub_file" 2>/dev/null; then echo show; else echo hidden; fi ;;
+        boot_remember)
+            if grep -qx GRUB_SAVEDEFAULT=true "$grub_file" 2>/dev/null; then echo yes; else echo no; fi ;;
+    esac
 }
 
-# Write the chosen values (chosen_<key>: flag, prompt answer or already saved;
-# empty means not chosen) when one differs from the saved value. Comparing values,
-# not text, leaves a hand-edited file (comments, order) untouched when nothing
-# changed. Atomic: temp file + mv.
+# save_choices FILE NEW OLD: write the NEW[] choices (flag, prompt answer or already
+# saved; empty means not chosen) to FILE when one differs from OLD[], the values
+# FILE held. Comparing values, not text, leaves a hand-edited file untouched when
+# nothing changed. Atomic: temp file + mv.
 save_choices() {
-    local content tmp
-    [ "$chosen_notifications|$chosen_boot_menu|$chosen_boot_remember|$chosen_gaming|$chosen_cursors" = \
-      "$saved_notifications|$saved_boot_menu|$saved_boot_remember|$saved_gaming|$saved_cursors" ] && return 0
-    content=$(
+    local file=$1 key changed='' tmp
+    local -n new=$2 old=$3
+    for key in "${keys[@]}"; do
+        [ "${new[$key]}" = "${old[$key]:-}" ] || changed=1
+    done
+    [ -n "$changed" ] || return 0
+    mkdir -p "$(dirname "$file")"
+    tmp=$(mktemp "$file.XXXXXX")
+    {
         echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
-        [ -z "$chosen_notifications" ] || echo "notifications=$chosen_notifications"
-        [ -z "$chosen_boot_menu" ] || echo "boot_menu=$chosen_boot_menu"
-        [ -z "$chosen_boot_remember" ] || echo "boot_remember=$chosen_boot_remember"
-        [ -z "$chosen_gaming" ] || echo "gaming=$chosen_gaming"
-        [ -z "$chosen_cursors" ] || echo "cursors=$chosen_cursors"
-    )
-    mkdir -p "$(dirname "$conf")"
-    tmp=$(mktemp "$conf.XXXXXX")
-    printf '%s\n' "$content" > "$tmp"
+        for key in "${keys[@]}"; do
+            [ -z "${new[$key]}" ] || echo "$key=${new[$key]}"
+        done
+    } > "$tmp"
     chmod 644 "$tmp"
-    mv "$tmp" "$conf"
+    mv "$tmp" "$file"
 }
 
 # Each choice: flag, then saved, then the prompt (TTY only), then the current
-# state, then today's default. chosen_<key> holds what gets saved.
-notif=${flag_notifications:-$saved_notifications}
-chosen_notifications=$notif
-if [ -z "$notif" ] && [ -t 0 ]; then
-    cur=$(current_notifications)
+# state, then today's default. chosen[] holds what gets saved; --cursors=none
+# clears a saved cursor choice.
+for key in "${keys[@]}"; do
+    chosen[$key]=${flag[$key]:-${saved[$key]:-}}
+done
+[ "${flag[cursors]:-}" != none ] || chosen[cursors]=
+
+if [ -z "${chosen[notifications]}" ] && [ -t 0 ]; then
+    cur=$(current notifications)
     mark_swaync='' mark_mako=''
     [ "$cur" = mako ] && mark_mako=' (current)' || mark_swaync=' (current)'
     echo "Notification daemon:"
     echo "  1) swaync  pauses on hover, notification center with history$mark_swaync"
     echo "  2) mako    minimal and lighter; Super+Ctrl+N brings back the last one$mark_mako"
     read -rp "Choose [1/2]: " ans
-    case $ans in 1) notif=swaync ;; 2) notif=mako ;; *) notif=$cur ;; esac
-    chosen_notifications=$notif
+    case $ans in 1) chosen[notifications]=swaync ;; 2) chosen[notifications]=mako ;; *) chosen[notifications]=$cur ;; esac
 fi
-[ -n "$notif" ] || notif=$(current_notifications)
 
 # Godot answers are added to the forwarded arguments; Godot flags stay in rest.
 godot_args=()
@@ -166,50 +172,39 @@ other_os() {
     efibootmgr -v 2>/dev/null | grep -oiE '\\EFI\\[^\\]+\\' | grep -viqE '\\EFI\\(fedora|BOOT)\\' && return
     command -v os-prober >/dev/null && [ -n "$(sudo os-prober 2>/dev/null)" ]
 }
-boot_menu=${flag_boot_menu:-$saved_boot_menu}
-boot_remember=${flag_boot_remember:-$saved_boot_remember}
-chosen_boot_menu=$boot_menu
-chosen_boot_remember=$boot_remember
-if [ -z "$boot_menu" ] && [ -t 0 ] && other_os; then
-    cur=$(current_boot_menu)
+if [ -z "${chosen[boot_menu]}" ] && [ -t 0 ] && other_os; then
+    cur=$(current boot_menu)
     mark_hidden='' mark_show=''
     [ "$cur" = show ] && mark_show=' (current)' || mark_hidden=' (current)'
     echo "Another operating system was found. GRUB boot menu:"
     echo "  1) hidden  boots Fedora after 1 s; press Esc right after power-on for the menu$mark_hidden"
     echo "  2) show    the menu appears every boot, 5 s to choose$mark_show"
     read -rp "Choose [1/2]: " ans
-    case $ans in 1) boot_menu=hidden ;; 2) boot_menu=show ;; *) boot_menu=$cur ;; esac
-    chosen_boot_menu=$boot_menu
-    if [ -z "$boot_remember" ]; then
-        cur=$(current_boot_remember)
+    case $ans in 1) chosen[boot_menu]=hidden ;; 2) chosen[boot_menu]=show ;; *) chosen[boot_menu]=$cur ;; esac
+    if [ -z "${chosen[boot_remember]}" ]; then
+        cur=$(current boot_remember)
         echo "Remember the last choice? (if you booted Windows, it boots by default next time)"
         [ "$cur" = yes ] && hint='[Y/n] (current: yes)' || hint='[y/N] (current: no)'
         read -rp "  $hint: " ans
-        case $ans in [yYsS]*) boot_remember=yes ;; [nN]*) boot_remember=no ;; *) boot_remember=$cur ;; esac
-        chosen_boot_remember=$boot_remember
+        case $ans in [yYsS]*) chosen[boot_remember]=yes ;; [nN]*) chosen[boot_remember]=no ;; *) chosen[boot_remember]=$cur ;; esac
     fi
 fi
-[ -n "$boot_menu" ] || boot_menu=$(current_boot_menu)
-[ -n "$boot_remember" ] || boot_remember=$(current_boot_remember)
-
-# No current state for these: unset leaves system.sh's hardware auto-detect
-# (gaming) and no extra cursors. --cursors=none clears a saved choice.
-chosen_gaming=${flag_gaming:-$saved_gaming}
-case $flag_cursors in
-    none) chosen_cursors='' ;;
-    '') chosen_cursors=$saved_cursors ;;
-    *) chosen_cursors=$flag_cursors ;;
-esac
 
 # Saved before installing, so a failure later keeps what was chosen.
-save_choices
+save_choices "$conf" chosen saved
 
-args=("${rest[@]}" "${godot_args[@]}" "--notifications=$notif" "--boot-menu=$boot_menu" "--boot-remember=$boot_remember")
-case $chosen_gaming in
+# Forwarded: rest, Godot answers, the notification and boot choices always (the
+# current state when not chosen), gaming and cursors when chosen (unset leaves
+# system.sh's hardware auto-detect and no extra cursors).
+args=("${rest[@]}" "${godot_args[@]}")
+for key in notifications boot_menu boot_remember; do
+    args+=("--${key//_/-}=${chosen[$key]:-$(current "$key")}")
+done
+case ${chosen[gaming]} in
     yes) args+=(--gaming) ;;
     no) args+=(--no-gaming) ;;
 esac
-[ -z "$chosen_cursors" ] || args+=("--cursors=$chosen_cursors")
+[ -z "${chosen[cursors]}" ] || args+=("--cursors=${chosen[cursors]}")
 
 # user.sh writes what it ran and what failed into $status (see note() there); the
 # install summary at the end is rendered from it.
