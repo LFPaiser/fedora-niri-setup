@@ -58,7 +58,7 @@
 - [ ] 7.8 A failing `save_choices` does not stop the install: setup.sh warns "could not save choices to …", runs system.sh and user.sh, and the install summary says the choices were not saved; tested; recorded in design.md
 - [x] 7.9 `pick` reads the answer from a local array, not `${!ans%% *}`
 - [x] 7.10 The `--cursors=none` clearing value is defined in one place
-- [ ] 7.11 `save_choices` writes a key's line through one helper, not two copies of the emit line
+- [x] 7.11 `save_choices` writes a key's line through one helper, not two copies of the emit line
 - [ ] 7.12 `load_saved` and `save_choices` split a line with one shared helper
 - [ ] 7.13 The boot-remember prompt keeps its `cur`/`hint`/`ans` local (a function)
 - [ ] 7.14 `tests/setup-choices.sh`: the exact unattended first run (no flags, no file, fresh state) forwards swaync/hidden/no and nothing else, and writes no file

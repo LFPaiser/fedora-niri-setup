@@ -112,6 +112,13 @@ current() {
     esac
 }
 
+# emit_choice KEY: inside save_choices, print KEY=new value once per rewrite
+# (nothing when KEY has no value) and mark KEY written.
+emit_choice() {
+    [ -n "${written[$1]:-}" ] || [ -z "${new[$1]}" ] || echo "$1=${new[$1]}"
+    written[$1]=1
+}
+
 # save_choices FILE NEW OLD: write the NEW[] choices (flag, prompt answer or already
 # saved; empty means not chosen) to FILE when one differs from OLD[], the values
 # FILE held; when none differs FILE is left as it is. A rewrite keeps FILE's
@@ -137,15 +144,12 @@ save_choices() {
                     printf '%s\n' "$line"
                     continue
                 fi
-                [ -n "${written[$key]:-}" ] || [ -z "${new[$key]}" ] || echo "$key=${new[$key]}"
-                written[$key]=1
+                emit_choice "$key"
             done < "$file"
         else
             echo "# Choices made with setup.sh; edit, delete a line, or pass the flag again."
         fi
-        for key in "${keys[@]}"; do
-            [ -n "${written[$key]:-}" ] || [ -z "${new[$key]}" ] || echo "$key=${new[$key]}"
-        done
+        for key in "${keys[@]}"; do emit_choice "$key"; done
     } > "$tmp"
     chmod 644 "$tmp"
     mv "$tmp" "$file"
