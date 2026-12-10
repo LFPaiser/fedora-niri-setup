@@ -16,7 +16,7 @@
 
 ## 3. Docs
 - [x] 3.1 `setup.sh` header: say choices are saved to `~/.config/umbra/machine.conf` and re-used, flags override and update them, `--cursors=none` clears the cursor choice; drop "swaync when unattended"
-- [x] 3.2 `README.md`: §3 "Flags:" paragraph (README.md:118) gets the same facts, replacing "swaync when unattended"; §2 step 5 (README.md:78, "`setup.sh` asks instead") becomes "asks, unless already saved"; the notifications row of the features table (README.md:168, "asked when run in a terminal") becomes "asked once in a terminal, then saved"
+- [x] 3.2 `README.md`: §3 "Flags:" paragraph (README.md:118) gets the same facts, replacing "swaync when unattended"; §2 step 5 (README.md:78, "`setup.sh` asks instead") becomes "asks, unless already saved"; the notifications row of the features table (README.md:168, "asked when run in a terminal") becomes "asked once in a terminal, then saved". After the rebase onto main, #329 had replaced the "Flags:" paragraph with the "Flags & environment" table: the facts went into its notifications and cursors rows and a paragraph under the table
 
 ## 4. Verification
 - [x] 4.1 `orca-lc gate` passes; `shellcheck setup.sh` adds no new warnings over main
