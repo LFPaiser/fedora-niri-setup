@@ -1,41 +1,54 @@
-/* Umbra — from umbra-construction-v2.png */
+/* Umbra — colours from umbra-construction-v2.png; palette names from
+ * dotfiles/config/waybar/colors.css.
+ *
+ * Token names checked against Firefox 161 (omni.ja + browser/omni.ja).
+ * Firefox renames these tokens between releases; after an upgrade, re-check
+ * that each one is still read, in bash from this directory (a count of 0
+ * means the name is dead):
+ *
+ * d=$(mktemp -d); for j in /usr/lib64/firefox/omni.ja /usr/lib64/firefox/browser/omni.ja; do unzip -qo "$j" '*.css' -d "$d/$(basename "$(dirname "$j")")" 2>/dev/null; done; for n in $(grep -oE -- '--[a-z][a-zA-Z0-9-]*:' userChrome.css | tr -d : | grep -v -- --umbra- | sort -u); do printf '%s %s\n' "$(grep -rhoE -- "var\($n[,) ]" "$d" | wc -l)" "$n"; done; rm -rf "$d"
+ */
 :root {
   --umbra-crust: #14031a; --umbra-mantle: #1c0624; --umbra-base: #26082f;
-  --umbra-surface: #3a1544; --umbra-violet: #57235a;
-  --umbra-text: #fdf0dc; --umbra-sub: #d9c4b8; --umbra-gold: #e0a050;
+  --umbra-surface0: #3a1544; --umbra-surface1: #57235a;
+  --umbra-text: #fdf0dc; --umbra-subtext: #d9c4b8; --umbra-amber: #e0a050;
 
-  --toolbox-bgcolor: var(--umbra-crust) !important;
-  --toolbox-bgcolor-inactive: var(--umbra-crust) !important;
-  --toolbox-textcolor: var(--umbra-text) !important;
-  --toolbox-textcolor-inactive: var(--umbra-sub) !important;
-  --toolbar-bgcolor: var(--umbra-base) !important;
-  --toolbar-color: var(--umbra-text) !important;
-  --tab-selected-bgcolor: var(--umbra-base) !important;
-  --tab-selected-textcolor: var(--umbra-text) !important;
+  --toolbox-background-color: var(--umbra-crust) !important;
+  --toolbox-background-color-inactive: var(--umbra-crust) !important;
+  --toolbox-text-color: var(--umbra-text) !important;
+  --toolbox-text-color-inactive: var(--umbra-subtext) !important;
+  --toolbar-background-color: var(--umbra-base) !important;
+  --toolbar-text-color: var(--umbra-text) !important;
+  --tab-background-color-selected: var(--umbra-surface1) !important;
+  --tab-text-color-selected: var(--umbra-text) !important;
   --toolbar-field-background-color: var(--umbra-mantle) !important;
-  --toolbar-field-focus-background-color: var(--umbra-crust) !important;
-  --toolbar-field-color: var(--umbra-text) !important;
-  --toolbar-field-focus-color: var(--umbra-text) !important;
-  --toolbar-field-focus-border-color: var(--umbra-gold) !important;
-  --urlbarView-highlight-background: var(--umbra-violet) !important;
-  --urlbarView-highlight-color: var(--umbra-text) !important;
-  --arrowpanel-background: var(--umbra-mantle) !important;
-  --arrowpanel-color: var(--umbra-text) !important;
-  --arrowpanel-border-color: var(--umbra-violet) !important;
+  --toolbar-field-background-color-focus: var(--umbra-crust) !important;
+  --toolbar-field-text-color: var(--umbra-text) !important;
+  --toolbar-field-text-color-focus: var(--umbra-text) !important;
+  --toolbar-field-border-color: var(--umbra-surface1) !important;
+  --toolbar-field-border-color-focus: var(--umbra-amber) !important;
+  --urlbarview-background-color-selected: var(--umbra-surface1) !important;
+  --urlbarview-text-color-selected: var(--umbra-text) !important;
+  --panel-background-color: var(--umbra-mantle) !important;
+  --panel-text-color: var(--umbra-text) !important;
+  --panel-border-color: var(--umbra-surface1) !important;
   --sidebar-background-color: var(--umbra-mantle) !important;
   --sidebar-text-color: var(--umbra-text) !important;
-  --focus-outline-color: var(--umbra-gold) !important;
-  --color-accent-primary: var(--umbra-gold) !important;
-  --button-primary-bgcolor: var(--umbra-gold) !important;
-  --button-primary-color: var(--umbra-crust) !important;
-  --tab-loading-fill: var(--umbra-gold) !important;
-  --lwt-tab-line-color: var(--umbra-gold) !important;
+  --focus-outline-color: var(--umbra-amber) !important;
+  --color-accent-primary: var(--umbra-amber) !important;
+  --button-background-color-primary: var(--umbra-amber) !important;
+  --button-text-color-primary: var(--umbra-crust) !important;
+  --lwt-tab-line-color: var(--umbra-amber) !important;
   --newtab-background-color: var(--umbra-base) !important;
 }
 .tab-background:is([selected], [multiselected]) {
-  background: var(--umbra-violet) !important;
-  outline: 1px solid var(--umbra-gold) !important;
+  outline: 1px solid var(--umbra-amber) !important;
 }
-#urlbar-background { background-color: var(--umbra-mantle) !important; border-color: var(--umbra-violet) !important; }
-#urlbar[focused] #urlbar-background { border-color: var(--umbra-gold) !important; }
-menupopup, panel { --panel-background: var(--umbra-mantle) !important; --panel-color: var(--umbra-text) !important; }
+#urlbar > .urlbar-background { border-color: var(--umbra-surface1) !important; }
+#urlbar[focused] > .urlbar-background { border-color: var(--umbra-amber) !important; }
+/* Firefox redefines the panel tokens on popups (global/popup.css:12-15). */
+menupopup, panel {
+  --panel-background-color: var(--umbra-mantle) !important;
+  --panel-text-color: var(--umbra-text) !important;
+  --panel-border-color: var(--umbra-surface1) !important;
+}
