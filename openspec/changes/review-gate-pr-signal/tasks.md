@@ -2,7 +2,7 @@
 
 ## 1. Signal workflow
 - [x] 1.1 `git mv .github/workflows/review-submitted.yml .github/workflows/review-signal.yml`
-- [ ] 1.2 Set `name: Review signal`; add `pull_request` with `types: [opened, reopened, synchronize]` next to `pull_request_review`; keep `permissions: {}` and the single echo step (echo the event name and pull request number); rewrite the header comment as in design.md
+- [x] 1.2 Set `name: Review signal`; add `pull_request` with `types: [opened, reopened, synchronize]` next to `pull_request_review`; keep `permissions: {}` and the single echo step (echo the event name and pull request number); rewrite the header comment as in design.md
 
 ## 2. Gate
 - [ ] 2.1 `review-gate.yml`: remove the `pull_request_target` trigger; `workflow_run.workflows: [Review signal]`
