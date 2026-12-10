@@ -35,23 +35,12 @@ Orca gate (follow-up, see Decisions).
 
 ### `ci/shellcheck.sh`
 
-```bash
-#!/usr/bin/env bash
-# Shellcheck every tracked sh/bash/dash script (selected by shebang).
-set -euo pipefail
-cd "$(git rev-parse --show-toplevel)"
-git ls-files -z | while IFS= read -r -d '' f; do
-    # An if, not an && chain: the loop's status is its last command's, and
-    # under pipefail a non-matching last file would fail the pipeline.
-    if [ -f "$f" ] && head -n1 "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then
-        printf '%s\0' "$f"
-    fi
-done | xargs -0 -r shellcheck -S warning "$@"
-```
+The script is [`ci/shellcheck.sh`](../../../ci/shellcheck.sh). It lists
+tracked files, keeps those whose first line matches the shebang regex
+`^#!.*[/ ](ba|da)?sh( |$)`, and runs `shellcheck -S warning` on them.
 
 - The loop body is an `if`, not an `&&` chain: an `&&` chain fails the
   pipeline under `pipefail` when the last file is not a shell script.
-
 - Same shebang regex as the current gate, so CI and the gate select the same
   files.
 - `[ -f ]` skips submodules/symlinks to directories and files deleted in the
@@ -63,33 +52,12 @@ done | xargs -0 -r shellcheck -S warning "$@"
 
 ### `.github/workflows/check.yml`
 
-```yaml
-name: check
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-permissions:
-  contents: read
-jobs:
-  shellcheck:
-    runs-on: ubuntu-latest
-    env:
-      SHELLCHECK_VERSION: v0.11.0
-      SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install shellcheck
-        run: |
-          f="shellcheck-${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
-          curl -fsSLo "$RUNNER_TEMP/$f" \
-            "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/$f"
-          echo "${SHELLCHECK_SHA256}  $RUNNER_TEMP/$f" | sha256sum -c -
-          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/shellcheck-${SHELLCHECK_VERSION}" >> "$GITHUB_PATH"
-      - run: shellcheck --version
-      - run: ci/shellcheck.sh -f gcc
-```
+The workflow is
+[`.github/workflows/check.yml`](../../../.github/workflows/check.yml): one
+`shellcheck` job on `ubuntu-latest`, triggered by `push`, `pull_request` and
+`workflow_dispatch`, that downloads shellcheck v0.11.0 from its GitHub
+release, checks the tarball's SHA-256, puts it on `PATH`, and runs
+`ci/shellcheck.sh -f gcc`.
 
 - The checksum was computed from the release tarball on 2026-12-07; the
   archive holds `shellcheck-v0.11.0/shellcheck`.
