@@ -11,6 +11,6 @@
 
 ## 3. Verify
 - [x] 3.1 `actionlint` on both workflows if installed; otherwise note that they were reviewed by eye
-- [ ] 3.2 `git grep -n 'Review submitted\|review-submitted\|pull_request_target' .github/` finds only the explanatory comment
+- [x] 3.2 `git grep -n 'Review submitted\|review-submitted\|pull_request_target' .github/` finds only the explanatory comment
 - [ ] 3.3 Run the Orca gate (`orca-lc gate`)
 - [ ] 3.4 Leave the post-merge check (a push to a pull request leads to a successful `workflow_run` gate run that sets `review-gate`) for after the user merges; note it in the report
