@@ -27,6 +27,7 @@ APP="${DPU_APP:-$HOME/.local/opt/discord-phoenix}"
 STAGING="$(dirname "$APP")/.discord-phoenix-staging"
 STATE="${DPU_STATE:-$HOME/.local/state/discord-phoenix-update}"
 INSTALLED="$STATE/installed.json"
+INSTALLED_OLD="$STATE/installed.old.json"   # the same record for the build in $APP.old
 PENDING="$STATE/pending.json"
 LOG="$STATE/apply.log"
 LOCK="$STATE/lock"
@@ -260,8 +261,11 @@ build_and_swap() {
 
     BUILD_WAS_RUNNING=0
     if stop_discord; then BUILD_WAS_RUNNING=1; log "closed running Discord Phoenix"; fi
-    rm -rf "$APP.old"
-    [[ -e $APP ]] && mv "$APP" "$APP.old"
+    rm -rf "$APP.old"; rm -f "$INSTALLED_OLD"
+    if [[ -e $APP ]]; then
+        mv "$APP" "$APP.old"
+        [[ ! -f $INSTALLED ]] || cp "$INSTALLED" "$INSTALLED_OLD"
+    fi
     mv "$built" "$APP"
     rm -rf "$STAGING"
     jq -n --arg v "$BUILD_VERSION" --arg p "$target" --arg d "$(date -Iseconds)" \
@@ -299,8 +303,16 @@ cmd_rollback() {
     local was_running=0
     if stop_discord; then was_running=1; fi
     mv "$APP" "$APP.rollback-tmp"; mv "$APP.old" "$APP"; mv "$APP.rollback-tmp" "$APP.old"
-    log "swapped $APP and $APP.old (version marked rolled-back; the next check will offer the update again)"
-    jq '.version = "rolled-back"' "$INSTALLED" >"$INSTALLED.tmp" && mv "$INSTALLED.tmp" "$INSTALLED"
+    # Swap the records too, so the next check rates the update against the patcher
+    # commit of the build now running, and offers it again since the version differs.
+    if [[ -f $INSTALLED_OLD && -f $INSTALLED ]]; then
+        mv "$INSTALLED" "$INSTALLED.tmp"; mv "$INSTALLED_OLD" "$INSTALLED"; mv "$INSTALLED.tmp" "$INSTALLED_OLD"
+        log "swapped $APP and $APP.old: now Discord Phoenix $(installed_field version), patcher $(installed_field patcher | cut -c1-7)"
+    else
+        log "swapped $APP and $APP.old; warning: no record of the previous build's patcher commit" \
+            "(built before rollback kept one), so the next check compares against the newer build's"
+        jq '.version = "rolled-back"' "$INSTALLED" >"$INSTALLED.tmp" && mv "$INSTALLED.tmp" "$INSTALLED"
+    fi
     (( was_running )) && spawn "$APP/DiscordDevelopment"
     true
 }
