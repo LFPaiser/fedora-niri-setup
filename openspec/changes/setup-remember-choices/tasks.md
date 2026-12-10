@@ -57,7 +57,7 @@
 - [ ] 7.7 A symlinked machine.conf: the rewrite goes to the resolved target (`readlink -f`), so the link survives; an existing file keeps its mode, a new one gets 644; tested; recorded in design.md
 - [ ] 7.8 A failing `save_choices` does not stop the install: setup.sh warns "could not save choices to …", runs system.sh and user.sh, and the install summary says the choices were not saved; tested; recorded in design.md
 - [x] 7.9 `pick` reads the answer from a local array, not `${!ans%% *}`
-- [ ] 7.10 The `--cursors=none` clearing value is defined in one place
+- [x] 7.10 The `--cursors=none` clearing value is defined in one place
 - [ ] 7.11 `save_choices` writes a key's line through one helper, not two copies of the emit line
 - [ ] 7.12 `load_saved` and `save_choices` split a line with one shared helper
 - [ ] 7.13 The boot-remember prompt keeps its `cur`/`hint`/`ans` local (a function)

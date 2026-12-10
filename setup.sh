@@ -24,9 +24,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 grub_file=/etc/default/grub
 
 # The saved choices, in machine.conf order, and the allowed values of each, for the
-# flags and for machine.conf. The gaming flags are --gaming/--no-gaming;
-# --cursors=none clears the cursor choice. flag[], saved[] and chosen[] are keyed
-# by these names.
+# flags and for machine.conf. The gaming flags are --gaming/--no-gaming.
+# flag[], saved[] and chosen[] are keyed by these names.
 keys=(notifications boot_menu boot_remember gaming cursors)
 declare -A allowed=(
     [notifications]='swaync mako'
@@ -35,6 +34,11 @@ declare -A allowed=(
     [gaming]='yes no'
     [cursors]='options fun all'
 )
+# A flag value that clears the key's saved choice: accepted as a flag only,
+# never saved or forwarded.
+declare -A clears=([cursors]=none)
+# clearing KEY VALUE: VALUE is KEY's clearing flag value.
+clearing() { [ -n "${clears[$1]:-}" ] && [ "$2" = "${clears[$1]}" ]; }
 # known KEY: KEY is a saved choice (checked as a plain word before the lookup).
 known() { [[ $1 =~ ^[a-z_]+$ ]] && [ -n "${allowed[$1]+set}" ]; }
 # valid KEY VALUE: KEY is a saved choice and VALUE one of its allowed values.
@@ -62,11 +66,10 @@ for arg in "$@"; do
         --notifications=*|--boot-menu=*|--boot-remember=*|--cursors=*)
             name=${arg%%=*} value=${arg#*=}
             key=${name#--} key=${key//-/_}
-            if valid "$key" "$value" || [ "$arg" = --cursors=none ]; then
+            if valid "$key" "$value" || clearing "$key" "$value"; then
                 flag[$key]=$value
             else
-                read -ra vals <<<"${allowed[$key]}"
-                [ "$key" != cursors ] || vals+=(none)
+                read -ra vals <<<"${allowed[$key]} ${clears[$key]:-}"
                 echo "$name must be $(or_list "${vals[@]}")" >&2; exit 1
             fi ;;
         *) rest+=("$arg") ;;
@@ -149,12 +152,12 @@ save_choices() {
 }
 
 # Each choice: flag, then saved, then the prompt (TTY only), then the current
-# state, then today's default. chosen[] holds what gets saved; --cursors=none
-# clears a saved cursor choice.
+# state, then today's default. chosen[] holds what gets saved; a clears[] flag
+# value leaves the key unchosen.
 for key in "${keys[@]}"; do
     chosen[$key]=${flag[$key]:-${saved[$key]:-}}
+    ! clearing "$key" "${flag[$key]:-}" || chosen[$key]=
 done
-[ "${flag[cursors]:-}" != none ] || chosen[cursors]=
 
 # pick KEY TITLE "VALUE  description"...: numbered menu on the terminal; sets
 # chosen[KEY] to the VALUE answered, or to current KEY (labelled "(current)") on
