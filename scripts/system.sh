@@ -79,7 +79,7 @@ dnf_install niri xwayland-satellite greetd tuigreet \
     pipewire pipewire-pulseaudio wireplumber pavucontrol wiremix wf-recorder xdg-terminal-exec \
     NetworkManager-tui network-manager-applet blueman \
     wl-clipboard wtype qalculate cliphist grim slurp brightnessctl playerctl \
-    ghostty kitty foot nemo nemo-fileroller nautilus file-roller gwenview gnome-text-editor tuned-ppd \
+    ghostty kitty foot nemo nemo-fileroller nautilus file-roller gwenview gnome-text-editor \
     f"$fedora"-backgrounds-base libjxl-utils \
     cargo lz4-devel wayland-devel wayland-protocols-devel python3-gobject gtk3  # awww + Waypaper (python3-gobject also: idle-fade)
 
@@ -91,6 +91,15 @@ if [ "$notif" = swaync ]; then
 else
     dnf_install mako; dnf -y remove SwayNotificationCenter || true
 fi
+
+step "Power profiles: tuned + tuned-ppd"
+# tuned-ppd serves the power-profiles-daemon API (powerprofilesctl, waybar).
+# Installed by name: it came in as a GNOME dependency once and `dnf remove gdm`
+# cleaned it up. Fedora's presets enable both units on install; enabling them
+# here keeps them on if a preset or a hand change says otherwise. In a VM tuned
+# picks the virtual-guest profile by itself.
+dnf_install tuned tuned-ppd
+systemctl enable --now tuned tuned-ppd
 
 step "Qt apps follow the Umbra palette (qt6ct)"
 dnf_install qt6ct
