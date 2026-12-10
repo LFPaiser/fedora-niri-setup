@@ -35,13 +35,18 @@ printf 'Boot0002* Fallback\tHD(1,GPT,x)/File(\\EFI\\BOOT\\BOOTX64.EFI)\n'
 [ "$STUB_EFI" != windows ] || printf 'Boot0000* Windows Boot Manager\tHD(1,GPT,x)/File(\\EFI\\Microsoft\\Boot\\bootmgfw.efi)\n'
 STUB
 printf '#!/usr/bin/env bash\n[ -z "${STUB_OTHER_OS:-}" ] || echo "/dev/sda1:Windows Boot Manager:Windows:efi"\n' > "$t/bin/os-prober"
+# chmod and mv: fail when STUB_FAIL names them, else the real command
+for c in chmod mv; do
+    # shellcheck disable=SC2016  # $@ is for the stub, not expanded here
+    printf '#!/usr/bin/env bash\n[ "${STUB_FAIL:-}" != %s ] || exit 1\nexec %s "$@"\n' "$c" "$(command -v "$c")" > "$t/bin/$c"
+done
 chmod +x "$t/bin/"* "$t/scripts/"*
 
 export PATH="$t/bin:$PATH" XDG_CONFIG_HOME="$t/config" STUB_LOG="$t/log"
 conf=$t/config/umbra/machine.conf
 
 # fresh: empty config dir, no grub file, no stub log, fresh machine state
-fresh() { rm -rf "$t/config" "$t/grub" "$t/log"; mkdir -p "$t/config/umbra"; unset STUB_MAKO STUB_OTHER_OS STUB_EFI; }
+fresh() { rm -rf "$t/config" "$t/grub" "$t/log"; mkdir -p "$t/config/umbra"; unset STUB_MAKO STUB_OTHER_OS STUB_EFI STUB_FAIL; }
 run() { bash "$t/setup.sh" "$@" </dev/null >"$t/out" 2>"$t/err"; }
 # run in a pty (python3), answering each prompt with the lines of $answers
 run_tty() {
@@ -148,6 +153,41 @@ ok grep -q "could not save choices to $conf" "$t/err"
 ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no --gaming"
 ok grep -q '^choices: not saved' "$t/out"
 ok grep -q '^All done' "$t/out"
+
+# echo and printf fail while setup.sh's stdout is the temp file (a full disk),
+# through exported functions, which bash runs in place of the builtins
+# shellcheck disable=SC2329,SC2059  # run through export -f; printf passes its format on
+fail_writes() {
+    echo() { case $(readlink "/proc/$$/fd/1") in *machine.conf.*) return 1 ;; esac; builtin echo "$@"; }
+    printf() { case $(readlink "/proc/$$/fd/1") in *machine.conf.*) return 1 ;; esac; builtin printf "$@"; }
+    export -f echo printf
+}
+for step in write chmod mv; do
+    name="save fails after mktemp ($step): file byte identical, no temp, warned, install runs"
+    fresh; printf '%s' "$hand_edited" > "$conf"; cp "$conf" "$t/before"
+    if [ "$step" = write ]; then
+        (fail_writes; run --notifications=swaync); ok test $? = 0
+    else
+        export STUB_FAIL=$step; ok run --notifications=swaync; unset STUB_FAIL
+    fi
+    ok cmp -s "$conf" "$t/before"
+    ok no_temp
+    ok grep -q "could not save choices to $conf" "$t/err"
+    ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no --gaming --cursors=fun"
+    ok grep -q '^All done' "$t/out"
+done
+
+name="dangling symlinked machine.conf: new file at the target, header, 644"
+fresh; rm -rf "$t/real"; mkdir -p "$t/real"
+ln -s "$t/real/machine.conf" "$conf"
+ok run --gaming
+ok test -L "$conf"
+ok diff - "$t/real/machine.conf" <<'EXP'
+# Choices made with setup.sh; edit, delete a line, or pass the flag again.
+gaming=yes
+EXP
+ok test "$(stat -c %a "$t/real/machine.conf")" = 644
+ok test -z "$(find "$t/real" -name 'machine.conf.*')"
 
 name="--cursors=none drops the saved key, keeps the rest"
 fresh; printf '%s\n' "$hand_edited" > "$conf"
@@ -276,6 +316,21 @@ fresh; export STUB_EFI=fedora
 ANSWERS=$'\n\n' ok run_tty
 ok test "$(grep -c 'Another operating system' "$t/out")" = 0
 ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
+
+for ans in 9 0 x; do
+    name="tty, notification answer $ans (out of range or not a number): current state kept"
+    fresh; export STUB_MAKO=1
+    ANSWERS="$ans"$'\n\n' ok run_tty
+    ok forwarded "--notifications=mako --boot-menu=hidden --boot-remember=no"
+    ok grep -qx 'notifications=mako' "$conf"
+done
+
+name="tty, boot remember currently yes: [Y/n] (current: yes), Enter keeps yes"
+fresh; export STUB_OTHER_OS=1; printf 'GRUB_SAVEDEFAULT=true\n' > "$t/grub"
+ANSWERS=$'\n\n\n\n' ok run_tty
+ok grep -qF '[Y/n] (current: yes)' "$t/out"
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=yes"
+ok grep -qx 'boot_remember=yes' "$conf"
 
 echo "$checks checks, $fails failed"
 [ "$fails" -eq 0 ]
