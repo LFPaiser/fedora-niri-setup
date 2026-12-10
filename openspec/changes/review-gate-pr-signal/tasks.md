@@ -1,7 +1,7 @@
 # Tasks: review-gate-pr-signal
 
 ## 1. Signal workflow
-- [ ] 1.1 `git mv .github/workflows/review-submitted.yml .github/workflows/review-signal.yml`
+- [x] 1.1 `git mv .github/workflows/review-submitted.yml .github/workflows/review-signal.yml`
 - [ ] 1.2 Set `name: Review signal`; add `pull_request` with `types: [opened, reopened, synchronize]` next to `pull_request_review`; keep `permissions: {}` and the single echo step (echo the event name and pull request number); rewrite the header comment as in design.md
 
 ## 2. Gate
