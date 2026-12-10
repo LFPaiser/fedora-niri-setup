@@ -17,7 +17,9 @@ as `<file>.bak-<date>`.
 setup.sh                  entry point (run as your user, asks for sudo once)
 scripts/                  installer steps: scripts/system.sh (root), scripts/user.sh (user),
                           scripts/cursor-recolor.py, scripts/cursors.sh,
-                          scripts/papirus-umbra.sh, scripts/gen-emoji.py
+                          scripts/papirus-umbra.sh, scripts/gen-emoji.py;
+                          VM only: scripts/build-ks-iso.sh rebuilds oemdrv-ks.iso from
+                          ks/ks.cfg (--check compares them)
 system-files/             system config copied into place: firefox-policies.json,
                           greetd-config.toml, umbra-vtrgb.service and vtrgb
 dotfiles/                 config/, local-bin/, local-share/, firefox/ and the rest of the
@@ -392,8 +394,9 @@ This table is a status record, not a promise: update it when a hardware ticket c
   never boot that ISO on real hardware.
 - The kickstart creates the user `user` (password `changeme`) with a Brazilian ABNT2 keyboard (US second),
   `en_US.UTF-8` and UTC. Edit `ks/ks.cfg` to change them (the user name appears
-  twice: the `user` line and `KS_USER` in `%post`), then rebuild the ISO, e.g.
-  `xorriso -as mkisofs -V OEMDRV -J -r -o oemdrv-ks.iso ks/ks.cfg`.
+  twice: the `user` line and `KS_USER` in `%post`), then rebuild the ISO with
+  `scripts/build-ks-iso.sh` (needs `xorriso`); `scripts/build-ks-iso.sh --check`
+  tells whether the committed ISO matches `ks/ks.cfg`.
 - SSH (with a NAT port forward 2222 → 22): `ssh -p 2222 user@127.0.0.1`. For
   key login, create `vm_ed25519` with `ssh-keygen -t ed25519 -f vm_ed25519`, put
   the public key in the `sshkey` line of `ks/ks.cfg`, and use `ssh -i vm_ed25519 ...`.
