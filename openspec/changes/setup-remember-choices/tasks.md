@@ -49,7 +49,7 @@
 
 ## 7. Review of cb6abe1 (PR #350): the suggestions (user: "go for all", 2026-12-10)
 - [x] 7.1 Task 5.6 names README.md's `tests/` layout line, so that line is asked for
-- [ ] 7.2 proposal.md Impact names `tests/setup-choices.sh` and README's `tests/` line
+- [x] 7.2 proposal.md Impact names `tests/setup-choices.sh` and README's `tests/` line
 - [ ] 7.3 design.md and tasks 1.1/1.3 describe the `flag[]`/`saved[]`/`chosen[]` arrays, not `flag_<key>`/`saved_<key>`
 - [ ] 7.4 design.md Context and Resolution: no line count, Godot answers (`godot_args`) in the forwarded arguments, `current` instead of `state_<key>`/`current_state`
 - [ ] 7.5 design.md `## Decisions`: Godot is not saved

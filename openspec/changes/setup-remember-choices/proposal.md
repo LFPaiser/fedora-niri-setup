@@ -46,8 +46,10 @@ piped, cron, `</dev/null`) undoes earlier choices:
 
 ## Impact
 
-- `setup.sh` and `README.md` only. `scripts/system.sh` and `scripts/user.sh`
-  are unchanged: they stay flag-driven, and setup.sh now always passes them
+- `setup.sh` and `README.md` (§2, §3, the features table and a `tests/` line
+  in the layout block), plus a new stubbed check, `tests/setup-choices.sh`,
+  that installs nothing. `scripts/system.sh` and `scripts/user.sh` are
+  unchanged: they stay flag-driven, and setup.sh now always passes them
   explicit notification and boot flags.
 - New user file `~/.config/umbra/machine.conf`; nothing in `dotfiles/config`
   installs to that path.
