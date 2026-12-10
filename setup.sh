@@ -15,10 +15,14 @@
 #   --godot[=VERSION] | --no-godot  Godot editor, official build in ~/.local (default:
 #                               latest stable); asked when run in a terminal, off when unattended
 #   --godot-templates           also Godot's export templates (~1 GB; asked with --godot)
+#   --discord-phoenix | --no-discord-phoenix  Discord Phoenix (Discord's unreleased client,
+#                               built locally with a patch that removes its access gate);
+#                               asked when run in a terminal, off when unattended
 # The gaming, notification, cursor and boot choices (flags and answers) are saved to
 # ~/.config/umbra/machine.conf and re-used on later runs, attended or not, without
-# asking again; Godot is not saved and is asked on each run in a terminal. A flag
-# overrides and updates the saved value; edit or delete the file to change one by hand.
+# asking again; Godot and Discord Phoenix are not saved and are asked on each run in a
+# terminal. A flag overrides and updates the saved value; edit or delete the file to
+# change one by hand.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 grub_file=/etc/default/grub
@@ -242,6 +246,21 @@ case " $* " in
         fi ;;
 esac
 
+# The Discord Phoenix answer is added to the forwarded arguments, after Godot's; its
+# flags stay in rest.
+discord_args=()
+case " $* " in
+    *" --discord-phoenix "*|*" --no-discord-phoenix "*) ;;
+    *)
+        if [ -t 0 ]; then
+            echo "Discord Phoenix: Discord's unreleased client, downloaded from Discord and patched"
+            echo "locally to remove its access gate. Modified clients break Discord's terms, so"
+            echo "signing in carries some risk to your account. A daily check offers updates."
+            read -rp "Install Discord Phoenix? [y/N]: " ans
+            case $ans in [yYsS]*) discord_args+=(--discord-phoenix) ;; esac
+        fi ;;
+esac
+
 # Another OS next to Fedora (UEFI entry outside \EFI\fedora, or os-prober finds one)?
 other_os() {
     efibootmgr -v 2>/dev/null | grep -oiE '\\EFI\\[^\\]+\\' | grep -viqE '\\EFI\\(fedora|BOOT)\\' && return
@@ -277,11 +296,12 @@ elif ! save_choices "$conf" chosen saved; then
     echo "warning: could not save choices to $conf; they apply to this run only" >&2
 fi
 
-# Forwarded: rest, Godot answers, then each key in keys order: its chosen value,
-# else its current state (notifications and boot only; gaming and cursors have
-# none, so unset leaves system.sh's hardware auto-detect and no extra cursors).
+# Forwarded: rest, Godot and Discord Phoenix answers, then each key in keys order:
+# its chosen value, else its current state (notifications and boot only; gaming and
+# cursors have none, so unset leaves system.sh's hardware auto-detect and no extra
+# cursors).
 # Gaming goes as --gaming/--no-gaming, every other key as --key=value.
-args=("${rest[@]}" "${godot_args[@]}")
+args=("${rest[@]}" "${godot_args[@]}" "${discord_args[@]}")
 for key in "${keys[@]}"; do
     value=${chosen[$key]:-$(current "$key")}
     case $key=$value in
