@@ -217,18 +217,20 @@ fi
 # Saved before installing, so a failure later keeps what was chosen.
 save_choices "$conf" chosen saved
 
-# Forwarded: rest, Godot answers, the notification and boot choices always (the
-# current state when not chosen), gaming and cursors when chosen (unset leaves
-# system.sh's hardware auto-detect and no extra cursors).
+# Forwarded: rest, Godot answers, then each key in keys order: its chosen value,
+# else its current state (notifications and boot only; gaming and cursors have
+# none, so unset leaves system.sh's hardware auto-detect and no extra cursors).
+# Gaming goes as --gaming/--no-gaming, every other key as --key=value.
 args=("${rest[@]}" "${godot_args[@]}")
-for key in notifications boot_menu boot_remember; do
-    args+=("--${key//_/-}=${chosen[$key]:-$(current "$key")}")
+for key in "${keys[@]}"; do
+    value=${chosen[$key]:-$(current "$key")}
+    case $key=$value in
+        *=) ;;
+        gaming=yes) args+=(--gaming) ;;
+        gaming=no) args+=(--no-gaming) ;;
+        *) args+=("--${key//_/-}=$value") ;;
+    esac
 done
-case ${chosen[gaming]} in
-    yes) args+=(--gaming) ;;
-    no) args+=(--no-gaming) ;;
-esac
-[ -z "${chosen[cursors]}" ] || args+=("--cursors=${chosen[cursors]}")
 
 # user.sh writes what it ran and what failed into $status (see note() there); the
 # install summary at the end is rendered from it.

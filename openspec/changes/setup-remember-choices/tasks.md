@@ -41,3 +41,6 @@
 - [x] 5.4 Allowed values defined once in setup.sh and used by both the argument loop and `load_saved`
 - [x] 5.5 One prompt helper for the notification and boot-menu prompts; behaviour unchanged (`(current)` label, Enter = current, TTY only, os-prober skipped when set, remember sub-prompt rules)
 - [x] 5.6 `tests/setup-choices.sh`: the stubbed check of 4.2 as a committed script (stub sudo, rpm, efibootmgr, os-prober, system.sh and user.sh; `XDG_CONFIG_HOME` in a temp dir) covering: no flags + hand-edited file → byte identical; value change → comments kept + key updated; `--cursors=none` with no file → no file; bad flag → exit 1, no file; mode 644, no temp left; passes `shellcheck -S error`
+
+## 6. Review of cb6abe1 (PR #350): the should-fix findings
+- [x] 6.1 Forwarding loops over the key list (task 5.3): each key forwards its chosen value, else its current state; gaming as `--gaming`/`--no-gaming`, every other key as `--key=value`; an empty value forwards nothing
