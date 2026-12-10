@@ -1,0 +1,104 @@
+name: Review gate
+
+# Sets the commit status "review-gate" on each open pull request's head commit.
+# The ruleset on main requires this status in place of a required approval, so
+# the owner's pull requests need no review and everyone else's need one.
+# It passes when:
+# - the repository owner opened the pull request, or
+# - someone with write access, other than the author, approved the current
+#   head commit, and nobody with write access has changes requested.
+#
+# Both triggers run the copy of this file on main, never a pull request's copy,
+# so a pull request cannot edit the gate to pass itself. Nothing is checked
+# out; the job only reads the API and writes the status.
+# - pull_request_target: a pull request opens or gets new commits.
+# - workflow_run: "Review submitted" (review-submitted.yml) ran, meaning a
+#   review came in. That workflow runs the pull request's copy with a read-only
+#   token, so it is only a signal: this job re-evaluates every open pull request.
+# - workflow_dispatch: re-evaluate everything by hand.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: [Review submitted]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: review-gate
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set review-gate status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          PR: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          is_writer() {
+            local perm
+            perm=$(gh api "repos/$GH_REPO/collaborators/$1/permission" \
+              --jq .permission 2>/dev/null) || return 1
+            case "$perm" in admin|maintain|write) return 0 ;; *) return 1 ;; esac
+          }
+
+          set_status() { # sha state description
+            gh api "repos/$GH_REPO/statuses/$1" -f context=review-gate \
+              -f state="$2" -f description="$3" -f target_url="$RUN_URL" >/dev/null
+            echo "$1: $2 ($3)"
+          }
+
+          if [ -n "$PR" ]; then
+            prs=$PR
+          else
+            prs=$(gh pr list --state open --limit 500 --json number --jq '.[].number')
+          fi
+
+          for n in $prs; do
+            read -r author sha < <(gh pr view "$n" --json author,headRefOid \
+              --jq '"\(.author.login) \(.headRefOid)"')
+            echo "::group::#$n by $author at $sha"
+
+            if [ "$author" = "$OWNER" ]; then
+              set_status "$sha" success "Opened by the owner; no review needed"
+              echo "::endgroup::"; continue
+            fi
+
+            # Each reviewer's latest approve, request-changes or dismissal
+            # (comments do not count), as "login state commit".
+            latest=$(gh api --paginate --slurp "repos/$GH_REPO/pulls/$n/reviews" | jq -r '
+              add // [] | map(select(.state == "APPROVED" or .state == "CHANGES_REQUESTED"
+                                     or .state == "DISMISSED"))
+              | group_by(.user.login) | map(max_by(.id))
+              | .[] | "\(.user.login) \(.state) \(.commit_id)"')
+
+            approved=0 blocked=""
+            while read -r login state commit; do
+              [ -n "$login" ] && [ "$login" != "$author" ] || continue
+              is_writer "$login" || continue
+              case "$state" in
+                CHANGES_REQUESTED) blocked=$login ;;
+                APPROVED) [ "$commit" = "$sha" ] && approved=$((approved + 1)) ;;
+              esac
+            done <<< "$latest"
+
+            if [ -n "$blocked" ]; then
+              set_status "$sha" failure "Changes requested by $blocked"
+            elif [ "$approved" -gt 0 ]; then
+              set_status "$sha" success "Approved at the head commit"
+            else
+              set_status "$sha" failure "Needs an approval from a maintainer"
+            fi
+            echo "::endgroup::"
+          done
