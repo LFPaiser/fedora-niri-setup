@@ -26,7 +26,9 @@ usage: scripts/build-ks-iso.sh [--check]
   `xorriso not found: install it with 'sudo dnf install xorriso'` to stderr,
   exit 2 (both modes).
 - Build (no argument): `mktemp` in `$root` (same filesystem, so the `mv` is
-  atomic), `xorriso -as mkisofs -V OEMDRV -J -r -o "$tmp" "$root/ks/ks.cfg"`,
+  atomic), `xorriso -as mkisofs -V OEMDRV -J -r -no-pad -o "$tmp"
+  "$root/ks/ks.cfg"` (`-no-pad` drops the 300 KiB of trailing padding
+  xorriso adds by default, keeping the committed ISO at about 70 KB),
   then run the same comparison as `--check` on the temp ISO; on a mismatch
   print `built ISO does not match ks/ks.cfg` and exit 2, leaving
   `oemdrv-ks.iso` untouched. Only on a match `mv "$tmp" "$root/oemdrv-ks.iso"`.

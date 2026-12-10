@@ -58,7 +58,7 @@ build() {
   tmp=$(mktemp "$root/.oemdrv-ks.iso.XXXXXX")
   tmpdir=$(mktemp -d)
   cleanup+=("$tmp" "$tmpdir")
-  if ! xorriso -as mkisofs -V OEMDRV -J -r -o "$tmp" "$ks" >/dev/null 2>&1; then
+  if ! xorriso -as mkisofs -V OEMDRV -J -r -no-pad -o "$tmp" "$ks" >/dev/null 2>&1; then
     echo "xorriso failed to build the ISO" >&2
     exit 2
   fi
