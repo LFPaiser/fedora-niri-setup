@@ -76,13 +76,18 @@ for arg in "$@"; do
     esac
 done
 
+# split_line LINE: sets the caller's key and value to LINE's text before and after
+# the first =. load_saved and save_choices read machine.conf lines through it.
+split_line() { IFS='=' read -r key value <<<"$1"; }
+
 # load_saved FILE: the valid key=value lines of FILE into saved[]; anything else is
 # warned about and ignored. Read as data, never sourced.
 load_saved() {
-    local file=$1 key value n=0
+    local file=$1 line key value n=0
     [ -f "$file" ] || return 0
-    while IFS='=' read -r key value || [ -n "$key" ]; do
+    while IFS= read -r line || [ -n "$line" ]; do
         n=$((n + 1))
+        split_line "$line"
         case "$key" in '#'*) continue ;; esac
         [ -z "$key$value" ] && continue
         if valid "$key" "$value"; then
@@ -139,7 +144,7 @@ save_choices() {
     {
         if [ -f "$file" ]; then
             while IFS= read -r line || [ -n "$line" ]; do
-                IFS='=' read -r key value <<<"$line"   # split as load_saved does
+                split_line "$line"
                 if ! valid "$key" "$value"; then
                     printf '%s\n' "$line"
                     continue
