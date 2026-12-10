@@ -2,7 +2,7 @@
 
 ## Context
 
-`setup.sh` (58 lines) forwards its own arguments to `scripts/system.sh` (as root)
+Before this change, `setup.sh` forwards its own arguments to `scripts/system.sh` (as root)
 and `scripts/user.sh`, adding `--notifications=` and, when another OS is found
 on a TTY, `--boot-menu=`/`--boot-remember=` from prompts. Both sub-scripts parse
 flags with hard defaults (`system.sh:21-36`, `user.sh:13-20`). system.sh applies
@@ -92,7 +92,9 @@ Answering a boot prompt only when another OS exists, and the
 `--boot-remember` sub-prompt being skipped when that flag is given, stay as
 today; a saved `boot_remember` skips that sub-prompt too.
 
-The forwarded arguments are `rest` plus `--notifications=`, `--boot-menu=` and
+The forwarded arguments are `rest`, then the Godot prompt's answers
+(`godot_args`: `--godot`, `--godot-templates`; Godot is not a saved choice),
+then `--notifications=`, `--boot-menu=` and
 `--boot-remember=` always (so system.sh's own defaults are never reached through
 setup.sh), `--gaming`/`--no-gaming` when gaming is set, and `--cursors=` when
 cursors is set. `--cursors=none` is never forwarded (user.sh would hand `none`
@@ -100,7 +102,7 @@ to cursors.sh).
 
 The grub path is one line, `grub_file=/etc/default/grub`, so the stubbed check
 in tasks.md can point it at a temp file. The whole thing stays inside setup.sh as a few small functions (`load_saved`,
-`state_<key>` or one `current_state`, `save_choices`); no new file under
+`current KEY` for the machine state, `save_choices`); no new file under
 `scripts/`.
 
 ### What stays the same
