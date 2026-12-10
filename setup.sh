@@ -17,26 +17,53 @@
 #   --godot-templates           also Godot's export templates (~1 GB; asked with --godot)
 # The gaming, notification, cursor and boot choices (flags and answers) are saved to
 # ~/.config/umbra/machine.conf and re-used on later runs, attended or not, without
-# asking again (Godot is not saved: it is asked on each run in a terminal). A flag overrides and updates the
-# saved value; edit or delete the file to change one by hand.
+# asking again; Godot is not saved and is asked on each run in a terminal. A flag
+# overrides and updates the saved value; edit or delete the file to change one by hand.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 grub_file=/etc/default/grub
+
+# Allowed values of each saved choice, for the flags and for machine.conf. The
+# gaming flags are --gaming/--no-gaming; --cursors=none clears the cursor choice.
+declare -A allowed=(
+    [notifications]='swaync mako'
+    [boot_menu]='hidden show'
+    [boot_remember]='yes no'
+    [gaming]='yes no'
+    [cursors]='options fun all'
+)
+# valid KEY VALUE: KEY is a saved choice and VALUE one of its allowed values.
+valid() {
+    local v vals
+    [[ $1 =~ ^[a-z_]+$ ]] && [ -n "${allowed[$1]+set}" ] || return 1
+    read -ra vals <<<"${allowed[$1]}"
+    for v in "${vals[@]}"; do [ "$v" = "$2" ] && return 0; done
+    return 1
+}
+# or_list A B C: "A, B or C"
+or_list() {
+    local out=$1; shift
+    while [ $# -gt 1 ]; do out+=", $1"; shift; done
+    [ $# -eq 0 ] || out+=" or $1"
+    echo "$out"
+}
 
 flag_notifications='' flag_boot_menu='' flag_boot_remember='' flag_gaming='' flag_cursors=''
 rest=()
 for arg in "$@"; do
     case "$arg" in
-        --notifications=swaync|--notifications=mako) flag_notifications=${arg#*=} ;;
-        --notifications=*) echo "--notifications must be swaync or mako" >&2; exit 1 ;;
-        --boot-menu=hidden|--boot-menu=show) flag_boot_menu=${arg#*=} ;;
-        --boot-menu=*) echo "--boot-menu must be hidden or show" >&2; exit 1 ;;
-        --boot-remember=yes|--boot-remember=no) flag_boot_remember=${arg#*=} ;;
-        --boot-remember=*) echo "--boot-remember must be yes or no" >&2; exit 1 ;;
         --gaming) flag_gaming=yes ;;
         --no-gaming) flag_gaming=no ;;
-        --cursors=options|--cursors=fun|--cursors=all|--cursors=none) flag_cursors=${arg#*=} ;;
-        --cursors=*) echo "--cursors must be options, fun, all or none" >&2; exit 1 ;;
+        --notifications=*|--boot-menu=*|--boot-remember=*|--cursors=*)
+            name=${arg%%=*} value=${arg#*=}
+            key=${name#--} key=${key//-/_}
+            if valid "$key" "$value" || [ "$arg" = --cursors=none ]; then
+                printf -v "flag_$key" '%s' "$value"
+            else
+                read -ra vals <<<"${allowed[$key]}"
+                [ "$key" != cursors ] || vals+=(none)
+                echo "$name must be $(or_list "${vals[@]}")" >&2; exit 1
+            fi ;;
         *) rest+=("$arg") ;;
     esac
 done
@@ -51,14 +78,11 @@ load_saved() {
         n=$((n + 1))
         case "$key" in '#'*) continue ;; esac
         [ -z "$key$value" ] && continue
-        case "$key=$value" in
-            notifications=swaync|notifications=mako) saved_notifications=$value ;;
-            boot_menu=hidden|boot_menu=show) saved_boot_menu=$value ;;
-            boot_remember=yes|boot_remember=no) saved_boot_remember=$value ;;
-            gaming=yes|gaming=no) saved_gaming=$value ;;
-            cursors=options|cursors=fun|cursors=all) saved_cursors=$value ;;
-            *) echo "warning: $conf line $n ignored: $key${value:+=$value}" >&2 ;;
-        esac
+        if valid "$key" "$value"; then
+            printf -v "saved_$key" '%s' "$value"
+        else
+            echo "warning: $conf line $n ignored: $key${value:+=$value}" >&2
+        fi
     done < "$conf"
 }
 load_saved
