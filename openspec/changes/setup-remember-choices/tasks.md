@@ -33,3 +33,11 @@
     - (a) saved file with `notifications=mako`, `boot_menu=show`, `boot_remember=yes` → no prompt is printed; stubs get `--notifications=mako --boot-menu=show --boot-remember=yes`
     - (b) no saved file, stub rpm says mako installed / swaync not, fresh grub file → the notification prompt labels mako `(current)`; Enter at every prompt forwards `--notifications=mako --boot-menu=hidden --boot-remember=no`, and machine.conf is written with `notifications=mako`
 - [ ] 4.3 Manual, for the user on a VM (not required for merge): the issue's Done when — choose mako + `show`/`yes`, then `./setup.sh </dev/null`; `rpm -q mako` still succeeds and `/etc/default/grub` is byte-identical before and after (`sha256sum`)
+
+## 5. Rebase onto main and review follow-ups (PR #350)
+- [x] 5.1 After the rebase onto main (FDRN-002 install summary, #207 Godot prompt): the Godot prompt answers go into `godot_args` and are forwarded with `rest` and the resolved choices (the rebased parse loop had replaced the `args` array they were appended to); Godot is not saved (not a key of the design.md table), and the setup.sh header says so
+- [ ] 5.2 `save_choices`: when a value changed, keep the file's `#` comments, blank lines, key order and ignored lines; update known keys in place, drop a key whose chosen value is empty, append new keys at the end; still atomic and still untouched when no value changed; design.md "Saved choices file" and `## Decisions` say edits survive a rewrite
+- [ ] 5.3 One key list drives init, load, save and forward of the five choices; `save_choices` takes what it writes from that list, not from five named globals
+- [ ] 5.4 Allowed values defined once in setup.sh and used by both the argument loop and `load_saved`
+- [ ] 5.5 One prompt helper for the notification and boot-menu prompts; behaviour unchanged (`(current)` label, Enter = current, TTY only, os-prober skipped when set, remember sub-prompt rules)
+- [ ] 5.6 `tests/setup-choices.sh`: the stubbed check of 4.2 as a committed script (stub sudo, rpm, efibootmgr, os-prober, system.sh and user.sh; `XDG_CONFIG_HOME` in a temp dir) covering: no flags + hand-edited file → byte identical; value change → comments kept + key updated; `--cursors=none` with no file → no file; bad flag → exit 1, no file; mode 644, no temp left; passes `shellcheck -S error`

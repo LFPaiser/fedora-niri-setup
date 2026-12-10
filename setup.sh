@@ -15,8 +15,9 @@
 #   --godot[=VERSION] | --no-godot  Godot editor, official build in ~/.local (default:
 #                               latest stable); asked when run in a terminal, off when unattended
 #   --godot-templates           also Godot's export templates (~1 GB; asked with --godot)
-# Choices (flags and answers) are saved to ~/.config/umbra/machine.conf and re-used on
-# later runs, attended or not, without asking again. A flag overrides and updates the
+# The gaming, notification, cursor and boot choices (flags and answers) are saved to
+# ~/.config/umbra/machine.conf and re-used on later runs, attended or not, without
+# asking again (Godot is not saved: it is asked on each run in a terminal). A flag overrides and updates the
 # saved value; edit or delete the file to change one by hand.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -118,6 +119,8 @@ if [ -z "$notif" ] && [ -t 0 ]; then
 fi
 [ -n "$notif" ] || notif=$(current_notifications)
 
+# Godot answers are added to the forwarded arguments; Godot flags stay in rest.
+godot_args=()
 case " $* " in
     *" --godot "*|*" --godot="*|*" --no-godot "*) ;;
     *)
@@ -125,10 +128,10 @@ case " $* " in
             read -rp "Install the Godot game engine (official build, latest stable)? [y/N]: " ans
             case $ans in
                 [yYsS]*)
-                    args+=(--godot)
+                    godot_args+=(--godot)
                     case " $* " in *" --godot-templates "*) ;; *)
                         read -rp "  Also its export templates, to export for Windows/Linux (~1 GB)? [y/N]: " ans
-                        case $ans in [yYsS]*) args+=(--godot-templates) ;; esac
+                        case $ans in [yYsS]*) godot_args+=(--godot-templates) ;; esac
                     esac ;;
             esac
         fi ;;
@@ -177,7 +180,7 @@ esac
 # Saved before installing, so a failure later keeps what was chosen.
 save_choices
 
-args=("${rest[@]}" "--notifications=$notif" "--boot-menu=$boot_menu" "--boot-remember=$boot_remember")
+args=("${rest[@]}" "${godot_args[@]}" "--notifications=$notif" "--boot-menu=$boot_menu" "--boot-remember=$boot_remember")
 case $chosen_gaming in
     yes) args+=(--gaming) ;;
     no) args+=(--no-gaming) ;;
