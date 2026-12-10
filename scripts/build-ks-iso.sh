@@ -18,15 +18,22 @@ usage() {
 cleanup=()
 trap 'rm -rf "${cleanup[@]}"' EXIT
 
-# matches ISO: 0 when ISO's /ks.cfg equals ks/ks.cfg, 1 otherwise (diff printed).
-# Output names the ISO by its file name.
+# matches ISO OUT: 0 when ISO's /ks.cfg equals ks/ks.cfg, 1 otherwise. Prints
+# nothing; leaves the extracted /ks.cfg at OUT when the ISO holds one.
 matches() {
-  local image=$1 name=${1##*/} tmpdir
+  local image=$1 out=$2
+  [[ -f "$image" ]] \
+    && xorriso -osirrox on -indev "$image" -extract /ks.cfg "$out" >/dev/null 2>&1 \
+    && cmp -s "$out" "$ks"
+}
+
+# check: report whether oemdrv-ks.iso matches ks/ks.cfg (diff on a mismatch).
+check() {
+  local name=${iso##*/} tmpdir
   tmpdir=$(mktemp -d)
   cleanup+=("$tmpdir")
-  if [[ -f "$image" ]] \
-    && xorriso -osirrox on -indev "$image" -extract /ks.cfg "$tmpdir/ks.cfg" >/dev/null 2>&1 \
-    && cmp -s "$tmpdir/ks.cfg" "$ks"; then
+  if matches "$iso" "$tmpdir/ks.cfg"; then
+    echo "$name is up to date"
     return 0
   fi
   if [[ -f "$tmpdir/ks.cfg" ]]; then
@@ -34,28 +41,21 @@ matches() {
   else
     echo "$name is missing or holds no /ks.cfg" >&2
   fi
+  echo "rebuild: scripts/build-ks-iso.sh" >&2
   return 1
-}
-
-check() {
-  if matches "$iso"; then
-    echo "oemdrv-ks.iso is up to date"
-  else
-    echo "rebuild: scripts/build-ks-iso.sh" >&2
-    return 1
-  fi
 }
 
 # build: write the ISO to a temp file, check it, and only then replace oemdrv-ks.iso.
 build() {
-  local tmp
+  local tmp tmpdir
   tmp=$(mktemp "$root/.oemdrv-ks.iso.XXXXXX")
-  cleanup+=("$tmp")
+  tmpdir=$(mktemp -d)
+  cleanup+=("$tmp" "$tmpdir")
   if ! xorriso -as mkisofs -V OEMDRV -J -r -o "$tmp" "$ks" >/dev/null 2>&1; then
     echo "xorriso failed to build the ISO" >&2
     exit 2
   fi
-  if ! matches "$tmp" >/dev/null 2>&1; then
+  if ! matches "$tmp" "$tmpdir/ks.cfg"; then
     echo "built ISO does not match ks/ks.cfg" >&2
     exit 2
   fi
