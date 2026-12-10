@@ -4,7 +4,7 @@ Ticket: FDRN-300 (GitHub issue #300)
 
 ## Why
 
-The repo's CI (`links.yml`, `review-gate.yml`, `review-submitted.yml` under
+The repo's CI (`links.yml`, `review-gate.yml`, `review-signal.yml` under
 `.github/workflows/`) checks links and reviews, not shell scripts. Its 31
 sh/bash scripts run as root during install or at every login, and a regression shows up only on a VM
 reinstall. `shellcheck` 0.11 at `-S warning` over all of them finds just two

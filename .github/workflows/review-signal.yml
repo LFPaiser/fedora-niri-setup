@@ -1,0 +1,20 @@
+name: Review signal
+
+# Signal only: when a pull request opens, reopens or gets new commits, or a
+# review is submitted, edited or dismissed, this run's completion starts
+# review-gate.yml through workflow_run. It runs the pull request's copy of this
+# file with no permissions, so it decides nothing; the gate itself always runs
+# main's copy.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event_name }} on pull request ${{ github.event.pull_request.number }}; review-gate re-evaluates."

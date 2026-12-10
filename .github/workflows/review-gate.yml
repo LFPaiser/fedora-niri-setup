@@ -10,17 +10,19 @@ name: Review gate
 #
 # Both triggers run the copy of this file on main, never a pull request's copy,
 # so a pull request cannot edit the gate to pass itself. Nothing is checked
-# out; the job only reads the API and writes the status.
-# - pull_request_target: a pull request opens or gets new commits.
-# - workflow_run: "Review submitted" (review-submitted.yml) ran, meaning a
-#   review came in. That workflow runs the pull request's copy with a read-only
-#   token, so it is only a signal: this job re-evaluates every open pull request.
+# out; the job only reads the API and writes the status, and every run
+# re-evaluates every open pull request.
+# - workflow_run: "Review signal" (review-signal.yml) ran, meaning a pull
+#   request opened, reopened or got new commits, or a review came in. That
+#   workflow runs the pull request's copy with no permissions, so it is only a
+#   signal.
 # - workflow_dispatch: re-evaluate everything by hand.
+# pull_request_target is not used: GitHub's default event policy blocks it on
+# public repositories without an Actions policy of their own, and its runs end
+# in startup_failure with no jobs.
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
   workflow_run:
-    workflows: [Review submitted]
+    workflows: [Review signal]
     types: [completed]
   workflow_dispatch:
 
@@ -41,7 +43,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
-          PR: ${{ github.event.pull_request.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -59,11 +60,7 @@ jobs:
             echo "$1: $2 ($3)"
           }
 
-          if [ -n "$PR" ]; then
-            prs=$PR
-          else
-            prs=$(gh pr list --state open --limit 500 --json number --jq '.[].number')
-          fi
+          prs=$(gh pr list --state open --limit 500 --json number --jq '.[].number')
 
           for n in $prs; do
             read -r author sha < <(gh pr view "$n" --json author,headRefOid \
