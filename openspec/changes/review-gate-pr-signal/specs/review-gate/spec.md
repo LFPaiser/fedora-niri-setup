@@ -41,7 +41,8 @@ The workflow that writes the `review-gate` status SHALL run the copy of `review-
 
 #### Scenario: Pull request removes the signal
 - **WHEN** a pull request deletes or breaks `review-signal.yml`
-- **THEN** no run sets `review-gate` to success for it, and the ruleset keeps blocking the merge
+- **THEN** its own pushes and reviews start no gate run
+- **AND** its head commit gets a `review-gate` status only when another pull request's signal or a manual dispatch runs the gate, which sets success only if the owner opened it or a reviewer with write access, other than the author, approved that head commit
 
 ### Requirement: Manual re-evaluation stays available
 

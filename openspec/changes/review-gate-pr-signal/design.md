@@ -106,7 +106,8 @@ After merge (reported, not part of apply):
 - One signal workflow for pull request and review events: `review-submitted.yml` renamed to `review-signal.yml`, name `Review signal`, `permissions: {}` — decided: user (accepted recommendation, Q3)
 - Add a `review-gate` capability spec for the trigger contract — decided: user (accepted recommendation, Q2)
 - Who passes the gate is unchanged — decided: user (confirmed in the read-back)
-- Accepted costs: a first-time contributor's fork pull request waits for a maintainer to approve the signal run; a pull request that removes the signal never gets a success status and stays blocked — decided: user (confirmed in the read-back)
+- Accepted cost: a first-time contributor's fork pull request waits for a maintainer to approve the signal run — decided: user (confirmed in the read-back)
+- Accepted cost: a pull request that deletes or breaks `review-signal.yml` starts no gate run of its own; since every gate run re-evaluates all open pull requests, it gets a status, and success under the unchanged rule (opened by the owner, or approved at the head commit), only when another pull request's signal or a manual dispatch runs the gate. Removing the signal delays the status and bypasses no review. The read-back said such a pull request never gets success, which the workflow does not give — decided: propose (restated from a code review finding; workflow and gate policy unchanged)
 - Remove the `PR` env and its single-pull-request branch, since no trigger left carries a pull request — decided: propose (follows from Q1)
 - The gate's header comment records why `pull_request_target` is not used — decided: propose (recommended; keeps it from coming back)
 
