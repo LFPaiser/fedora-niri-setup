@@ -181,23 +181,31 @@ $(verdict_line)
 $(printf '• %s\n' "${REASONS[@]}")"
     log "update available: $what; verdict $VERDICT"
     flock -u 9
-    local action reviewed=0
+    # Actions: update (SAFE/UNKNOWN), show (the changes), force (UNSAFE, after show).
+    # A click on the notification body comes back as "default" and runs $click.
+    local action click title text reviewed=0
+    local -a actions
     while :; do
-        if [[ $VERDICT == UNSAFE && $reviewed == 0 ]]; then
-            action=$(notify critical "Discord Phoenix update — needs review" "$body
-Click to see the changes." --wait --action=default="Show changes" --action=review="Show changes")
-        elif [[ $VERDICT == UNSAFE ]]; then
-            action=$(notify critical "Discord Phoenix update — needs review" "$body" --wait \
-                --action=review="Show changes again" --action=force="Update anyway (I reviewed it)")
-        else
-            action=$(notify critical "Discord Phoenix update available" "$body
-Click to update." --wait --action=default="Update now" --action=review="Show changes")
-        fi
+        case $VERDICT/$reviewed in
+            UNSAFE/0) # first: only show the changes
+                title="Discord Phoenix update — needs review"; text="$body
+Click to see the changes."
+                click=show; actions=(--action=default="Show changes") ;;
+            UNSAFE/1) # after showing them: show again, or update anyway
+                title="Discord Phoenix update — needs review"; text=$body
+                click=show; actions=(--action=show="Show changes again" --action=force="Update anyway (I reviewed it)") ;;
+            *) # SAFE or UNKNOWN: update, or show the changes first
+                title="Discord Phoenix update available"; text="$body
+Click to update."
+                click=update; actions=(--action=default="Update now" --action=show="Show changes") ;;
+        esac
+        action=$(notify critical "$title" "$text" --wait "${actions[@]}")
+        [[ $action == default ]] && action=$click
         case $action in
-            default) [[ $VERDICT == UNSAFE ]] && { cmd_review; reviewed=1; continue; }; exec "$SELF" apply ;;
-            review)  cmd_review; reviewed=1 ;;
-            force)   exec "$SELF" apply --reviewed ;;
-            *)       log "notification dismissed"; exit 0 ;;
+            update) exec "$SELF" apply ;;
+            show)   cmd_review; reviewed=1 ;;
+            force)  exec "$SELF" apply --reviewed ;;
+            *)      log "notification dismissed"; exit 0 ;;
         esac
     done
 }
