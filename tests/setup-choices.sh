@@ -40,13 +40,24 @@ for c in chmod mv; do
     # shellcheck disable=SC2016  # $@ is for the stub, not expanded here
     printf '#!/usr/bin/env bash\n[ "${STUB_FAIL:-}" != %s ] || exit 1\nexec %s "$@"\n' "$c" "$(command -v "$c")" > "$t/bin/$c"
 done
+# cat: when STUB_FAIL=cat2, its second call (save_choices' read, after
+# load_saved's) prints its file's first line and fails, as an I/O error part way
+cat > "$t/bin/cat" <<STUB
+#!/usr/bin/env bash
+if [ "\${STUB_FAIL:-}" = cat2 ]; then
+    n=1; [ ! -f "\$STUB_LOG.cat" ] || n=\$(( \$(< "\$STUB_LOG.cat") + 1 ))
+    echo "\$n" > "\$STUB_LOG.cat"
+    if [ "\$n" = 2 ]; then head -n1 "\${@: -1}"; exit 1; fi
+fi
+exec $(command -v cat) "\$@"
+STUB
 chmod +x "$t/bin/"* "$t/scripts/"*
 
 export PATH="$t/bin:$PATH" XDG_CONFIG_HOME="$t/config" STUB_LOG="$t/log"
 conf=$t/config/umbra/machine.conf
 
 # fresh: empty config dir, no grub file, no stub log, fresh machine state
-fresh() { rm -rf "$t/config" "$t/grub" "$t/log"; mkdir -p "$t/config/umbra"; unset STUB_MAKO STUB_OTHER_OS STUB_EFI STUB_FAIL; }
+fresh() { rm -rf "$t/config" "$t/grub" "$t/log" "$t/log.cat"; mkdir -p "$t/config/umbra"; unset STUB_MAKO STUB_OTHER_OS STUB_EFI STUB_FAIL; }
 run() { bash "$t/setup.sh" "$@" </dev/null >"$t/out" 2>"$t/err"; }
 # run in a pty (python3), answering each prompt with the lines of $answers
 run_tty() {
@@ -177,6 +188,43 @@ for step in write chmod mv; do
     ok grep -q '^All done' "$t/out"
 done
 
+name="first save, header write fails: no file, no temp, warned, install runs"
+fresh
+(fail_writes; run --notifications=swaync); ok test $? = 0
+ok test ! -e "$conf"
+ok no_temp
+ok grep -q "could not save choices to $conf" "$t/err"
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
+ok grep -q '^choices: not saved' "$t/out"
+ok grep -q '^All done' "$t/out"
+
+name="save fails reading machine.conf part way: file byte identical, no temp, warned, install runs"
+fresh; printf '%s' "$hand_edited" > "$conf"; cp "$conf" "$t/before"
+export STUB_FAIL=cat2; ok run --notifications=swaync; unset STUB_FAIL
+ok test "$(< "$t/log.cat")" = 2
+ok cmp -s "$conf" "$t/before"
+ok no_temp
+ok grep -q "could not save choices to $conf" "$t/err"
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no --gaming --cursors=fun"
+ok grep -q '^choices: not saved' "$t/out"
+ok grep -q '^All done' "$t/out"
+
+# a root run reads a mode-000 file, so this case needs a normal user
+if [ "$(id -u)" != 0 ]; then
+    name="unreadable machine.conf: warned, nothing loaded or saved, install runs"
+    fresh; printf '%s' "$hand_edited" > "$conf"; cp "$conf" "$t/before"; chmod 000 "$conf"
+    ok run --boot-menu=show
+    ok grep -q "could not read $conf; saved choices ignored and not saved this run" "$t/err"
+    ok forwarded "--notifications=swaync --boot-menu=show --boot-remember=no"
+    ok test "$(stat -c %a "$conf")" = 0
+    chmod 644 "$conf"
+    ok cmp -s "$conf" "$t/before"
+    ok no_temp
+    ok test "$(grep -c 'could not save choices' "$t/err")" = 0
+    ok grep -q '^choices: not saved' "$t/out"
+    ok grep -q '^All done' "$t/out"
+fi
+
 name="dangling symlinked machine.conf: new file at the target, header, 644"
 fresh; rm -rf "$t/real"; mkdir -p "$t/real"
 ln -s "$t/real/machine.conf" "$conf"
@@ -264,6 +312,17 @@ ok run
 ok test ! -e "$t/pwned"
 ok test "$(grep -c 'ignored' "$t/err")" = 3
 ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
+
+name="a value with a later = is not cut at it: notifications=mako= warned, ignored"
+fresh; printf 'notifications=mako=\n' > "$conf"
+ok run
+ok grep -q 'line 1 ignored: notifications=mako=$' "$t/err"
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
+ok run --gaming
+ok diff - "$conf" <<'EXP'
+notifications=mako=
+gaming=yes
+EXP
 
 name="--no-gaming forwarded: by flag (and saved), then from saved gaming=no"
 fresh
