@@ -7,7 +7,7 @@
 ## 2. Gate
 - [x] 2.1 `review-gate.yml`: remove the `pull_request_target` trigger; `workflow_run.workflows: [Review signal]`
 - [x] 2.2 Remove the `PR` env line and the `if [ -n "$PR" ]` branch so every run lists open pull requests; loop body unchanged
-- [ ] 2.3 Rewrite the header comment's trigger list, adding why `pull_request_target` is not used (GitHub's default event policy on public repositories)
+- [x] 2.3 Rewrite the header comment's trigger list, adding why `pull_request_target` is not used (GitHub's default event policy on public repositories)
 
 ## 3. Verify
 - [ ] 3.1 `actionlint` on both workflows if installed; otherwise note that they were reviewed by eye
