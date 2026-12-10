@@ -80,6 +80,7 @@ ok grep -q 'line 6 ignored: colour=red' "$t/err"
 name="value change: comments kept, key updated in place, new key appended"
 fresh; printf '%s' "$hand_edited" > "$conf"
 ok run --notifications=swaync --boot-menu=show
+ok forwarded "--notifications=swaync --boot-menu=show --boot-remember=no --gaming --cursors=fun"
 ok diff - "$conf" <<'EXP'
 # my notes about this machine
 
@@ -136,6 +137,7 @@ for bad in --boot-menu=x:'--boot-menu must be hidden or show' --boot-remember=x:
     ok grep -qx -- "${bad#*:}" "$t/err"
     ok test ! -e "$t/log"
 done
+
 
 name="first save: new file, mode 644, no temp left, re-used next run"
 fresh
