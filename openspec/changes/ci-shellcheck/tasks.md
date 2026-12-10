@@ -1,0 +1,19 @@
+# Tasks: ci-shellcheck
+
+## 1. Local check
+- [x] 1.1 Add `ci/shellcheck.sh` as in design.md, executable in git (`git update-index --chmod=+x`)
+- [x] 1.2 Run it on the current tree: it reports exactly the two user.sh warnings (SC2155 line 111, SC2088 line 463) and exits non-zero
+
+## 2. Fix the warnings
+- [x] 2.1 `scripts/user.sh:111`: assign `DBUS_SESSION_BUS_ADDRESS`, then `export` it on its own line
+- [x] 2.2 `scripts/user.sh:463`: add `# shellcheck disable=SC2088` with a reason on the line above the echo; printed text unchanged
+- [x] 2.3 `ci/shellcheck.sh` exits 0
+
+## 3. Workflow
+- [x] 3.1 Add `.github/workflows/check.yml` as in design.md (triggers, `permissions: contents: read`, pinned v0.11.0 with SHA-256 check, `ci/shellcheck.sh -f gcc`)
+- [x] 3.2 Lint the workflow with `actionlint` if installed; otherwise note that it was reviewed by eye
+
+## 4. Verify
+- [x] 4.1 Negative check: add a known warning (SC2155) to a tracked script, confirm `ci/shellcheck.sh` fails and names it, then revert without committing
+- [x] 4.2 Run the Orca gate (`orca-lc gate`)
+- [x] 4.3 Leave the green CI run for after the user pushes; note it in the report

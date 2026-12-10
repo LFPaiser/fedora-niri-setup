@@ -108,7 +108,8 @@ mkdir -p ~/Pictures/Screenshots ~/Pictures/Wallpapers
 # Session services and the gsettings calls below need the user bus, also when
 # DBUS_SESSION_BUS_ADDRESS is unset.
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "/run/user/$(id -u)/bus" ]; then
-    export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+    export DBUS_SESSION_BUS_ADDRESS
 fi
 
 step "Session services (systemd --user)"
@@ -460,6 +461,7 @@ try "orca" install_orca
 
 step "User part done"
 echo "Weather in the bar defaults to Liberdade, São Paulo. To use your city, create"
+# shellcheck disable=SC2088  # the ~ is text for the reader, not a path
 echo "~/.config/waybar/weather.local (see the top of ~/.config/waybar/scripts/weather.sh)."
 # Order matters: setup.sh's summary reads the status file up to "finished", so
 # report_failed (its "Some steps failed" step line and the exit 1) must come after.
