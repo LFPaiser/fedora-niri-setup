@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+# Stubbed check of setup.sh's saved choices (machine.conf): nothing is installed.
+# setup.sh is copied into a temp tree whose scripts/system.sh and scripts/user.sh
+# only log their arguments; sudo, rpm, efibootmgr and os-prober are stubs first in
+# PATH; XDG_CONFIG_HOME and the grub file live in the temp tree.
+# Run: tests/setup-choices.sh   (exit 0 when every check passes)
+set -uo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+fails=0 checks=0
+
+mkdir -p "$t/bin" "$t/scripts"
+sed "s|^grub_file=/etc/default/grub\$|grub_file=$t/grub|" "$repo/setup.sh" > "$t/setup.sh"
+grep -q "^grub_file=$t/grub\$" "$t/setup.sh" || { echo "FAIL: grub_file line not found in setup.sh"; exit 1; }
+for s in system user; do
+    printf '#!/usr/bin/env bash\necho "%s: $*" >> "$STUB_LOG"\n' "$s" > "$t/scripts/$s.sh"
+done
+printf '#!/usr/bin/env bash\nexec "$@"\n' > "$t/bin/sudo"
+# rpm -q: mako installed and swaync not when STUB_MAKO is set, else the reverse
+cat > "$t/bin/rpm" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+    *" mako") [ -n "${STUB_MAKO:-}" ] ;;
+    *" SwayNotificationCenter") [ -z "${STUB_MAKO:-}" ] ;;
+    *) exit 1 ;;
+esac
+STUB
+printf '#!/usr/bin/env bash\ntrue\n' > "$t/bin/efibootmgr"
+printf '#!/usr/bin/env bash\n[ -z "${STUB_OTHER_OS:-}" ] || echo "/dev/sda1:Windows Boot Manager:Windows:efi"\n' > "$t/bin/os-prober"
+chmod +x "$t/bin/"* "$t/scripts/"*
+
+export PATH="$t/bin:$PATH" XDG_CONFIG_HOME="$t/config" STUB_LOG="$t/log"
+conf=$t/config/umbra/machine.conf
+
+# fresh: empty config dir, no grub file, no stub log, fresh machine state
+fresh() { rm -rf "$t/config" "$t/grub" "$t/log"; mkdir -p "$t/config/umbra"; unset STUB_MAKO STUB_OTHER_OS; }
+run() { bash "$t/setup.sh" "$@" </dev/null >"$t/out" 2>"$t/err"; }
+# run in a pty (python3), answering each prompt with the lines of $answers
+run_tty() {
+    python3 - "$t/setup.sh" "$@" >"$t/out" 2>&1 <<'PY'
+import os, pty, sys
+answers = os.environ.get("ANSWERS", "").encode()
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp("bash", ["bash"] + sys.argv[1:])
+os.write(fd, answers)
+out = b""
+while True:
+    try:
+        data = os.read(fd, 4096)
+    except OSError:
+        break
+    if not data:
+        break
+    out += data
+sys.stdout.write(out.decode(errors="replace"))
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
+PY
+}
+ok() { checks=$((checks + 1)); if "$@"; then :; else fails=$((fails + 1)); echo "FAIL [$name]: $*"; fi; }
+forwarded() { grep -qxF "system: $1" "$t/log" && grep -qxF "user: $1" "$t/log"; }
+no_temp() { [ -z "$(find "$t/config/umbra" -name 'machine.conf.*')" ]; }
+mode644() { [ "$(stat -c %a "$conf")" = 644 ]; }
+
+hand_edited='# my notes about this machine
+
+gaming=yes
+notifications=mako
+# swaync stays off here
+colour=red
+cursors=fun'
+
+name="no flags, hand-edited file: byte identical"
+fresh; printf '%s' "$hand_edited" > "$conf"; cp "$conf" "$t/before"
+ok run
+ok cmp -s "$conf" "$t/before"
+ok forwarded "--notifications=mako --boot-menu=hidden --boot-remember=no --gaming --cursors=fun"
+ok grep -q 'line 6 ignored: colour=red' "$t/err"
+
+name="value change: comments kept, key updated in place, new key appended"
+fresh; printf '%s' "$hand_edited" > "$conf"
+ok run --notifications=swaync --boot-menu=show
+ok diff - "$conf" <<'EXP'
+# my notes about this machine
+
+gaming=yes
+notifications=swaync
+# swaync stays off here
+colour=red
+cursors=fun
+boot_menu=show
+EXP
+ok mode644
+ok no_temp
+
+name="value change: junk and unsafe lines kept as they are"
+fresh; printf 'notifications=$(touch %s/pwned)\n=x\njunk\nboot_menu=show me\n' "$t" > "$conf"
+ok run --gaming
+ok test ! -e "$t/pwned"
+ok diff - "$conf" <<EXP
+notifications=\$(touch $t/pwned)
+=x
+junk
+boot_menu=show me
+gaming=yes
+EXP
+
+name="--cursors=none drops the saved key, keeps the rest"
+fresh; printf '%s\n' "$hand_edited" > "$conf"
+ok run --cursors=none
+ok diff - "$conf" <<'EXP'
+# my notes about this machine
+
+gaming=yes
+notifications=mako
+# swaync stays off here
+colour=red
+EXP
+ok forwarded "--notifications=mako --boot-menu=hidden --boot-remember=no --gaming"
+
+name="--cursors=none with no file: no file"
+fresh
+ok run --cursors=none
+ok test ! -e "$conf"
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
+
+name="bad flag: exit 1, no file, stubs not called"
+fresh
+run --notifications=dunst; ok test $? = 1
+ok grep -qx -- '--notifications must be swaync or mako' "$t/err"
+ok test ! -e "$conf"
+ok test ! -e "$t/log"
+for bad in --boot-menu=x:'--boot-menu must be hidden or show' --boot-remember=x:'--boot-remember must be yes or no' \
+           --cursors=x:'--cursors must be options, fun, all or none'; do
+    fresh; run "${bad%%:*}"; ok test $? = 1
+    ok grep -qx -- "${bad#*:}" "$t/err"
+    ok test ! -e "$t/log"
+done
+
+name="first save: new file, mode 644, no temp left, re-used next run"
+fresh
+ok run --notifications=mako --boot-menu=show --boot-remember=yes --gaming --cursors=fun
+ok diff - "$conf" <<'EXP'
+# Choices made with setup.sh; edit, delete a line, or pass the flag again.
+notifications=mako
+boot_menu=show
+boot_remember=yes
+gaming=yes
+cursors=fun
+EXP
+ok mode644
+ok no_temp
+rm -f "$t/log"
+ok run
+ok forwarded "--notifications=mako --boot-menu=show --boot-remember=yes --gaming --cursors=fun"
+
+name="nothing chosen: current state forwarded, no file"
+fresh; export STUB_MAKO=1; printf 'GRUB_TIMEOUT_STYLE=menu\nGRUB_SAVEDEFAULT=true\n' > "$t/grub"
+ok run
+ok forwarded "--notifications=mako --boot-menu=show --boot-remember=yes"
+ok test ! -e "$conf"
+
+name="saved file is data: no code runs, bad lines warned"
+fresh; printf 'notifications=$(touch %s/pwned)\n=x\nboot_menu=show me\n' "$t" > "$conf"
+ok run
+ok test ! -e "$t/pwned"
+ok test "$(grep -c 'ignored' "$t/err")" = 3
+ok forwarded "--notifications=swaync --boot-menu=hidden --boot-remember=no"
+
+name="unknown arguments and Godot flags forwarded unchanged"
+fresh
+ok run --foo --godot=4.7.2
+ok forwarded "--foo --godot=4.7.2 --notifications=swaync --boot-menu=hidden --boot-remember=no"
+
+name="tty, saved choices: no prompt but Godot's"
+fresh; export STUB_OTHER_OS=1
+printf 'notifications=mako\nboot_menu=show\nboot_remember=yes\n' > "$conf"
+ANSWERS=$'\n' ok run_tty
+ok grep -q 'Godot' "$t/out"
+ok test "$(grep -c 'Choose \[' "$t/out")" = 0
+ok forwarded "--notifications=mako --boot-menu=show --boot-remember=yes"
+
+name="tty, Enter everywhere: current state picked and saved"
+fresh; export STUB_MAKO=1 STUB_OTHER_OS=1
+ANSWERS=$'\n\n\n\n' ok run_tty
+ok grep -q 'mako .*(current)' "$t/out"
+ok grep -q 'hidden .*(current)' "$t/out"
+ok forwarded "--notifications=mako --boot-menu=hidden --boot-remember=no"
+ok diff - "$conf" <<'EXP'
+# Choices made with setup.sh; edit, delete a line, or pass the flag again.
+notifications=mako
+boot_menu=hidden
+boot_remember=no
+EXP
+
+name="tty, answers: 1 = swaync, 2 = show, y = remember, Godot yes without templates"
+fresh; export STUB_MAKO=1 STUB_OTHER_OS=1
+ANSWERS=$'1\ny\nn\n2\ny\n' ok run_tty
+ok forwarded "--godot --notifications=swaync --boot-menu=show --boot-remember=yes"
+
+echo "$checks checks, $fails failed"
+[ "$fails" -eq 0 ]
