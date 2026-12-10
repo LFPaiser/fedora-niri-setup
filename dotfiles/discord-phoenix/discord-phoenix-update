@@ -33,7 +33,7 @@ LOG="$STATE/apply.log"
 LOCK="$STATE/lock"
 ENTRY="scripts/patchDesktop.ts"
 MANIFEST='https://updates.discord.com/distributions/phoenix/manifests/latest?platform=linux&arch=x64&channel=development'
-ALLOWED_HOSTS='updates.discord.com|development.dl2.discordapp.net'
+ALLOWED_HOSTS='updates\.discord\.com|development\.dl2\.discordapp\.net'   # ERE, matched whole
 SELF="$(realpath "$0")"
 
 mkdir -p "$STATE"
