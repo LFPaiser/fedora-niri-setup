@@ -16,9 +16,9 @@
 - [x] 3.4 Print each miss as `scripts/packages/<file>:<line>: <name> does not resolve on Fedora <version>`, plus `::error file=…,line=…::` when `GITHUB_ACTIONS=true`; write `<file>:<line>\t<name>` lines to `$PACKAGES_MISSES` when set; exit 1 on misses, 0 when clean, 2 on setup or read errors
 
 ## 4. Workflow
-- [ ] 4.1 `.github/workflows/packages.yml`: triggers (push/pull_request with the paths filter, weekly `0 6 * * 1`, workflow_dispatch), `permissions: contents: read`
-- [ ] 4.2 Job `check`: `container: fedora:${{ matrix.fedora }}`, matrix `["44","rawhide"]` on schedule else `["44"]`, `fail-fast: false`; checkout, run `ci/packages.sh --setup-repos`, `if: always()` step writes `pass`/`misses`+list/`error` and uploads `result-<version>`
-- [ ] 4.3 Job `report` (schedule only, `needs: check`, `if: always()`, `issues: write`): per version, create or comment the `ci: packages no longer resolve on Fedora <version>` issue on `misses` (body and labels as in design.md), comment and close it on `pass`, nothing on `error` or no artifact
+- [x] 4.1 `.github/workflows/packages.yml`: triggers (push/pull_request with the paths filter, weekly `0 6 * * 1`, workflow_dispatch), `permissions: contents: read`
+- [x] 4.2 Job `check`: `container: fedora:${{ matrix.fedora }}`, matrix `["44","rawhide"]` on schedule else `["44"]`, `fail-fast: false`; checkout, run `ci/packages.sh --setup-repos`, `if: always()` step writes `pass`/`misses`+list/`error` and uploads `result-<version>`
+- [x] 4.3 Job `report` (schedule only, `needs: check`, `if: always()`, `issues: write`): per version, create or comment the `ci: packages no longer resolve on Fedora <version>` issue on `misses` (body and labels as in design.md), comment and close it on `pass`, nothing on `error` or no artifact
 
 ## 5. Docs
 - [ ] 5.1 README.md layout block: `scripts/packages/` line and a `ci/` line naming `ci/shellcheck.sh` and `ci/packages.sh`
