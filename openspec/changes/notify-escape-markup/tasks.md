@@ -1,0 +1,10 @@
+# Tasks: notify-escape-markup
+
+## 1. Escape the bodies
+- [ ] 1.1 `dotfiles/local-bin/copy-path`: add `esc()` as in design.md; single-path body becomes `$(esc "$1")`; wl-copy line unchanged
+- [ ] 1.2 `dotfiles/local-bin/set-wallpaper`: add `esc()`; escape the basename in both notify-send bodies (success and failure)
+
+## 2. Verify
+- [ ] 2.1 `esc 'a & b <c>.txt'` prints `a &amp; b &lt;c&gt;.txt` in sh
+- [ ] 2.2 Run `orca-lc gate`
+- [ ] 2.3 Leave the manual notification check (a Nemo copy-path of `a & b <c>.txt` shows the full path; `wl-paste` gives the raw path) for the user, and say so in the report
