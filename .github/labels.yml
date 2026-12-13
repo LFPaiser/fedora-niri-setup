@@ -48,7 +48,7 @@
 - name: area:docs
   color: "c5def5"
   description: Documentation and TODO.md
-- name: area:ci
+- name: area:repo-ci
   color: "c5def5"
   description: GitHub Actions and local checks
 - name: hw
