@@ -7,7 +7,7 @@
 ## 2. system.sh
 - [x] 2.1 Add `pkgs <file>` (strip comments and blanks, one `rpm -E` over the text, fail on a missing file) and `install_list <file>...` (`mapfile` into an array, then `dnf_install`); keep `dnf_install` and `--skip-unavailable`
 - [x] 2.2 Replace every inline name list with `install_list`, `groups.txt` with `dnf -y group install --skip-unavailable`, and each swap with a loop over the swap file running `dnf -y swap "$from" "$to" --allowerasing || true`; the notification step removes the other daemon's file's names
-- [ ] 2.3 Keep each step's `step` line, comments and condition as they are
+- [x] 2.3 Keep each step's `step` line, comments and condition as they are
 
 ## 3. ci/packages.sh
 - [ ] 3.1 New executable bash script: `--setup-repos` (dnf5-plugins, RPM Fusion free+nonfree release RPMs by `%fedora` or `-rawhide`, `dnf copr enable scottames/ghostty`, VS Code repo file and key as in system.sh); every setup step `|| exit 2`
