@@ -9,7 +9,7 @@
 - [x] 1.6 No `rmtree` on DST itself; docstring mentions the atomic build and the stamp
 
 ## 2. system.sh
-- [ ] 2.1 Name the colours and the directory once (`cursor_colours`, `cursor_dir`); rebuild unless `grep -qxF "# cursor-recolor: $cursor_colours" "$cursor_dir/index.theme"` succeeds (design.md)
+- [x] 2.1 Name the colours and the directory once (`cursor_colours`, `cursor_dir`); rebuild unless `grep -qxF "# cursor-recolor: $cursor_colours" "$cursor_dir/index.theme"` succeeds (design.md)
 - [ ] 2.2 `chmod -R a+rX "$cursor_dir"` after the `if`, on every run
 
 ## 3. Check
