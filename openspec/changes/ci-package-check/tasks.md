@@ -10,10 +10,10 @@
 - [x] 2.3 Keep each step's `step` line, comments and condition as they are
 
 ## 3. ci/packages.sh
-- [ ] 3.1 New executable bash script: `--setup-repos` (dnf5-plugins, RPM Fusion free+nonfree release RPMs by `%fedora` or `-rawhide`, `dnf copr enable scottames/ghostty`, VS Code repo file and key as in system.sh); every setup step `|| exit 2`
-- [ ] 3.2 Read every `scripts/packages/*.txt` the way system.sh does, keeping file and line per entry
-- [ ] 3.3 Check package names (`dnf repoquery --whatprovides`), group ids (`dnf group info`), swap targets; batching allowed, misses attributed per name
-- [ ] 3.4 Print each miss as `scripts/packages/<file>:<line>: <name> does not resolve on Fedora <version>`, plus `::error file=…,line=…::` when `GITHUB_ACTIONS=true`; write `<file>:<line>\t<name>` lines to `$PACKAGES_MISSES` when set; exit 1 on misses, 0 when clean, 2 on setup or read errors
+- [x] 3.1 New executable bash script: `--setup-repos` (dnf5-plugins, RPM Fusion free+nonfree release RPMs by `%fedora` or `-rawhide`, `dnf copr enable scottames/ghostty`, VS Code repo file and key as in system.sh); every setup step `|| exit 2`
+- [x] 3.2 Read every `scripts/packages/*.txt` the way system.sh does, keeping file and line per entry
+- [x] 3.3 Check package names (`dnf repoquery --whatprovides`), group ids (`dnf group info`), swap targets; batching allowed, misses attributed per name
+- [x] 3.4 Print each miss as `scripts/packages/<file>:<line>: <name> does not resolve on Fedora <version>`, plus `::error file=…,line=…::` when `GITHUB_ACTIONS=true`; write `<file>:<line>\t<name>` lines to `$PACKAGES_MISSES` when set; exit 1 on misses, 0 when clean, 2 on setup or read errors
 
 ## 4. Workflow
 - [ ] 4.1 `.github/workflows/packages.yml`: triggers (push/pull_request with the paths filter, weekly `0 6 * * 1`, workflow_dispatch), `permissions: contents: read`
