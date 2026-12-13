@@ -78,6 +78,13 @@ def main():
             sys.exit(f'cursor-recolor: bad colour {c!r}: want 6 hex digits, without #')
     if not os.path.isdir(os.path.join(src, 'cursors')):
         sys.exit(f'cursor-recolor: {src}: no cursors/ directory, not a cursor theme')
+    dst = os.path.abspath(dst).rstrip('/')
+    # an existing DST is replaced only when it is a cursor theme: never remove anything else
+    if os.path.lexists(dst) and (
+            os.path.islink(dst) or not os.path.isdir(os.path.join(dst, 'cursors'))
+            or not os.path.isfile(os.path.join(dst, 'index.theme'))):
+        sys.exit(f'cursor-recolor: {dst} exists and is not a cursor theme directory '
+                 '(cursors/ and index.theme): not replacing it')
     c1 = rgb(colours[0])
     c2 = rgb(colours[1]) if len(colours) == 2 else c1
     shutil.rmtree(dst, ignore_errors=True)
