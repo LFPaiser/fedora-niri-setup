@@ -9,5 +9,5 @@
 - [x] 2.2 `tests/set-wallpaper.sh` exits 0; temporarily break the post-check, see the "image not applied" case fail, revert
 
 ## 3. Verify
-- [ ] 3.1 On the VM (deploy the script to `~/.local/bin`): stop awww-daemon, run `set-wallpaper` on an image, see the critical notification and an unchanged `waypaper/config.ini`; restart the daemon, set an image, see "Wallpaper alterado"; restore the previous wallpaper
+- [x] 3.1 On the VM (deploy the script to `~/.local/bin`): stop awww-daemon, run `set-wallpaper` on an image, see the critical notification and an unchanged `waypaper/config.ini`; restart the daemon, set an image, see "Wallpaper alterado"; restore the previous wallpaper
 - [ ] 3.2 Run the Orca gate (`orca-lc gate`)
