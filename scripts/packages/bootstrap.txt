@@ -1,0 +1,2 @@
+dnf5-plugins
+pciutils

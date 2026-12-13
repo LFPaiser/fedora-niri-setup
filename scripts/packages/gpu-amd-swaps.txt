@@ -1,0 +1,2 @@
+mesa-va-drivers mesa-va-drivers-freeworld
+mesa-vdpau-drivers mesa-vdpau-drivers-freeworld

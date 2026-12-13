@@ -1,0 +1,11 @@
+gcc-c++
+cmake
+pkgconf
+openssl-devel
+zlib-devel
+podman
+podman-compose
+toolbox
+distrobox
+uv
+code
