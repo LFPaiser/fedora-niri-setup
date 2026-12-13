@@ -10,4 +10,4 @@
 
 ## 3. Verify
 - [x] 3.1 On the VM (deploy the script to `~/.local/bin`): stop awww-daemon, run `set-wallpaper` on an image, see the critical notification and an unchanged `waypaper/config.ini`; restart the daemon, set an image, see "Wallpaper alterado"; restore the previous wallpaper
-- [ ] 3.2 Run the Orca gate (`orca-lc gate`)
+- [x] 3.2 Run the Orca gate (`orca-lc gate`)
