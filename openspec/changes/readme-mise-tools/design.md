@@ -85,6 +85,7 @@ not tagged, since dnf also installs direnv. No other wording changes.
 - Name codegraph and openspec as npm CLIs used by Orca — decided: propose (delegated: user away)
 - Keep the `scripts/user.sh:220` step title as it is (docs-only scope; README only) — decided: propose (delegated: user away)
 - No spec delta: a documentation fix changes no capability — decided: propose (delegated: user away)
+- Shell row tags join each tool's existing parenthetical as "(mise; …)" instead of a second "(mise)" parenthetical, to avoid back-to-back brackets (see f6f829c) — decided: apply
 
 ## Risks
 
