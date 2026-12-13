@@ -1,7 +1,7 @@
 # Tasks: kitty-hide-pointer-typing
 
 ## 1. Config
-- [ ] 1.1 `dotfiles/config/kitty/kitty.conf:17`: `mouse_hide_wait 0` → `mouse_hide_wait -1`
+- [x] 1.1 `dotfiles/config/kitty/kitty.conf:17`: `mouse_hide_wait 0` → `mouse_hide_wait -1`
 
 ## 2. Verify
 - [ ] 2.1 `kitty +runpy 'from kitty.config import load_config; print(load_config("dotfiles/config/kitty/kitty.conf").mouse_hide_wait)'` shows `hide_wait=-1.0`
