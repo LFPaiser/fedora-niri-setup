@@ -2,7 +2,7 @@
 
 ## 1. Config and seed
 - [x] 1.1 `dotfiles/config/waypaper/config.ini:29`: `use_xdg_state = False` → `use_xdg_state = True`; change nothing else in the file (keep `wallpaper =` as the default)
-- [ ] 1.2 `scripts/user.sh`, wallpaper step after the `.current` line (`:164`): when `"${XDG_STATE_HOME:-$HOME/.local/state}/waypaper/state.ini"` does not exist, `mkdir -p` its directory and write `[State]` with `backend = awww`, `folder = ~/Pictures/Wallpapers`, `monitors = All`, `wallpaper = ~/Pictures/Wallpapers/umbra-construction-v2.png` (literal `~`, as Waypaper writes it), plus a one-line comment on why (Waypaper falls back to ~/Pictures without it); never overwrite an existing file
+- [x] 1.2 `scripts/user.sh`, wallpaper step after the `.current` line (`:164`): when `"${XDG_STATE_HOME:-$HOME/.local/state}/waypaper/state.ini"` does not exist, `mkdir -p` its directory and write `[State]` with `backend = awww`, `folder = ~/Pictures/Wallpapers`, `monitors = All`, `wallpaper = ~/Pictures/Wallpapers/umbra-construction-v2.png` (literal `~`, as Waypaper writes it), plus a one-line comment on why (Waypaper falls back to ~/Pictures without it); never overwrite an existing file
 
 ## 2. Docs
 - [ ] 2.1 `dotfiles/local-share/nemo/actions/set-wallpaper.nemo_action:2-4`: "saved in waypaper/config.ini" → "saved in Waypaper's state file"

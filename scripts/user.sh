@@ -162,6 +162,14 @@ if [ -n "$src" ] && [ ! -f ~/Pictures/Wallpapers/fedora-"$fedora"-night.png ]; t
 fi
 # ".current" is what the lock screen shows; Waypaper re-points it on every change.
 [ -e ~/Pictures/Wallpapers/.current ] || ln -s ~/Pictures/Wallpapers/umbra-construction-v2.png ~/Pictures/Wallpapers/.current
+# Waypaper keeps the chosen wallpaper in its state file (use_xdg_state); seed it once,
+# never overwrite: without it Waypaper falls back to ~/Pictures as the picker folder.
+waypaper_state="${XDG_STATE_HOME:-$HOME/.local/state}/waypaper/state.ini"
+if [ ! -e "$waypaper_state" ]; then
+    mkdir -p "$(dirname "$waypaper_state")"
+    # shellcheck disable=SC2088  # literal "~", as Waypaper itself writes it
+    printf '[State]\nbackend = awww\nfolder = ~/Pictures/Wallpapers\nmonitors = All\nwallpaper = ~/Pictures/Wallpapers/umbra-construction-v2.png\n' > "$waypaper_state"
+fi
 # awww (successor of swww) draws the wallpaper; not packaged, so build it.
 install_awww() {
     ! command -v awww-daemon >/dev/null || return 0
