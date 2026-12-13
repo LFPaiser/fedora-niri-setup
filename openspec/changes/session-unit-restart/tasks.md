@@ -13,6 +13,6 @@
 - [x] 3.1 `scripts/user.sh` "Session services" comment and `dotfiles/config/niri/config.kdl:108-109`: services restart if they crash and notify when they give up
 
 ## 4. Verify
-- [ ] 4.1 `systemd-analyze --user verify` on each new or changed unit, with the drop-ins applied (copy into a scratch `XDG_CONFIG_HOME` or use `--root`/unit paths; do not install into the live `~/.config` or touch the running session)
+- [x] 4.1 `systemd-analyze --user verify` on each new or changed unit, with the drop-ins applied (copy into a scratch `XDG_CONFIG_HOME` or use `--root`/unit paths; do not install into the live `~/.config` or touch the running session)
 - [ ] 4.2 Run the Orca gate (`orca-lc gate`)
 - [ ] 4.3 Leave the runtime checks for the user after `user.sh` installs the files: 10× `systemctl --user kill -s SEGV swayidle` leaves it active; a drop-in with a bad `ExecStart` on cliphist shows the critical notification within about a minute. Note them in the report
