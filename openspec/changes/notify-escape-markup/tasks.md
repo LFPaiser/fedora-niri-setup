@@ -7,4 +7,4 @@
 ## 2. Verify
 - [x] 2.1 `esc 'a & b <c>.txt'` prints `a &amp; b &lt;c&gt;.txt` in sh
 - [x] 2.2 Run `orca-lc gate`
-- [ ] 2.3 Leave the manual notification check (a Nemo copy-path of `a & b <c>.txt` shows the full path; `wl-paste` gives the raw path) for the user, and say so in the report
+- [x] 2.3 Leave the manual notification check (a Nemo copy-path of `a & b <c>.txt` shows the full path; `wl-paste` gives the raw path) for the user, and say so in the report
