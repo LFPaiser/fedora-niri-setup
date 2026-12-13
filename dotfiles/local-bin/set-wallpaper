@@ -13,7 +13,7 @@ fail() {
     exit 1
 }
 awww query >/dev/null 2>&1 || fail "awww-daemon não está rodando"
-img=$(realpath -- "$1") || fail "Caminho inválido: $name"
+img=$(realpath -- "$1")
 waypaper --wallpaper "$1" >/dev/null 2>&1
 shown=$(awww query 2>/dev/null) || fail "awww-daemon parou ao aplicar $name"
 [ -n "$shown" ] || fail "awww não listou nenhuma saída"
