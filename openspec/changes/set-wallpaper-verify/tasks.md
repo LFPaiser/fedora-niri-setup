@@ -1,8 +1,8 @@
 # Tasks: set-wallpaper-verify
 
 ## 1. Script
-- [ ] 1.1 Rewrite `dotfiles/local-bin/set-wallpaper` as in design.md (PATH, pre-check, Waypaper, post-check against `realpath`), header comment updated; still `#!/bin/sh`, executable bit unchanged
-- [ ] 1.2 `shellcheck -S warning dotfiles/local-bin/set-wallpaper` is clean
+- [x] 1.1 Rewrite `dotfiles/local-bin/set-wallpaper` as in design.md (PATH, pre-check, Waypaper, post-check against `realpath`), header comment updated; still `#!/bin/sh`, executable bit unchanged
+- [x] 1.2 `shellcheck -S warning dotfiles/local-bin/set-wallpaper` is clean
 
 ## 2. Test
 - [ ] 2.1 `orca-lc test-lock on`; add executable `tests/set-wallpaper.sh` with the cases in design.md; reason in the commit body; `orca-lc test-lock off`
