@@ -8,5 +8,5 @@
 - [x] 2.1 `README.md` Shell row: mention btop's 2 s refresh
 
 ## 3. Verify
-- [ ] 3.1 Run the Orca gate (`orca-lc gate`)
-- [ ] 3.2 Leave the VM check (re-run, `grep update_ms`, btop window CPU well under 5 %) for the user; note it in the report
+- [x] 3.1 Run the Orca gate (`orca-lc gate`)
+- [x] 3.2 Leave the VM check (re-run, `grep update_ms`, btop window CPU well under 5 %) for the user; note it in the report
