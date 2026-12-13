@@ -226,13 +226,20 @@ install_mise() {
 }
 try "mise" install_mise
 
-step "btop: Umbra theme"
-# btop rewrites btop.conf on exit, so only the theme line is ours.
-if [ -f ~/.config/btop/btop.conf ]; then
-    sed -i 's/^color_theme = .*/color_theme = "umbra"/' ~/.config/btop/btop.conf
-else
-    echo 'color_theme = "umbra"' > ~/.config/btop/btop.conf
-fi
+step "btop: Umbra theme, 2 s refresh"
+# btop rewrites btop.conf on exit, so only these keys are ours: each line is
+# replaced if present, appended if not. update_ms 2000 is btop's default; a
+# faster refresh keeps the sistema workspace's Ghostty window redrawing (#191).
+btop_conf=~/.config/btop/btop.conf
+btop_set() {
+    if grep -q "^$1 = " "$btop_conf" 2>/dev/null; then
+        sed -i "s/^$1 = .*/$1 = $2/" "$btop_conf"
+    else
+        echo "$1 = $2" >> "$btop_conf"
+    fi
+}
+btop_set color_theme '"umbra"'
+btop_set update_ms 2000
 
 step "Firefox: userChrome.css, userContent.css, user.js"
 # Goes into the default-release profile, which exists only after Firefox's first start.
