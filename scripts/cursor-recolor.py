@@ -67,7 +67,7 @@ def recolor(data, c1, c2):
     return bytes(d)
 
 
-def build(src, out, name, c1, c2):
+def build(src, out, name, c1, c2, stamp):
     """Write the whole recoloured theme to OUT, which must not exist."""
     shutil.copytree(src, out, symlinks=True)   # the aliases are symlinks: keep them
     cursors = os.path.join(out, 'cursors')
@@ -95,6 +95,8 @@ def build(src, out, name, c1, c2):
     # Adwaita as fallback for any cursor name the theme does not draw
     with open(os.path.join(out, 'index.theme'), 'w') as fh:
         fh.write(f'[Icon Theme]\nName={name}\nComment={name} cursor theme\nInherits=Adwaita\n')
+        # the stamp system.sh checks: this theme is complete and built with these colours
+        fh.write(f'# cursor-recolor: {stamp}\n')
     cursor_theme = os.path.join(out, 'cursor.theme')
     if os.path.exists(cursor_theme):
         os.remove(cursor_theme)
@@ -128,7 +130,7 @@ def main():
                 shutil.rmtree(p)
             else:
                 os.remove(p)
-    build(src, tmp, name, c1, c2)
+    build(src, tmp, name, c1, c2, ' '.join(c.lower() for c in colours))
 
 
 if __name__ == '__main__':
