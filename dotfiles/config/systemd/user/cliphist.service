@@ -1,7 +1,8 @@
 # Clipboard history (Super+Shift+V): stores every copy. A user service (enabled by
 # user.sh) so it comes back if it crashes, instead of history silently stopping. It
-# restarts 2 s after each crash, up to 20 starts a minute; past that it gives up and
-# notify-failed@ shows a critical notification.
+# restarts 2 s after each crash, up to 20 starts a minute, straight back to starting
+# (RestartMode=direct, so a crash it restarts from triggers no OnFailure=); past that it
+# gives up and notify-failed@ shows a critical notification.
 [Unit]
 Description=Clipboard history (cliphist)
 PartOf=graphical-session.target
@@ -14,6 +15,7 @@ OnFailure=notify-failed@%n.service
 [Service]
 ExecStart=/usr/bin/wl-paste --watch cliphist store
 Restart=on-failure
+RestartMode=direct
 RestartSec=2
 
 [Install]

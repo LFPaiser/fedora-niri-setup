@@ -9,7 +9,7 @@
 - [x] 2.3 `mako.service.d/restart.conf`: add the `[Unit]` block and `RestartSec=2`; update its comment
 - [x] 2.4 Add `swaync.service.d/restart.conf` with the `[Unit]` block, `Restart=on-failure` and `RestartSec=2`, and a comment saying Fedora's unit has only `Restart=on-failure`
 
-- [ ] 2.5 Add `RestartMode=direct` after `Restart=on-failure` in `[Service]` of `swayidle.service`, `cliphist.service`, `mako.service.d/restart.conf` and `swaync.service.d/restart.conf`, so `OnFailure=` fires only once restarting stops (design.md, code review round 1)
+- [x] 2.5 Add `RestartMode=direct` after `Restart=on-failure` in `[Service]` of `swayidle.service`, `cliphist.service`, `mako.service.d/restart.conf` and `swaync.service.d/restart.conf`, so `OnFailure=` fires only once restarting stops (design.md, code review round 1)
 
 ## 3. Comments
 - [x] 3.1 `scripts/user.sh` "Session services" comment and `dotfiles/config/niri/config.kdl:108-109`: services restart if they crash and notify when they give up

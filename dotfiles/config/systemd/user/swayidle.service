@@ -4,8 +4,10 @@
 # own, and -w makes swayidle wait for each command, so it would block the lock.
 # A user service (enabled by user.sh) so it comes back if it ever crashes; when it was
 # spawned by niri, a crash meant no idle lock until the next login, silently. It
-# restarts 2 s after each crash, up to 20 starts a minute; past that it gives up and
-# notify-failed@ shows a critical notification (no swayidle = no lock before suspend).
+# restarts 2 s after each crash, up to 20 starts a minute, straight back to starting
+# (RestartMode=direct, so a crash it restarts from triggers no OnFailure=); past that it
+# gives up and notify-failed@ shows a critical notification (no swayidle = no lock
+# before suspend).
 [Unit]
 Description=Idle lock (swayidle + gtklock)
 PartOf=graphical-session.target
@@ -22,6 +24,7 @@ ExecStart=/usr/bin/swayidle -w \
     timeout 5460 'niri msg action power-off-monitors' \
     before-sleep 'gtklock -d'
 Restart=on-failure
+RestartMode=direct
 RestartSec=2
 # gtklock runs in this unit's cgroup: on a restart, stop only swayidle, never an open
 # lock screen (killing it would unlock the session)
