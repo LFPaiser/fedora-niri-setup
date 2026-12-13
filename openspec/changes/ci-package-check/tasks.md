@@ -24,7 +24,7 @@
 - [x] 5.1 README.md layout block: `scripts/packages/` line and a `ci/` line naming `ci/shellcheck.sh` and `ci/packages.sh`
 
 ## 6. Verify
-- [ ] 6.1 Same names before and after: compare `git show main:scripts/system.sh`'s names with the union of the expanded files (scratchpad script, not committed)
+- [x] 6.1 Same names before and after: compare `git show main:scripts/system.sh`'s names with the union of the expanded files (scratchpad script, not committed)
 - [ ] 6.2 Stubbed system.sh run (stub dnf, rpm, flatpak, systemctl and the rest; scratchpad, not committed): `dnf` calls match the old script's for default flags, `--notifications=mako` and `--gaming`
 - [ ] 6.3 `podman run --rm -v "$PWD":/src:Z -w /src fedora:44 ci/packages.sh --setup-repos`: exits 1 listing only `mesa-vdpau-drivers-freeworld` from `gpu-amd-swaps.txt`; with a typo in a scratch copy, the typo is listed too; record the `fedora:rawhide` result
 - [ ] 6.4 `ci/shellcheck.sh` passes; `actionlint` on `packages.yml` if installed, else reviewed by eye
