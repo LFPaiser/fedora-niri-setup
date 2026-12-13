@@ -2,9 +2,11 @@
 # Set an image as the wallpaper through Waypaper (Nemo: "Definir como wallpaper"):
 # awww applies it, Waypaper saves it and its post_command re-points
 # ~/Pictures/Wallpapers/.current for the lock screen.
+# Notification bodies are Pango markup: escape &, < and > in file names.
+esc() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 [ -f "$1" ] || exit 1
 if ~/.local/bin/waypaper --wallpaper "$1" >/dev/null 2>&1; then
-    notify-send -a Wallpaper -i preferences-desktop-wallpaper 'Wallpaper alterado' "$(basename "$1")"
+    notify-send -a Wallpaper -i preferences-desktop-wallpaper 'Wallpaper alterado' "$(esc "$(basename "$1")")"
 else
-    notify-send -a Wallpaper -u critical 'Wallpaper não alterado' "Waypaper falhou com $(basename "$1")"
+    notify-send -a Wallpaper -u critical 'Wallpaper não alterado' "Waypaper falhou com $(esc "$(basename "$1")")"
 fi
