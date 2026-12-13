@@ -20,6 +20,8 @@ scripts/                  installer steps: scripts/system.sh (root), scripts/use
                           scripts/papirus-umbra.sh, scripts/gen-emoji.py;
                           VM only: scripts/build-ks-iso.sh rebuilds oemdrv-ks.iso from
                           ks/ks.cfg (--check compares them)
+scripts/packages/         package names system.sh installs, one file per step;
+                          checked by ci/packages.sh
 system-files/             system config copied into place: firefox-policies.json,
                           greetd-config.toml, umbra-vtrgb.service and vtrgb
 dotfiles/                 config/, local-bin/, local-share/, firefox/ and the rest of the
@@ -29,6 +31,8 @@ wallpapers/               default wallpaper (the Umbra palette is derived from i
                           Fedora's own night wallpaper is set up as the second option)
 ks/                       VM only: unattended install (wipes the disk!) and oemdrv-ks.iso
 tests/                    stubbed checks that install nothing: tests/setup-choices.sh (saved choices)
+ci/                       CI checks, runnable locally: ci/shellcheck.sh (every shell script),
+                          ci/packages.sh (every package name resolves on Fedora)
 vm_ed25519                VM only (optional, not committed): SSH key for the test VM
 ```
 
