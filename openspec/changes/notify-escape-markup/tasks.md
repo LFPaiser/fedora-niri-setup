@@ -1,7 +1,7 @@
 # Tasks: notify-escape-markup
 
 ## 1. Escape the bodies
-- [ ] 1.1 `dotfiles/local-bin/copy-path`: add `esc()` as in design.md; single-path body becomes `$(esc "$1")`; wl-copy line unchanged
+- [x] 1.1 `dotfiles/local-bin/copy-path`: add `esc()` as in design.md; single-path body becomes `$(esc "$1")`; wl-copy line unchanged
 - [ ] 1.2 `dotfiles/local-bin/set-wallpaper`: add `esc()`; escape the basename in both notify-send bodies (success and failure)
 
 ## 2. Verify
