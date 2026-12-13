@@ -6,7 +6,7 @@
 #   record status     JSON for the waybar icon (idle: dim; recording: red timer)
 # Records the computer's sound too (the output's monitor); files go to ~/Videos/Recordings.
 set -u
-state="${XDG_RUNTIME_DIR:-/tmp}/record"     # holds: pid start-epoch file
+state="${XDG_RUNTIME_DIR:?not set (no login session); refusing to fall back to /tmp}/record"     # holds: pid start-epoch file
 dir=~/Videos/Recordings
 
 running() { [ -f "$state" ] && read -r pid _ _ < "$state" && kill -0 "$pid" 2>/dev/null; }

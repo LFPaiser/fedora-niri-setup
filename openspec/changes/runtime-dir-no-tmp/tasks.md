@@ -2,7 +2,7 @@
 
 ## 1. Remove the /tmp fallback
 - [x] 1.1 `dotfiles/local-bin/osd:8`: change `:-/tmp` to `:?not set (no login session); refusing to fall back to /tmp`
-- [ ] 1.2 `dotfiles/local-bin/record:9`: the same change, keeping the trailing comment
+- [x] 1.2 `dotfiles/local-bin/record:9`: the same change, keeping the trailing comment
 - [ ] 1.3 `dotfiles/config/waybar/scripts/weather.sh:25`: the same change
 
 ## 2. Verify
