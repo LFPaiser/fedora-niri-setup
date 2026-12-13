@@ -68,7 +68,7 @@ jobs:
             echo "::group::#$n by $author at $sha"
 
             if [ "$author" = "$OWNER" ]; then
-              set_status "$sha" success "Opened by the owner; no review needed"
+              set_status "$sha" success "Review is advised but not needed"
               echo "::endgroup::"; continue
             fi
 
