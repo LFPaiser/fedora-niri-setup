@@ -12,12 +12,14 @@ fails=0 checks=0
 bin=$t/home/.local/bin
 mkdir -p "$bin" "$t/pics"
 # awww: one file per output under $STUB_OUT holds the path it displays.
-# query exits 1 (no socket) when STUB_DAEMON is unset; img sets every output
-# to the file's canonical path, or only the first when STUB_APPLY=first.
+# query exits 1 (no socket) when STUB_DAEMON is unset or $STUB_OUT.down
+# exists; img sets every output to the file's canonical path, or only the
+# first when STUB_APPLY=first.
 cat > "$bin/awww" <<'STUB'
 #!/usr/bin/env bash
+shopt -s nullglob
 echo "awww $*" >> "$STUB_LOG"
-[ -n "${STUB_DAEMON:-}" ] || { echo "Socket file not found" >&2; exit 1; }
+[ -n "${STUB_DAEMON:-}" ] && [ ! -e "$STUB_OUT.down" ] || { echo "Socket file not found" >&2; exit 1; }
 case "$1" in
     query)
         for o in "$STUB_OUT"/*; do
@@ -32,11 +34,17 @@ case "$1" in
 esac
 STUB
 # waypaper: logs its call; asks the awww stub to apply the image unless
-# STUB_APPLY=none (awww rejected it). Always exits 0, as Waypaper 2.9 does.
+# STUB_APPLY=none (awww rejected it); STUB_APPLY=kill stops the daemon and
+# STUB_APPLY=empty leaves it with no outputs. Always exits 0, as Waypaper 2.9 does.
 cat > "$bin/waypaper" <<'STUB'
 #!/usr/bin/env bash
 echo "waypaper $*" >> "$STUB_LOG"
-[ "${STUB_APPLY:-}" = none ] || awww img "$2" 2>/dev/null
+case "${STUB_APPLY:-}" in
+    none) ;;
+    kill) touch "$STUB_OUT.down" ;;
+    empty) rm -f "$STUB_OUT"/* ;;
+    *) awww img "$2" 2>/dev/null ;;
+esac
 exit 0
 STUB
 cat > "$bin/notify-send" <<'STUB'
@@ -59,7 +67,7 @@ new=$(realpath "$t/pics/new.png")
 export HOME="$t/home" STUB_LOG="$t/log" STUB_OUT="$t/out"
 # fresh: two outputs showing old.png, daemon up, no stub log
 fresh() {
-    rm -rf "$t/out" "$t/log"; mkdir -p "$t/out"
+    rm -rf "$t/out" "$t/out.down" "$t/log"; mkdir -p "$t/out"
     for o in DP-1 HDMI-A-1; do realpath "$t/pics/old.png" > "$t/out/$o"; done
     export STUB_DAEMON=1; unset STUB_APPLY
 }
@@ -96,6 +104,19 @@ check "not applied: no normal notification" not_logged "notify normal|"
 fresh; export STUB_APPLY=first; run "$t/pics/new.png"
 check "one output: exit 1" [ "$rc" = 1 ]
 check "one output: critical notification" logged "notify critical|Wallpaper não alterado|"
+
+# daemon stops while Waypaper runs: query fails afterwards, critical, exit 1
+fresh; export STUB_APPLY=kill; run "$t/pics/new.png"
+check "daemon stopped: exit 1" [ "$rc" = 1 ]
+check "daemon stopped: waypaper called" logged "waypaper --wallpaper"
+check "daemon stopped: critical notification" logged "notify critical|Wallpaper não alterado|awww-daemon parou"
+check "daemon stopped: no normal notification" not_logged "notify normal|"
+
+# query lists no output after Waypaper: critical, exit 1
+fresh; export STUB_APPLY=empty; run "$t/pics/new.png"
+check "no outputs: exit 1" [ "$rc" = 1 ]
+check "no outputs: critical notification" logged "notify critical|Wallpaper não alterado|awww não listou"
+check "no outputs: no normal notification" not_logged "notify normal|"
 
 # symlinked and relative paths: compared by canonical path, applied
 fresh; run "$t/pics/link.png"
