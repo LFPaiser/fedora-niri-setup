@@ -1,7 +1,7 @@
 # Tasks: user-sh-drop-xdg-mime
 
 ## 1. Change
-- [ ] 1.1 In `scripts/user.sh`, step "Nemo as the default file manager": remove the `xdg-mime default nemo.desktop inode/directory application/x-gnome-saved-search` line and add the comment `# the inode/directory association is in mimeapps.list (installed above)`; the rest of the step is unchanged
+- [x] 1.1 In `scripts/user.sh`, step "Nemo as the default file manager": remove the `xdg-mime default nemo.desktop inode/directory application/x-gnome-saved-search` line and add the comment `# the inode/directory association is in mimeapps.list (installed above)`; the rest of the step is unchanged
 
 ## 2. Verification
 - [ ] 2.1 `orca-lc gate` passes

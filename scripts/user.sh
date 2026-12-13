@@ -291,7 +291,7 @@ install_mpv_scripts() {
 try "mpv uosc + thumbfast" install_mpv_scripts
 
 step "Nemo as the default file manager"
-xdg-mime default nemo.desktop inode/directory application/x-gnome-saved-search
+# the inode/directory association is in mimeapps.list (installed above)
 # apps that ask D-Bus to "show this file in a folder" get Nemo too
 mkdir -p ~/.local/share/dbus-1/services
 printf '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=/usr/bin/nemo --no-default-window\n' \
