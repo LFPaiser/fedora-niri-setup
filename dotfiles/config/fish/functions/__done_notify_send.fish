@@ -1,4 +1,4 @@
-# Notification for the `done` plugin (config.fish sets it as __done_notification_command).
+# Notification for the `done` plugin (conf.d/done-notify.fish sets it as __done_notification_command).
 # Arguments: exit status, duration in ms, working directory, command line.
 # Plain notify-send: swaync shows it. Urgency stays normal, also for failures.
 function __done_notify_send -a exit_status -a duration_ms -a where -a what
