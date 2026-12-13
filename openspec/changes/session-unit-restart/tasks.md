@@ -10,7 +10,7 @@
 - [x] 2.4 Add `swaync.service.d/restart.conf` with the `[Unit]` block, `Restart=on-failure` and `RestartSec=2`, and a comment saying Fedora's unit has only `Restart=on-failure`
 
 ## 3. Comments
-- [ ] 3.1 `scripts/user.sh` "Session services" comment and `dotfiles/config/niri/config.kdl:108-109`: services restart if they crash and notify when they give up
+- [x] 3.1 `scripts/user.sh` "Session services" comment and `dotfiles/config/niri/config.kdl:108-109`: services restart if they crash and notify when they give up
 
 ## 4. Verify
 - [ ] 4.1 `systemd-analyze --user verify` on each new or changed unit, with the drop-ins applied (copy into a scratch `XDG_CONFIG_HOME` or use `--root`/unit paths; do not install into the live `~/.config` or touch the running session)
