@@ -2,7 +2,7 @@
 
 ## 1. Package files
 - [x] 1.1 Create `scripts/packages/` with the 21 files in design.md's table, moving each name from system.sh in its current order and keeping the inline comments (awww + Waypaper); write `f%{fedora}-backgrounds-base`
-- [ ] 1.2 `multimedia-swaps.txt` and `gpu-amd-swaps.txt` hold `from to` lines; `groups.txt` holds `development-tools` and `c-development`
+- [x] 1.2 `multimedia-swaps.txt` and `gpu-amd-swaps.txt` hold `from to` lines; `groups.txt` holds `development-tools` and `c-development`
 
 ## 2. system.sh
 - [ ] 2.1 Add `pkgs <file>` (strip comments and blanks, one `rpm -E` over the text, fail on a missing file) and `install_list <file>...` (`mapfile` into an array, then `dnf_install`); keep `dnf_install` and `--skip-unavailable`
