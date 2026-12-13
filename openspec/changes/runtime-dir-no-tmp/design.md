@@ -16,11 +16,16 @@
 - Callers: niri `spawn-sh-at-startup` and keybinds (`osd`, `record`), and
   waybar custom modules (`record status`, `weather.sh`). niri and waybar run
   inside the logind user session, which always sets `XDG_RUNTIME_DIR`.
-- `osd` and `record` are bash; `weather.sh` is `#!/bin/sh`. In both shells,
-  when `${VAR:?word}` fails inside an assignment in a non-interactive shell,
-  it prints `<script>: line N: VAR: word` to stderr and exits with a
-  non-zero status before running the next command. This was checked: the
-  status is 127 in both, and an empty value is refused too.
+- `osd` and `record` are bash; `weather.sh` is `#!/bin/sh`, and on this
+  machine `/bin/sh` is a symlink to bash, so all three run under bash and no
+  separate POSIX sh was checked. POSIX requires a non-interactive shell to
+  exit when `${VAR:?word}` fails, so the refusal does not depend on bash.
+  Under bash, a failed `${VAR:?word}` inside an assignment prints
+  `<script>: line N: VAR: word` to stderr and exits before running the next
+  command. This was checked by running each script with `XDG_RUNTIME_DIR`
+  unset and with it empty: each prints the message and exits with status 1.
+  (The same expansion under `bash -c` exits 127 instead; the scripts are
+  never run that way, and the spec only requires a non-zero status.)
 
 ## Goals / Non-Goals
 
@@ -54,8 +59,9 @@ state="${XDG_RUNTIME_DIR:?not set (no login session); refusing to fall back to /
   shows the module empty. That only happens outside a session, where there
   is no bar anyway.
 - `weather.sh`'s `mkdir -p "$(dirname "$state")"` stays. The directory is
-  now always `XDG_RUNTIME_DIR`, so the line does nothing, and removing it is
-  outside this fix.
+  now always `XDG_RUNTIME_DIR`, which logind creates, so the line does
+  nothing. It is kept on purpose: removing it is outside this fix and
+  changes no behaviour.
 
 ## Verification
 
