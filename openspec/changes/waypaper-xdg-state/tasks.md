@@ -10,6 +10,6 @@
 - [x] 2.3 Do not edit `dotfiles/local-bin/set-wallpaper` (draft PR #408 owns it)
 
 ## 3. Verification
-- [ ] 3.1 `orca-lc gate` passes
+- [x] 3.1 `orca-lc gate` passes
 - [x] 3.2 Scratch HOME (not committed): run the seed lines with `HOME`/`XDG_STATE_HOME` pointed at a temp dir. A missing file gets the seed; with an existing `state.ini` holding another wallpaper, the file is byte-identical afterwards. Then, with Waypaper's venv python (`-I`), `Config().read(); read_state()` on the rendered config.ini and the seed shows `image_folder_list == [~/Pictures/Wallpapers]`
 - [ ] 3.3 State the manual done-when for the user in the PR body: change wallpaper, re-run `scripts/user.sh`, log out/in → chosen wallpaper restored, no `config.ini.bak-*`
