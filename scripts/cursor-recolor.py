@@ -8,11 +8,20 @@ grey and black pixels (borders, shadows) stay as they are. With COLOUR2 the colo
 diagonal gradient across each cursor's drawn shape: COLOUR at the top-left (the arrow's
 tip), COLOUR2 at the bottom-right. Colours are hex, without '#'.
 
+The build is atomic: the theme is written whole to DST_DIR.tmp, and only then
+swapped in (DST_DIR moves to DST_DIR.old, DST_DIR.tmp becomes DST_DIR, DST_DIR.old
+is removed). A failed or killed run leaves the old theme, or none, never a partial
+one. An existing DST_DIR is replaced only when it is a cursor theme directory
+(cursors/ and index.theme); anything else is refused and left alone. index.theme
+ends with the stamp '# cursor-recolor: COLOUR [COLOUR2]' (lowercase), which
+system.sh checks to tell a complete theme in the wanted colours.
+
 user.sh uses it to build the default cursor, Layan-White-Umbra: Layan's white variant
 (github.com/vinceliuice/Layan-cursors, GPL-3.0) with its outline in Umbra amber → lilac.
 """
 import colorsys
 import os
+import re
 import shutil
 import struct
 import sys
@@ -66,15 +75,10 @@ def recolor(data, c1, c2):
     return bytes(d)
 
 
-def main():
-    if len(sys.argv) not in (5, 6):
-        sys.exit(__doc__)
-    src, dst, name, col1 = sys.argv[1:5]
-    c1 = rgb(col1)
-    c2 = rgb(sys.argv[5]) if len(sys.argv) == 6 else c1
-    shutil.rmtree(dst, ignore_errors=True)
-    shutil.copytree(src, dst, symlinks=True)   # the aliases are symlinks: keep them
-    cursors = os.path.join(dst, 'cursors')
+def build(src, out, name, c1, c2, stamp):
+    """Write the whole recoloured theme to OUT, which must not exist."""
+    shutil.copytree(src, out, symlinks=True)   # the aliases are symlinks: keep them
+    cursors = os.path.join(out, 'cursors')
     for f in os.listdir(cursors):
         p = os.path.join(cursors, f)
         if os.path.islink(p) or not os.path.isfile(p):
@@ -97,11 +101,57 @@ def main():
         if not os.path.lexists(p) and os.path.exists(os.path.join(cursors, target)):
             os.symlink(target, p)
     # Adwaita as fallback for any cursor name the theme does not draw
-    with open(os.path.join(dst, 'index.theme'), 'w') as fh:
+    with open(os.path.join(out, 'index.theme'), 'w') as fh:
         fh.write(f'[Icon Theme]\nName={name}\nComment={name} cursor theme\nInherits=Adwaita\n')
-    cursor_theme = os.path.join(dst, 'cursor.theme')
+        # the stamp system.sh checks: this theme is complete and built with these colours
+        fh.write(f'# cursor-recolor: {stamp}\n')
+    cursor_theme = os.path.join(out, 'cursor.theme')
     if os.path.exists(cursor_theme):
         os.remove(cursor_theme)
+
+
+def main():
+    if len(sys.argv) not in (5, 6):
+        sys.exit(__doc__)
+    src, dst, name = sys.argv[1:4]
+    colours = sys.argv[4:]
+    # check everything before touching the filesystem
+    for c in colours:
+        if not re.fullmatch(r'[0-9a-fA-F]{6}', c):
+            sys.exit(f'cursor-recolor: bad colour {c!r}: want 6 hex digits, without #')
+    if not os.path.isdir(os.path.join(src, 'cursors')):
+        sys.exit(f'cursor-recolor: {src}: no cursors/ directory, not a cursor theme')
+    dst = os.path.abspath(dst).rstrip('/')
+    # an existing DST is replaced only when it is a cursor theme: never remove anything else
+    if os.path.lexists(dst) and (
+            os.path.islink(dst) or not os.path.isdir(os.path.join(dst, 'cursors'))
+            or not os.path.isfile(os.path.join(dst, 'index.theme'))):
+        sys.exit(f'cursor-recolor: {dst} exists and is not a cursor theme directory '
+                 '(cursors/ and index.theme): not replacing it')
+    c1 = rgb(colours[0])
+    c2 = rgb(colours[1]) if len(colours) == 2 else c1
+    tmp, old = dst + '.tmp', dst + '.old'
+    try:
+        # leftovers of a killed run: this script's own names
+        for p in (tmp, old):
+            if os.path.lexists(p):
+                if os.path.isdir(p) and not os.path.islink(p):
+                    shutil.rmtree(p)
+                else:
+                    os.remove(p)
+        build(src, tmp, name, c1, c2, ' '.join(c.lower() for c in colours))
+        # Swap. rename() cannot replace a non-empty directory, so DST steps aside first;
+        # a kill between the two renames leaves no theme, and DST.old goes next run.
+        if os.path.lexists(dst):
+            os.rename(dst, old)
+        os.rename(tmp, dst)
+        shutil.rmtree(old, ignore_errors=True)
+    except BaseException:
+        # any failure, Ctrl-C included: drop the half-built theme, put DST back
+        shutil.rmtree(tmp, ignore_errors=True)
+        if not os.path.lexists(dst) and os.path.lexists(old):
+            os.rename(old, dst)
+        raise
 
 
 if __name__ == '__main__':

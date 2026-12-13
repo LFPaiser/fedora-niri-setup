@@ -28,7 +28,8 @@ docs/                     extra documentation (apps.md, ...)
 wallpapers/               default wallpaper (the Umbra palette is derived from it;
                           Fedora's own night wallpaper is set up as the second option)
 ks/                       VM only: unattended install (wipes the disk!) and oemdrv-ks.iso
-tests/                    stubbed checks that install nothing: tests/setup-choices.sh (saved choices)
+tests/                    stubbed checks that install nothing: tests/setup-choices.sh (saved choices),
+                          tests/cursor-recolor.sh (atomic cursor theme build)
 vm_ed25519                VM only (optional, not committed): SSH key for the test VM
 ```
 

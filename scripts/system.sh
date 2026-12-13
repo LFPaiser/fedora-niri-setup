@@ -109,14 +109,20 @@ step "Cursor: Layan-White-Umbra for the whole system"
 # (scripts/cursor-recolor.py). Installed system-wide and made the default theme, so
 # root apps (pkexec, sudo), other users and the login screen get it too. Adwaita
 # stays as Layan's fallback (Inherits=Adwaita), for any name Layan does not draw.
-if [ ! -d /usr/share/icons/Layan-White-Umbra ]; then
+# Rebuilt unless index.theme carries the stamp cursor-recolor.py writes last for these
+# colours: a missing, stale or differently coloured theme has none.
+cursor_colours="d08a30 a560c0"
+cursor_dir=/usr/share/icons/Layan-White-Umbra
+if ! grep -qxF "# cursor-recolor: $cursor_colours" "$cursor_dir/index.theme" 2>/dev/null; then
     tmp=$(mktemp -d)
     curl -fsSL --retry 3 https://github.com/vinceliuice/Layan-cursors/archive/refs/heads/master.tar.gz | tar -xz -C "$tmp"
+    # shellcheck disable=SC2086  # two colours, split on purpose
     python3 -I "$here/scripts/cursor-recolor.py" "$tmp"/Layan-cursors-*/dist-white \
-        /usr/share/icons/Layan-White-Umbra Layan-White-Umbra d08a30 a560c0
-    chmod -R a+rX /usr/share/icons/Layan-White-Umbra
+        "$cursor_dir" Layan-White-Umbra $cursor_colours
     rm -rf "$tmp"
 fi
+# every run, so a kill between the swap and this line is fixed on the next one
+chmod -R a+rX "$cursor_dir"
 printf '[Icon Theme]\nInherits=Layan-White-Umbra\n' > /usr/share/icons/default/index.theme
 
 step "Terminal tools"
