@@ -5,7 +5,7 @@
 - [x] 1.2 Run the step's lines against three scratch `btop.conf` states (missing; btop-written with `update_ms = 300` and another theme; neither key) with `HOME` in a scratch dir, plus a second run on each; each ends with one line per key and other lines untouched
 
 ## 2. Docs
-- [ ] 2.1 `README.md` Shell row: mention btop's 2 s refresh
+- [x] 2.1 `README.md` Shell row: mention btop's 2 s refresh
 
 ## 3. Verify
 - [ ] 3.1 Run the Orca gate (`orca-lc gate`)
