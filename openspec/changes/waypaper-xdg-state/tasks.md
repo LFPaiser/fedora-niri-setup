@@ -6,8 +6,8 @@
 
 ## 2. Docs
 - [x] 2.1 `dotfiles/local-share/nemo/actions/set-wallpaper.nemo_action:2-4`: "saved in waypaper/config.ini" → "saved in Waypaper's state file"
-- [ ] 2.2 `README.md` §7 wallpaper bullet (~`:287-290`): say the choice is kept in `~/.local/state/waypaper/state.ini`, which re-running setup does not touch
-- [ ] 2.3 Do not edit `dotfiles/local-bin/set-wallpaper` (draft PR #408 owns it)
+- [x] 2.2 `README.md` §7 wallpaper bullet (~`:287-290`): say the choice is kept in `~/.local/state/waypaper/state.ini`, which re-running setup does not touch
+- [x] 2.3 Do not edit `dotfiles/local-bin/set-wallpaper` (draft PR #408 owns it)
 
 ## 3. Verification
 - [ ] 3.1 `orca-lc gate` passes
