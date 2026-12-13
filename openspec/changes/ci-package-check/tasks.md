@@ -5,7 +5,7 @@
 - [x] 1.2 `multimedia-swaps.txt` and `gpu-amd-swaps.txt` hold `from to` lines; `groups.txt` holds `development-tools` and `c-development`
 
 ## 2. system.sh
-- [ ] 2.1 Add `pkgs <file>` (strip comments and blanks, one `rpm -E` over the text, fail on a missing file) and `install_list <file>...` (`mapfile` into an array, then `dnf_install`); keep `dnf_install` and `--skip-unavailable`
+- [x] 2.1 Add `pkgs <file>` (strip comments and blanks, one `rpm -E` over the text, fail on a missing file) and `install_list <file>...` (`mapfile` into an array, then `dnf_install`); keep `dnf_install` and `--skip-unavailable`
 - [ ] 2.2 Replace every inline name list with `install_list`, `groups.txt` with `dnf -y group install --skip-unavailable`, and each swap with a loop over the swap file running `dnf -y swap "$from" "$to" --allowerasing || true`; the notification step removes the other daemon's file's names
 - [ ] 2.3 Keep each step's `step` line, comments and condition as they are
 
