@@ -67,29 +67,10 @@ def recolor(data, c1, c2):
     return bytes(d)
 
 
-def main():
-    if len(sys.argv) not in (5, 6):
-        sys.exit(__doc__)
-    src, dst, name = sys.argv[1:4]
-    colours = sys.argv[4:]
-    # check everything before touching the filesystem
-    for c in colours:
-        if not re.fullmatch(r'[0-9a-fA-F]{6}', c):
-            sys.exit(f'cursor-recolor: bad colour {c!r}: want 6 hex digits, without #')
-    if not os.path.isdir(os.path.join(src, 'cursors')):
-        sys.exit(f'cursor-recolor: {src}: no cursors/ directory, not a cursor theme')
-    dst = os.path.abspath(dst).rstrip('/')
-    # an existing DST is replaced only when it is a cursor theme: never remove anything else
-    if os.path.lexists(dst) and (
-            os.path.islink(dst) or not os.path.isdir(os.path.join(dst, 'cursors'))
-            or not os.path.isfile(os.path.join(dst, 'index.theme'))):
-        sys.exit(f'cursor-recolor: {dst} exists and is not a cursor theme directory '
-                 '(cursors/ and index.theme): not replacing it')
-    c1 = rgb(colours[0])
-    c2 = rgb(colours[1]) if len(colours) == 2 else c1
-    shutil.rmtree(dst, ignore_errors=True)
-    shutil.copytree(src, dst, symlinks=True)   # the aliases are symlinks: keep them
-    cursors = os.path.join(dst, 'cursors')
+def build(src, out, name, c1, c2):
+    """Write the whole recoloured theme to OUT, which must not exist."""
+    shutil.copytree(src, out, symlinks=True)   # the aliases are symlinks: keep them
+    cursors = os.path.join(out, 'cursors')
     for f in os.listdir(cursors):
         p = os.path.join(cursors, f)
         if os.path.islink(p) or not os.path.isfile(p):
@@ -112,11 +93,42 @@ def main():
         if not os.path.lexists(p) and os.path.exists(os.path.join(cursors, target)):
             os.symlink(target, p)
     # Adwaita as fallback for any cursor name the theme does not draw
-    with open(os.path.join(dst, 'index.theme'), 'w') as fh:
+    with open(os.path.join(out, 'index.theme'), 'w') as fh:
         fh.write(f'[Icon Theme]\nName={name}\nComment={name} cursor theme\nInherits=Adwaita\n')
-    cursor_theme = os.path.join(dst, 'cursor.theme')
+    cursor_theme = os.path.join(out, 'cursor.theme')
     if os.path.exists(cursor_theme):
         os.remove(cursor_theme)
+
+
+def main():
+    if len(sys.argv) not in (5, 6):
+        sys.exit(__doc__)
+    src, dst, name = sys.argv[1:4]
+    colours = sys.argv[4:]
+    # check everything before touching the filesystem
+    for c in colours:
+        if not re.fullmatch(r'[0-9a-fA-F]{6}', c):
+            sys.exit(f'cursor-recolor: bad colour {c!r}: want 6 hex digits, without #')
+    if not os.path.isdir(os.path.join(src, 'cursors')):
+        sys.exit(f'cursor-recolor: {src}: no cursors/ directory, not a cursor theme')
+    dst = os.path.abspath(dst).rstrip('/')
+    # an existing DST is replaced only when it is a cursor theme: never remove anything else
+    if os.path.lexists(dst) and (
+            os.path.islink(dst) or not os.path.isdir(os.path.join(dst, 'cursors'))
+            or not os.path.isfile(os.path.join(dst, 'index.theme'))):
+        sys.exit(f'cursor-recolor: {dst} exists and is not a cursor theme directory '
+                 '(cursors/ and index.theme): not replacing it')
+    c1 = rgb(colours[0])
+    c2 = rgb(colours[1]) if len(colours) == 2 else c1
+    tmp, old = dst + '.tmp', dst + '.old'
+    # leftovers of a killed run: this script's own names
+    for p in (tmp, old):
+        if os.path.lexists(p):
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p)
+            else:
+                os.remove(p)
+    build(src, tmp, name, c1, c2)
 
 
 if __name__ == '__main__':
