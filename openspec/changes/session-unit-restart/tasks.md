@@ -6,7 +6,7 @@
 ## 2. Restart policy
 - [x] 2.1 `swayidle.service`: in `[Unit]` add `StartLimitIntervalSec=60`, `StartLimitBurst=20`, `OnFailure=notify-failed@%n.service`; in `[Service]` add `RestartSec=2` after `Restart=on-failure`; keep `KillMode=process` and `ExecStopPost=`; update the header comment
 - [x] 2.2 `cliphist.service`: same settings; update the header comment
-- [ ] 2.3 `mako.service.d/restart.conf`: add the `[Unit]` block and `RestartSec=2`; update its comment
+- [x] 2.3 `mako.service.d/restart.conf`: add the `[Unit]` block and `RestartSec=2`; update its comment
 - [ ] 2.4 Add `swaync.service.d/restart.conf` with the `[Unit]` block, `Restart=on-failure` and `RestartSec=2`, and a comment saying Fedora's unit has only `Restart=on-failure`
 
 ## 3. Comments
