@@ -9,5 +9,5 @@
 - [x] 2.2 `bash -n scripts/user.sh` and `ci/shellcheck.sh` pass
 
 ## 3. Verify
-- [ ] 3.1 Run the Orca gate (`orca-lc gate`)
+- [x] 3.1 Run the Orca gate (`orca-lc gate`)
 - [ ] 3.2 Leave the fresh-install check (`tldr tar` in Umbra colours with no manual step) for the user's next VM install; note it in the report
