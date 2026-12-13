@@ -1,0 +1,15 @@
+# tealdeer (tldr): fetch the page cache when missing or stale; Umbra colours.
+[updates]
+auto_update = true
+
+[style.description]
+foreground = { rgb = { r = 253, g = 240, b = 220 } }  # cream
+
+[style.command_name]
+foreground = { rgb = { r = 224, g = 160, b = 80 } }   # amber
+
+[style.example_code]
+foreground = { rgb = { r = 197, g = 139, b = 214 } }  # lilac
+
+[style.example_variable]
+foreground = { rgb = { r = 242, g = 207, b = 138 } }  # yellow
