@@ -15,7 +15,10 @@
   `zlib-ng-compat-devel`, `code`, `ghostty`, `virtualbox-guest-additions`,
   `mesa-va-drivers-freeworld`, `ffmpeg` and `f44-backgrounds-base` resolve;
   `mesa-vdpau-drivers-freeworld` does **not**. The ticket's own sweep of
-  ~145 names found everything else resolving.
+  ~145 names found everything else resolving, but the `fedora:44` run of
+  `ci/packages.sh` (task 6.3) also finds `nvidia-vaapi-driver`
+  (`gpu-nvidia.txt`) unresolved: RPM Fusion ships it as
+  `libva-nvidia-driver`, which does not provide the old name.
 - `code` is in Microsoft's VS Code repo (system.sh:53-65), which the ticket's
   list of CI repos left out.
 - The scottames/ghostty COPR has `fedora-44`, `fedora-45` and
@@ -36,7 +39,8 @@ longer resolves; package names in files that system.sh and the check share;
 a weekly run that catches renames on 44 and rawhide and files an issue.
 
 Non-goals: changing what or when system.sh installs; `ks/ks.cfg`; Flatpak
-IDs; fixing the `mesa-vdpau-drivers-freeworld` miss.
+IDs; fixing the `mesa-vdpau-drivers-freeworld` and `nvidia-vaapi-driver`
+misses.
 
 ## Design
 
@@ -223,14 +227,19 @@ installs, one file per step; checked by ci/packages.sh") and a
   `dnf install`, `dnf group install` and `dnf swap` calls match the old
   script's for the default flags, `--notifications=mako` and `--gaming`.
 - `ci/packages.sh --setup-repos` in `fedora:44` (podman): exits 1 and lists
-  only `gpu-amd-swaps.txt:<line>: mesa-vdpau-drivers-freeworld`. With a
-  typo added to a scratch copy of a file, that name is listed too.
-  In `fedora:rawhide`: it runs to the end (result recorded, not required
-  green).
+  only `gpu-amd-swaps.txt:<line>: mesa-vdpau-drivers-freeworld` and
+  `gpu-nvidia.txt:<line>: nvidia-vaapi-driver`. With a typo added to a
+  scratch copy of a file, that name is listed too.
+  In `fedora:rawhide`: result recorded, not required green. The local run
+  exited 2 at repo setup: the RPM Fusion mirror this host was sent to
+  answered 404 for the `-rawhide` release RPMs, so no name was checked.
+  Whether rawhide reaches the name check is shown by the first scheduled
+  run on GitHub.
 - `actionlint` on `packages.yml` if available, else reviewed by eye. The
   real runs (push, and a `workflow_dispatch`) are confirmed after the user
   pushes. The issue path is first exercised by the first scheduled run.
-  This change's own pull request is expected red on the mesa-vdpau name.
+  This change's own pull request is expected red on
+  `mesa-vdpau-drivers-freeworld` and `nvidia-vaapi-driver`.
 
 ## Decisions
 
@@ -240,7 +249,8 @@ installs, one file per step; checked by ci/packages.sh") and a
 - Swap pairs split by condition into `multimedia-swaps.txt` and `gpu-amd-swaps.txt` (refines "swaps.txt", since the AMD swaps are conditional) — decided: propose
 - `--skip-unavailable` stays in system.sh; CI is the guard — decided: user (accepted recommendation)
 - CI enables the same repos system.sh does: RPM Fusion free and nonfree, scottames/ghostty COPR, VS Code — decided: user (accepted recommendation)
-- `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` stays; the check starts red on it until a follow-up replaces or drops it (no allowlist) — decided: user
+- `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` stays; the check starts red on it until follow-up #397 replaces or drops it (no allowlist) — decided: user
+- `nvidia-vaapi-driver` stays unchanged in this change; the check starts red on it too until follow-up #399 renames it to `libva-nvidia-driver` — decided: user
 - Fedora 44 on push/PR; 44 and rawhide on the weekly run — decided: user (accepted recommendation)
 - Weekly schedule, Monday 06:00 UTC — decided: user (accepted recommendation)
 - A scheduled failure opens one issue per Fedora version in the repo's issue format (`bug`, `area:repo-ci`, `priority:high` for 44 / `priority:medium` for rawhide), comments on it if already open, and closes it on the next green scheduled run; push/PR/dispatch runs never file issues — decided: user
@@ -249,12 +259,13 @@ installs, one file per step; checked by ci/packages.sh") and a
 - Check script `ci/packages.sh` (runnable locally in a Fedora container, `--setup-repos` flag) and a separate workflow `packages.yml`; `check.yml` and review-gate untouched — decided: user (accepted recommendation)
 - Output: every miss as `file:line: name` plus a `::error` annotation, full list before exit 1 — decided: user (accepted recommendation)
 - `issues: write` only on the scheduled `report` job; `check` runs with `contents: read` — decided: propose
-- Out of scope, follow-ups for the orchestrator: `ks/ks.cfg %packages`, Flatpak IDs, the mesa-vdpau replacement — decided: user (accepted recommendation)
+- Out of scope, follow-ups: `ks/ks.cfg %packages` (#395), Flatpak IDs (#396), the mesa-vdpau replacement (#397), `area:ci` vs `area:repo-ci` in `.github/labels.yml` (#398), the `nvidia-vaapi-driver` rename (#399) — decided: user (accepted recommendation; #399 added 2026-12-13)
 
 ## Risks
 
 - This change's pull request and every later one that touches the package
-  files show red until the mesa-vdpau follow-up lands. A second, new miss
+  files show red until the mesa-vdpau (#397) and nvidia-vaapi-driver (#399)
+  follow-ups land. A second, new miss
   hides under the same red ❌. The listed names are the signal, not the
   colour.
 - Rawhide breaks for reasons unrelated to these names (repos not yet
@@ -262,7 +273,7 @@ installs, one file per step; checked by ci/packages.sh") and a
   scheduled run is red.
 - `area:repo-ci` is the label the repo's issues use, but `.github/labels.yml`
   lists `area:ci`. The workflow uses `area:repo-ci`. Reconciling the two is
-  left to the orchestrator.
+  follow-up #398.
 - `--whatprovides` counts a provide as resolved (`wget` → `wget2-wget`). A
   package that survives only as a provide of something else passes. That
   matches what `dnf install` does.
