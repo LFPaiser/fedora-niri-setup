@@ -1,6 +1,6 @@
 [Nemo Action]
 # Right-click an image → set it as the wallpaper through Waypaper, so it is
-# applied by awww, saved in waypaper/config.ini and the lock screen follows
+# applied by awww, saved in Waypaper's state file and the lock screen follows
 # (~/Pictures/Wallpapers/.current, Waypaper's post_command).
 Name=Definir como wallpaper
 Comment=Usar esta imagem como papel de parede

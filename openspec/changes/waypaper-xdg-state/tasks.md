@@ -5,7 +5,7 @@
 - [x] 1.2 `scripts/user.sh`, wallpaper step after the `.current` line (`:164`): when `"${XDG_STATE_HOME:-$HOME/.local/state}/waypaper/state.ini"` does not exist, `mkdir -p` its directory and write `[State]` with `backend = awww`, `folder = ~/Pictures/Wallpapers`, `monitors = All`, `wallpaper = ~/Pictures/Wallpapers/umbra-construction-v2.png` (literal `~`, as Waypaper writes it), plus a one-line comment on why (Waypaper falls back to ~/Pictures without it); never overwrite an existing file
 
 ## 2. Docs
-- [ ] 2.1 `dotfiles/local-share/nemo/actions/set-wallpaper.nemo_action:2-4`: "saved in waypaper/config.ini" → "saved in Waypaper's state file"
+- [x] 2.1 `dotfiles/local-share/nemo/actions/set-wallpaper.nemo_action:2-4`: "saved in waypaper/config.ini" → "saved in Waypaper's state file"
 - [ ] 2.2 `README.md` §7 wallpaper bullet (~`:287-290`): say the choice is kept in `~/.local/state/waypaper/state.ini`, which re-running setup does not touch
 - [ ] 2.3 Do not edit `dotfiles/local-bin/set-wallpaper` (draft PR #408 owns it)
 
