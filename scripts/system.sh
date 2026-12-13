@@ -121,6 +121,8 @@ if ! grep -qxF "# cursor-recolor: $cursor_colours" "$cursor_dir/index.theme" 2>/
         "$cursor_dir" Layan-White-Umbra $cursor_colours
     rm -rf "$tmp"
 fi
+# every run, so a kill between the swap and this line is fixed on the next one
+chmod -R a+rX "$cursor_dir"
 printf '[Icon Theme]\nInherits=Layan-White-Umbra\n' > /usr/share/icons/default/index.theme
 
 step "Terminal tools"

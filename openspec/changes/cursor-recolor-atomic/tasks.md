@@ -10,7 +10,7 @@
 
 ## 2. system.sh
 - [x] 2.1 Name the colours and the directory once (`cursor_colours`, `cursor_dir`); rebuild unless `grep -qxF "# cursor-recolor: $cursor_colours" "$cursor_dir/index.theme"` succeeds (design.md)
-- [ ] 2.2 `chmod -R a+rX "$cursor_dir"` after the `if`, on every run
+- [x] 2.2 `chmod -R a+rX "$cursor_dir"` after the `if`, on every run
 
 ## 3. Check
 - [ ] 3.1 `orca-lc test-lock on`, add `tests/cursor-recolor.sh` (offline, no root, temp dir, exit 0 when all pass), `orca-lc test-lock off`; it covers: first build (aliases, stamp, no `cursor.theme`, no `.tmp`/`.old`); rebuild over a complete theme; truncated Xcursor in SRC → old DST byte-identical (compare `find … -printf` + `sha256sum`), non-zero exit, no `.tmp`/`.old`; leftover `.tmp`/`.old` cleaned; DST without `cursors/` → refused, untouched; DST a symlink → refused; bad colour → refused, nothing created; script passes `shellcheck -S error`
