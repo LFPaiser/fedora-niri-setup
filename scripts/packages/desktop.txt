@@ -41,7 +41,6 @@ nautilus
 file-roller
 gwenview
 gnome-text-editor
-tuned-ppd
 f%{fedora}-backgrounds-base
 libjxl-utils
 # awww + Waypaper (python3-gobject also: idle-fade)

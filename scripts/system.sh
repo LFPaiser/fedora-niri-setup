@@ -47,19 +47,25 @@ pkgs() {   # print a package file's entries, one per line, macros expanded
     text=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f")
     [ -z "$text" ] || rpm -E "$text"
 }
-pkg_array() {   # pkg_array <array name> <file>...: read the files' entries into the array
-    local -n _arr=$1; shift
-    local f list
-    _arr=()
+pkg_names() {   # pkg_names <file>...: read the files' entries into the array pkg_list
+    local f text
+    pkg_list=()
     for f in "$@"; do
-        list=$(pkgs "$f")
-        [ -z "$list" ] || mapfile -t -O "${#_arr[@]}" _arr <<<"$list"
+        text=$(pkgs "$f")
+        [ -z "$text" ] || mapfile -t -O "${#pkg_list[@]}" pkg_list <<<"$text"
     done
 }
 install_list() {   # install_list <file>...
-    local names
-    pkg_array names "$@"
-    dnf_install "${names[@]}"
+    pkg_names "$@"
+    dnf_install "${pkg_list[@]}"
+}
+swap_list() {   # swap_list <file>: run each "from to" line as a dnf swap; a failed swap is not fatal
+    local from to line
+    pkg_names "$1"
+    for line in "${pkg_list[@]}"; do
+        read -r from to <<<"$line"
+        dnf -y swap "$from" "$to" --allowerasing || true
+    done
 }
 
 step "Fedora $fedora | virtualization: $virt | gaming: $gaming | notifications: $notif | boot menu: $boot_menu | user: $TARGET_USER"
@@ -68,7 +74,7 @@ step "dnf: parallel downloads"
 grep -q '^max_parallel_downloads' /etc/dnf/dnf.conf || echo 'max_parallel_downloads=10' >> /etc/dnf/dnf.conf
 
 step "Repositories: RPM Fusion, Ghostty COPR, VS Code, Flathub"
-dnf_install dnf5-plugins pciutils
+install_list bootstrap.txt
 rpm -q rpmfusion-free-release >/dev/null || dnf -y install \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$fedora.noarch.rpm" \
     "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$fedora.noarch.rpm"
@@ -95,25 +101,13 @@ step "System update"
 dnf -y upgrade --refresh
 
 step "Desktop: niri + bar, launcher, notifications, lock, portals"
-dnf_install niri xwayland-satellite greetd tuigreet \
-    waybar fuzzel gtklock swayidle wob libnotify \
-    gtk-layer-shell python3-cairo \
-    xdg-desktop-portal-gnome xdg-desktop-portal-gtk gnome-keyring mate-polkit \
-    pipewire pipewire-pulseaudio wireplumber pavucontrol wiremix wf-recorder xdg-terminal-exec \
-    NetworkManager-tui network-manager-applet blueman \
-    wl-clipboard wtype qalculate cliphist grim slurp brightnessctl playerctl \
-    ghostty kitty foot nemo nemo-fileroller nautilus file-roller gwenview gnome-text-editor \
-    f"$fedora"-backgrounds-base libjxl-utils \
-    cargo lz4-devel wayland-devel wayland-protocols-devel python3-gobject gtk3  # awww + Waypaper (python3-gobject also: idle-fade)
+install_list desktop.txt
 
 step "Notifications: $notif"
 # swaync and mako both claim org.freedesktop.Notifications; with both installed
 # systemd refuses to load either unit and D-Bus may start the wrong one.
-if [ "$notif" = swaync ]; then
-    dnf_install SwayNotificationCenter; dnf -y remove mako || true
-else
-    dnf_install mako; dnf -y remove SwayNotificationCenter || true
-fi
+if [ "$notif" = swaync ]; then other=mako; else other=swaync; fi
+install_list "$notif.txt"; pkg_names "$other.txt"; dnf -y remove "${pkg_list[@]}" || true
 
 step "Power profiles: tuned + tuned-ppd"
 # tuned-ppd serves the power-profiles-daemon API (powerprofilesctl, waybar).
@@ -121,20 +115,17 @@ step "Power profiles: tuned + tuned-ppd"
 # cleaned it up. Fedora's presets enable both units on install; enabling them
 # here keeps them on if a preset or a hand change says otherwise. In a VM tuned
 # picks the virtual-guest profile by itself.
-dnf_install tuned tuned-ppd
+install_list power-profiles.txt
 systemctl enable --now tuned tuned-ppd
 
 step "Qt apps follow the Umbra palette (qt6ct)"
-dnf_install qt6ct
+install_list qt.txt
 
 step "Input method: fcitx5 (br/us layouts, dead keys, emoji; Japanese, Chinese, Korean)"
-dnf_install fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool fcitx5-lua \
-    fcitx5-mozc fcitx5-chinese-addons fcitx5-hangul
+install_list input-method.txt
 
 step "Look & feel: themes, icons, fonts"
-dnf_install adw-gtk3-theme papirus-icon-theme rsms-inter-fonts \
-    google-noto-sans-fonts google-noto-emoji-fonts google-noto-sans-cjk-fonts \
-    fontawesome-fonts-all jetbrains-mono-fonts-all
+install_list look.txt
 
 step "Cursor: Layan-White-Umbra for the whole system"
 # Layan's white variant with its outline recoloured to an Umbra amber -> lilac gradient
@@ -160,25 +151,23 @@ chmod -R a+rX "$cursor_dir"
 printf '[Icon Theme]\nInherits=Layan-White-Umbra\n' > /usr/share/icons/default/index.theme
 
 step "Terminal tools"
-dnf_install fish direnv eza zoxide fzf bat ripgrep fd-find btop fastfetch tealdeer jq \
-    git gh curl wget unzip 7zip cpio vim-enhanced htop
+install_list terminal.txt
 
 step "Development: compilers, containers, Docker, VS Code"
-dnf -y group install --skip-unavailable development-tools c-development
-dnf_install gcc-c++ cmake pkgconf openssl-devel zlib-devel \
-    podman podman-compose toolbox distrobox uv code
-dnf_install moby-engine docker-compose docker-buildx
+pkg_names groups.txt
+dnf -y group install --skip-unavailable "${pkg_list[@]}"
+install_list dev.txt
+install_list docker.txt
 systemctl enable docker
 usermod -aG docker "$TARGET_USER"
 
 step "Multimedia: full codecs (RPM Fusion), mpv, yt-dlp"
-dnf -y swap ffmpeg-free ffmpeg --allowerasing || true
-dnf_install gstreamer1-plugins-bad-freeworld gstreamer1-plugins-ugly \
-    gstreamer1-plugin-libav gstreamer1-plugin-openh264 mpv yt-dlp
+swap_list multimedia-swaps.txt
+install_list multimedia.txt
 
 step "Firefox: uBlock Origin, Umbra theme, no telemetry (system policy)"
 install -Dm644 "$here/system-files/firefox-policies.json" /etc/firefox/policies/policies.json
-dnf_install firefox
+install_list firefox.txt
 
 step "Office: LibreOffice (Writer, Calc, Impress) from Flathub"
 # Flathub build: follows upstream releases and stays out of dnf upgrades.
@@ -190,22 +179,20 @@ if ! $is_vm; then
     step "GPU drivers"
     echo "$gpus"
     if grep -qi intel <<<"$gpus"; then
-        dnf_install intel-media-driver libva-utils
+        install_list gpu-intel.txt
     fi
     if grep -Eqi 'amd|ati ' <<<"$gpus"; then
-        dnf -y swap mesa-va-drivers mesa-va-drivers-freeworld --allowerasing || true
-        dnf -y swap mesa-vdpau-drivers mesa-vdpau-drivers-freeworld --allowerasing || true
+        swap_list gpu-amd-swaps.txt
     fi
     if grep -qi nvidia <<<"$gpus"; then
-        dnf_install akmod-nvidia xorg-x11-drv-nvidia-cuda xorg-x11-drv-nvidia-power \
-            nvidia-vaapi-driver libva-utils switcheroo-control
+        install_list gpu-nvidia.txt
         systemctl enable --now switcheroo-control
         systemctl enable nvidia-suspend nvidia-resume nvidia-hibernate || true
         # Let the GPU power off when idle (laptop battery). Needed explicitly on
         # Turing cards (GTX 16xx, RTX 20xx); newer cards do it by default.
         echo 'options nvidia NVreg_DynamicPowerManagement=0x02' > /etc/modprobe.d/nvidia-power.conf
         if mokutil --sb-state 2>/dev/null | grep -q enabled; then
-            dnf_install akmods mokutil openssl
+            install_list gpu-nvidia-secureboot.txt
             [ -f /etc/pki/akmods/certs/public_key.der ] || kmodgenca -a
             if ! mokutil --test-key /etc/pki/akmods/certs/public_key.der 2>/dev/null | grep -q 'already enrolled'; then
                 echo
@@ -222,7 +209,7 @@ fi
 
 if [ "$gaming" = yes ]; then
     step "Gaming: Steam, GameMode, MangoHud, gamescope, Heroic, ProtonUp-Qt"
-    dnf_install steam gamemode mangohud gamescope
+    install_list gaming.txt
     flatpak install -y --noninteractive flathub com.heroicgameslauncher.hgl net.davidotek.pupgui2
 fi
 
@@ -231,7 +218,7 @@ fi
 if [ "$virt" = oracle ]; then
     step "VirtualBox guest additions"
     # Also syncs the guest clock with the Windows host (boot offset: README §9).
-    dnf_install virtualbox-guest-additions
+    install_list virtualbox.txt
     # The virtual GPU only offers OpenGL 4.1; Ghostty needs 4.3, so render it in software.
     printf '#!/bin/sh\nLIBGL_ALWAYS_SOFTWARE=1 exec /usr/bin/ghostty "$@"\n' > /usr/local/bin/ghostty
     chmod 755 /usr/local/bin/ghostty
@@ -245,7 +232,7 @@ step "Locale: English messages, Brazilian formats"
 # Programs speak English (errors and docs are easier to search); dates (dd/mm/aaaa, 24h),
 # currency (R$), paper (A4), units and addresses are Brazilian. LC_NUMERIC stays en_US:
 # with pt_BR's decimal comma, shell scripts break (bash's printf rejects "3.5").
-dnf_install glibc-langpack-pt
+install_list locale.txt
 localectl set-locale LANG=en_US.UTF-8 LC_TIME=pt_BR.UTF-8 LC_MONETARY=pt_BR.UTF-8 \
     LC_PAPER=pt_BR.UTF-8 LC_MEASUREMENT=pt_BR.UTF-8 LC_ADDRESS=pt_BR.UTF-8 \
     LC_TELEPHONE=pt_BR.UTF-8 LC_NAME=pt_BR.UTF-8 || true
