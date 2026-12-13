@@ -257,6 +257,12 @@ step "bat + delta: Umbra syntax theme"
 # bat and delta only see themes/Umbra.tmTheme after the cache is rebuilt.
 command -v bat >/dev/null && bat cache --build >/dev/null
 
+step "tealdeer: tldr page cache"
+# ~/.config/tealdeer/config.toml (installed above) has auto_update on, so a failed
+# download here is retried by the next tldr call.
+install_tldr_cache() { tldr --update; }
+try "tldr cache" install_tldr_cache
+
 step "fish: fisher + plugins (dotfiles/config/fish/fish_plugins: done)"
 # fisher is not packaged, so it is fetched once; "fisher update" then installs everything
 # listed in fish_plugins (fisher itself too) and updates the rest.
