@@ -28,5 +28,5 @@
 - [x] 6.2 Stubbed system.sh run (stub dnf, rpm, flatpak, systemctl and the rest; scratchpad, not committed): `dnf` calls match the old script's for default flags, `--notifications=mako` and `--gaming`
 - [x] 6.3 `podman run --rm -v "$PWD":/src:Z -w /src fedora:44 ci/packages.sh --setup-repos`: exits 1 listing only `mesa-vdpau-drivers-freeworld` from `gpu-amd-swaps.txt`; with a typo in a scratch copy, the typo is listed too; record the `fedora:rawhide` result
 - [x] 6.4 `ci/shellcheck.sh` passes; `actionlint` on `packages.yml` if installed, else reviewed by eye
-- [ ] 6.5 Run the Orca gate (`orca-lc gate`)
-- [ ] 6.6 Note in the report: push/dispatch runs and the scheduled issue path are confirmed after the user pushes; this change's pull request is expected red on the mesa-vdpau name
+- [x] 6.5 Run the Orca gate (`orca-lc gate`)
+- [x] 6.6 Note in the report: push/dispatch runs and the scheduled issue path are confirmed after the user pushes; this change's pull request is expected red on the mesa-vdpau name
