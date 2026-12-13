@@ -1,0 +1,32 @@
+# Tasks: ci-package-check
+
+## 1. Package files
+- [ ] 1.1 Create `scripts/packages/` with the 21 files in design.md's table, moving each name from system.sh in its current order and keeping the inline comments (awww + Waypaper); write `f%{fedora}-backgrounds-base`
+- [ ] 1.2 `multimedia-swaps.txt` and `gpu-amd-swaps.txt` hold `from to` lines; `groups.txt` holds `development-tools` and `c-development`
+
+## 2. system.sh
+- [ ] 2.1 Add `pkgs <file>` (strip comments and blanks, one `rpm -E` over the text, fail on a missing file) and `install_list <file>...` (`mapfile` into an array, then `dnf_install`); keep `dnf_install` and `--skip-unavailable`
+- [ ] 2.2 Replace every inline name list with `install_list`, `groups.txt` with `dnf -y group install --skip-unavailable`, and each swap with a loop over the swap file running `dnf -y swap "$from" "$to" --allowerasing || true`; the notification step removes the other daemon's file's names
+- [ ] 2.3 Keep each step's `step` line, comments and condition as they are
+
+## 3. ci/packages.sh
+- [ ] 3.1 New executable bash script: `--setup-repos` (dnf5-plugins, RPM Fusion free+nonfree release RPMs by `%fedora` or `-rawhide`, `dnf copr enable scottames/ghostty`, VS Code repo file and key as in system.sh); every setup step `|| exit 2`
+- [ ] 3.2 Read every `scripts/packages/*.txt` the way system.sh does, keeping file and line per entry
+- [ ] 3.3 Check package names (`dnf repoquery --whatprovides`), group ids (`dnf group info`), swap targets; batching allowed, misses attributed per name
+- [ ] 3.4 Print each miss as `scripts/packages/<file>:<line>: <name> does not resolve on Fedora <version>`, plus `::error file=…,line=…::` when `GITHUB_ACTIONS=true`; write `<file>:<line>\t<name>` lines to `$PACKAGES_MISSES` when set; exit 1 on misses, 0 when clean, 2 on setup or read errors
+
+## 4. Workflow
+- [ ] 4.1 `.github/workflows/packages.yml`: triggers (push/pull_request with the paths filter, weekly `0 6 * * 1`, workflow_dispatch), `permissions: contents: read`
+- [ ] 4.2 Job `check`: `container: fedora:${{ matrix.fedora }}`, matrix `["44","rawhide"]` on schedule else `["44"]`, `fail-fast: false`; checkout, run `ci/packages.sh --setup-repos`, `if: always()` step writes `pass`/`misses`+list/`error` and uploads `result-<version>`
+- [ ] 4.3 Job `report` (schedule only, `needs: check`, `if: always()`, `issues: write`): per version, create or comment the `ci: packages no longer resolve on Fedora <version>` issue on `misses` (body and labels as in design.md), comment and close it on `pass`, nothing on `error` or no artifact
+
+## 5. Docs
+- [ ] 5.1 README.md layout block: `scripts/packages/` line and a `ci/` line naming `ci/shellcheck.sh` and `ci/packages.sh`
+
+## 6. Verify
+- [ ] 6.1 Same names before and after: compare `git show main:scripts/system.sh`'s names with the union of the expanded files (scratchpad script, not committed)
+- [ ] 6.2 Stubbed system.sh run (stub dnf, rpm, flatpak, systemctl and the rest; scratchpad, not committed): `dnf` calls match the old script's for default flags, `--notifications=mako` and `--gaming`
+- [ ] 6.3 `podman run --rm -v "$PWD":/src:Z -w /src fedora:44 ci/packages.sh --setup-repos`: exits 1 listing only `mesa-vdpau-drivers-freeworld` from `gpu-amd-swaps.txt`; with a typo in a scratch copy, the typo is listed too; record the `fedora:rawhide` result
+- [ ] 6.4 `ci/shellcheck.sh` passes; `actionlint` on `packages.yml` if installed, else reviewed by eye
+- [ ] 6.5 Run the Orca gate (`orca-lc gate`)
+- [ ] 6.6 Note in the report: push/dispatch runs and the scheduled issue path are confirmed after the user pushes; this change's pull request is expected red on the mesa-vdpau name
