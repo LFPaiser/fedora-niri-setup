@@ -15,6 +15,7 @@ of 2 s and SHALL tolerate up to 20 starts in 60 s before giving up.
 #### Scenario: Repeated crashes
 - **WHEN** `systemctl --user kill -s SEGV swayidle` is run 10 times in a row
 - **THEN** `systemctl --user is-active swayidle` reports `active`
+- **AND** no `notify-failed@` notification is shown
 
 #### Scenario: Slow start at login
 - **WHEN** a service crashes on start for its first few attempts and then starts
@@ -22,8 +23,8 @@ of 2 s and SHALL tolerate up to 20 starts in 60 s before giving up.
 
 ### Requirement: A service that gives up is reported
 
-Each of these services SHALL trigger `notify-failed@<unit>.service` when it
-enters the `failed` state, and that unit SHALL show a critical notification
+Each of these services SHALL trigger `notify-failed@<unit>.service` only when it
+stops restarting and enters the `failed` state, not on each automatic restart, and that unit SHALL show a critical notification
 naming the failed unit and the command to restart it.
 
 #### Scenario: Permanently broken service

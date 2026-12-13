@@ -21,9 +21,14 @@ Evidence on main (45efd0f), Fedora 44, systemd 259:
 
 systemd semantics this relies on (systemd.unit(5), systemd.service(5)):
 `StartLimitIntervalSec=`/`StartLimitBurst=` live in `[Unit]` and count every
-start, automatic restarts included. A unit with `Restart=` enters `failed`,
-and so triggers `OnFailure=`, only once restarting stops: when the start
-limit is hit or the exit is not one `Restart=` covers.
+start, automatic restarts included. With the default `RestartMode=normal`
+(systemd >= 254) each automatic restart passes through `failed`/`inactive`,
+so `OnFailure=` fires on every crash, not only when restarting stops.
+`RestartMode=direct` sends the unit straight back to `activating` and skips
+`OnSuccess=`/`OnFailure=` during automatic restarts (`ExecStopPost=` still
+runs). With it, a unit enters `failed`, and so triggers `OnFailure=`, only
+once restarting stops: when the start limit is hit or the exit is not one
+`Restart=` covers.
 
 ## Goals / Non-Goals
 
@@ -52,6 +57,7 @@ OnFailure=notify-failed@%n.service
 
 [Service]
 Restart=on-failure
+RestartMode=direct
 RestartSec=2
 ```
 
@@ -80,8 +86,10 @@ the one message names the unit and the user reads which one it is (see
 Decisions).
 
 Comment edits: `swayidle.service` and `cliphist.service` headers, the
-`user.sh` "Session services" comment and `config.kdl:108-109` say the
-services restart if they crash and notify when they give up. The header of
+`user.sh` "Session services" comment and `config.kdl:108-110` say the
+services restart if they crash and that a critical notification appears when
+one gives up. The `config.kdl` comment names the notification daemon
+generically (swaync or mako), not mako alone. The header of
 each drop-in says what it adds.
 
 ## Decisions
@@ -108,15 +116,28 @@ each drop-in says what it adds.
   the live session after `user.sh` installs the files; apply checks the
   units with `systemd-analyze --user verify` only and does not touch the
   running session. — propose (delegated: user away)
+- `RestartMode=direct` in `[Service]` of all four units, so `OnFailure=`
+  fires only when restarting stops (code review round 1: with the default
+  `normal` every crash showed the "will not restart" notification;
+  confirmed in systemd.service(5), systemd 259). — propose (delegated: user
+  away)
+- `config.kdl` Autostart comment fixed to cover swaync and to say a
+  notification appears, not that the daemon notifies (review suggestion,
+  cheap). — propose (delegated: user away)
 - waybar stays out of scope; follow-up for the orchestrator if wanted. —
   propose (delegated: user away)
 
 ## Risks
 
 - When the failed unit is the notification daemon itself, `notify-send` has
-  nothing to talk to: swaync's D-Bus activation files name
-  `org.erikreider.swaync*`, not `org.freedesktop.Notifications`, so it is
-  not auto-started. That one notification is lost; the failure is still in
+  nothing to talk to. swaync is D-Bus-activated as
+  `org.freedesktop.Notifications`
+  (`/usr/share/dbus-1/services/org.erikreider.swaync.service`,
+  `SystemdService=swaync.service`), so `notify-send` asks systemd to start
+  swaync.service; the unit has just hit its start limit, so systemd refuses
+  that start and the activation fails (the same holds for mako if its
+  package installs an activation file). Either way that one notification is
+  lost; the failure is still in
   `journalctl --user`. Accepted: the daemon being dead is visible on its
   own (waybar's bell module errors, no notifications appear).
 - `%n` expands to `swayidle.service`, so the instance is

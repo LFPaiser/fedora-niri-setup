@@ -9,10 +9,15 @@
 - [x] 2.3 `mako.service.d/restart.conf`: add the `[Unit]` block and `RestartSec=2`; update its comment
 - [x] 2.4 Add `swaync.service.d/restart.conf` with the `[Unit]` block, `Restart=on-failure` and `RestartSec=2`, and a comment saying Fedora's unit has only `Restart=on-failure`
 
+- [ ] 2.5 Add `RestartMode=direct` after `Restart=on-failure` in `[Service]` of `swayidle.service`, `cliphist.service`, `mako.service.d/restart.conf` and `swaync.service.d/restart.conf`, so `OnFailure=` fires only once restarting stops (design.md, code review round 1)
+
 ## 3. Comments
 - [x] 3.1 `scripts/user.sh` "Session services" comment and `dotfiles/config/niri/config.kdl:108-109`: services restart if they crash and notify when they give up
 
+- [ ] 3.2 `dotfiles/config/niri/config.kdl:108-110` Autostart comment: cover swaync as well as mako (say "the notification daemon"), and say a critical notification appears when a service gives up rather than that the service notifies
+
 ## 4. Verify
+- [ ] 4.4 Rerun 4.1 (`systemd-analyze --user verify`) and the gate (4.2) after 2.5 and 3.2; extend the runtime checks noted for the user: during the 10× SEGV no notification appears
 - [x] 4.1 `systemd-analyze --user verify` on each new or changed unit, with the drop-ins applied (copy into a scratch `XDG_CONFIG_HOME` or use `--root`/unit paths; do not install into the live `~/.config` or touch the running session)
 - [x] 4.2 Run the Orca gate (`orca-lc gate`)
 - [x] 4.3 Leave the runtime checks for the user after `user.sh` installs the files: 10× `systemctl --user kill -s SEGV swayidle` leaves it active; a drop-in with a bad `ExecStart` on cliphist shows the critical notification within about a minute. Note them in the report
