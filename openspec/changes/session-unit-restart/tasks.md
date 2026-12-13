@@ -1,7 +1,7 @@
 # Tasks: session-unit-restart
 
 ## 1. Failure notification
-- [ ] 1.1 Add `dotfiles/config/systemd/user/notify-failed@.service` as in design.md (oneshot, `notify-send -u critical -a systemd`, no `[Install]`, no `OnFailure=`)
+- [x] 1.1 Add `dotfiles/config/systemd/user/notify-failed@.service` as in design.md (oneshot, `notify-send -u critical -a systemd`, no `[Install]`, no `OnFailure=`)
 
 ## 2. Restart policy
 - [ ] 2.1 `swayidle.service`: in `[Unit]` add `StartLimitIntervalSec=60`, `StartLimitBurst=20`, `OnFailure=notify-failed@%n.service`; in `[Service]` add `RestartSec=2` after `Restart=on-failure`; keep `KillMode=process` and `ExecStopPost=`; update the header comment

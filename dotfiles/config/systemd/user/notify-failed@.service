@@ -1,0 +1,8 @@
+# Critical notification when a session service gives up restarting (OnFailure= of
+# swayidle, cliphist and the notification daemon). %i is the failed unit's name.
+[Unit]
+Description=Notify that %i stopped
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send -u critical -a systemd "%i stopped" "It crashed repeatedly and will not restart by itself. Check: journalctl --user -u %i. Restart: systemctl --user restart %i"
