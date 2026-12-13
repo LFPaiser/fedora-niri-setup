@@ -8,7 +8,7 @@
 
 ## 2. Verify
 
-- [ ] 2.1 Run `orca-lc gate` (it does not read mpv.conf; it must still pass).
+- [x] 2.1 Run `orca-lc gate` (it does not read mpv.conf; it must still pass).
 - [ ] 2.2 Manual (design D4), needs network: against a source offering only
   combined streams with heights above and at or under 1080p, run
   `yt-dlp -f 'bestvideo[height<=?1080]+bestaudio/best[height<=?1080]/best' --simulate --print '%(format_id)s %(height)s' <URL>`
