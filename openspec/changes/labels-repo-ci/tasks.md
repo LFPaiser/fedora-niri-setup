@@ -1,7 +1,7 @@
 # Tasks: labels-repo-ci
 
 ## 1. Label file
-- [ ] 1.1 `.github/labels.yml`: change `- name: area:ci` to `- name: area:repo-ci`; leave its color and description unchanged
+- [x] 1.1 `.github/labels.yml`: change `- name: area:ci` to `- name: area:repo-ci`; leave its color and description unchanged
 
 ## 2. Verify
 - [ ] 2.1 `git grep -nw 'area:ci' -- .github` finds nothing; `git grep -n 'area:repo-ci' -- .github/labels.yml` finds the one entry
