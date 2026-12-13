@@ -22,7 +22,7 @@ WEATHER_PROVIDER="misto"
 
 PROVIDERS="misto open-meteo cptec met-no wttr"
 # Right-click choice lasts until logout/reboot, then the default above applies again.
-state="${XDG_RUNTIME_DIR:-/tmp}/waybar-weather-provider"
+state="${XDG_RUNTIME_DIR:?not set (no login session); refusing to fall back to /tmp}/waybar-weather-provider"
 [ -s "$state" ] && WEATHER_PROVIDER=$(cat "$state")
 
 if [ "$1" = next ]; then
