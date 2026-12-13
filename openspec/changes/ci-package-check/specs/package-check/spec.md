@@ -84,11 +84,19 @@ The check SHALL be a tracked script that runs as root in a Fedora container or s
 
 ### Requirement: A scheduled failure files one issue per release
 
-When a scheduled run finds unresolved names on a Fedora release, the workflow SHALL open an issue titled `ci: packages no longer resolve on Fedora <release>` in the repository's issue format, with each unresolved name and the run's URL, labelled `bug`, `area:repo-ci` and `priority:high` (44) or `priority:medium` (rawhide). It SHALL comment on that issue instead of opening another while it is open, and SHALL close it on the next scheduled run that resolves every name on that release. Push, pull request and manual runs SHALL NOT open, comment on or close issues.
+When a scheduled run finds unresolved names on a Fedora release, the workflow SHALL open an issue titled `ci: packages no longer resolve on Fedora <release>`, in the repository's issue format, listing each unresolved name and the run's URL.
 
 #### Scenario: First failure
 - **WHEN** the weekly run finds misses on Fedora 44 and no open issue has that title
-- **THEN** a new issue with that title, the misses and the run URL is opened with the labels above
+- **THEN** a new issue with that title, the misses and the run URL is opened
+
+#### Scenario: Labels
+- **WHEN** the issue is opened for Fedora 44, or for rawhide
+- **THEN** it carries `bug` and `area:repo-ci`, plus `priority:high` for 44 or `priority:medium` for rawhide
+
+### Requirement: The release's issue is kept current
+
+While that issue is open, a scheduled run SHALL comment on it instead of opening another, and the first scheduled run that resolves every name on that release SHALL close it.
 
 #### Scenario: Still failing next week
 - **WHEN** the next weekly run finds misses on Fedora 44 and the issue is open
@@ -97,6 +105,10 @@ When a scheduled run finds unresolved names on a Fedora release, the workflow SH
 #### Scenario: Fixed
 - **WHEN** a weekly run resolves every name on Fedora 44 and the issue is open
 - **THEN** the issue gets a comment naming the run and is closed
+
+### Requirement: Only real misses on scheduled runs touch issues
+
+The workflow SHALL open, comment on or close issues only from scheduled runs, and SHALL leave them untouched when a run fails before checking names.
 
 #### Scenario: Infrastructure failure
 - **WHEN** a weekly run fails before checking names (container, network, repo setup)
