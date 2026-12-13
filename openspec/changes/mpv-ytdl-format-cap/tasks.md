@@ -2,7 +2,7 @@
 
 ## 1. Config
 
-- [ ] 1.1 In `dotfiles/config/mpv/mpv.conf`, replace line 13 with
+- [x] 1.1 In `dotfiles/config/mpv/mpv.conf`, replace line 13 with
   `ytdl-format=bestvideo[height<=?1080]+bestaudio/best[height<=?1080]/best`
   (design D1, D2). No other line changes.
 
