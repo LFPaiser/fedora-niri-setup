@@ -38,6 +38,29 @@ done
 
 step() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
 dnf_install() { dnf -y install --skip-unavailable "$@"; }
+# Package names live in scripts/packages/ (one per line, # comments, RPM macros
+# such as %{fedora}); ci/packages.sh checks the same files resolve.
+pkgdir=$here/scripts/packages
+pkgs() {   # print a package file's entries, one per line, macros expanded
+    local f=$pkgdir/$1 text
+    [ -f "$f" ] || { echo "missing package list: $f" >&2; return 1; }
+    text=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f")
+    [ -z "$text" ] || rpm -E "$text"
+}
+pkg_array() {   # pkg_array <array name> <file>...: read the files' entries into the array
+    local -n _arr=$1; shift
+    local f list
+    _arr=()
+    for f in "$@"; do
+        list=$(pkgs "$f")
+        [ -z "$list" ] || mapfile -t -O "${#_arr[@]}" _arr <<<"$list"
+    done
+}
+install_list() {   # install_list <file>...
+    local names
+    pkg_array names "$@"
+    dnf_install "${names[@]}"
+}
 
 step "Fedora $fedora | virtualization: $virt | gaming: $gaming | notifications: $notif | boot menu: $boot_menu | user: $TARGET_USER"
 
