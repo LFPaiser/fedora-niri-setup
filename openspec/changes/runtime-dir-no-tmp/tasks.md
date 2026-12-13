@@ -1,7 +1,7 @@
 # Tasks: runtime-dir-no-tmp
 
 ## 1. Remove the /tmp fallback
-- [ ] 1.1 `dotfiles/local-bin/osd:8`: change `:-/tmp` to `:?not set (no login session); refusing to fall back to /tmp`
+- [x] 1.1 `dotfiles/local-bin/osd:8`: change `:-/tmp` to `:?not set (no login session); refusing to fall back to /tmp`
 - [ ] 1.2 `dotfiles/local-bin/record:9`: the same change, keeping the trailing comment
 - [ ] 1.3 `dotfiles/config/waybar/scripts/weather.sh:25`: the same change
 
