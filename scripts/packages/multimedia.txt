@@ -1,0 +1,6 @@
+gstreamer1-plugins-bad-freeworld
+gstreamer1-plugins-ugly
+gstreamer1-plugin-libav
+gstreamer1-plugin-openh264
+mpv
+yt-dlp

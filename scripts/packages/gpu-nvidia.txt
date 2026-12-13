@@ -1,0 +1,6 @@
+akmod-nvidia
+xorg-x11-drv-nvidia-cuda
+xorg-x11-drv-nvidia-power
+nvidia-vaapi-driver
+libva-utils
+switcheroo-control

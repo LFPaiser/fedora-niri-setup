@@ -1,0 +1,8 @@
+adw-gtk3-theme
+papirus-icon-theme
+rsms-inter-fonts
+google-noto-sans-fonts
+google-noto-emoji-fonts
+google-noto-sans-cjk-fonts
+fontawesome-fonts-all
+jetbrains-mono-fonts-all
