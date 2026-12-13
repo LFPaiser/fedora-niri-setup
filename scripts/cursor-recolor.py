@@ -8,6 +8,14 @@ grey and black pixels (borders, shadows) stay as they are. With COLOUR2 the colo
 diagonal gradient across each cursor's drawn shape: COLOUR at the top-left (the arrow's
 tip), COLOUR2 at the bottom-right. Colours are hex, without '#'.
 
+The build is atomic: the theme is written whole to DST_DIR.tmp, and only then
+swapped in (DST_DIR moves to DST_DIR.old, DST_DIR.tmp becomes DST_DIR, DST_DIR.old
+is removed). A failed or killed run leaves the old theme, or none, never a partial
+one. An existing DST_DIR is replaced only when it is a cursor theme directory
+(cursors/ and index.theme); anything else is refused and left alone. index.theme
+ends with the stamp '# cursor-recolor: COLOUR [COLOUR2]' (lowercase), which
+system.sh checks to tell a complete theme in the wanted colours.
+
 user.sh uses it to build the default cursor, Layan-White-Umbra: Layan's white variant
 (github.com/vinceliuice/Layan-cursors, GPL-3.0) with its outline in Umbra amber → lilac.
 """
