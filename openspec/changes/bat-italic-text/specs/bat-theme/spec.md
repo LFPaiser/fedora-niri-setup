@@ -8,7 +8,7 @@ writes to a terminal.
 
 #### Scenario: Comment in a shell script
 - **WHEN** the user runs `bat some.sh` in Ghostty or kitty with the installed config, and the file has a `#` comment
-- **THEN** the comment is written with the italic code (`ESC[3m`) in the Umbra comment colour `#8f6a90`
+- **THEN** the comment is written with the italic code (`ESC[3m`): the `#` in the Umbra punctuation colour `#e6d6c6` and the comment text after it in the Umbra comment colour `#8f6a90`
 
 #### Scenario: Piped output
 - **WHEN** bat's output goes to a pipe without `--color=always`

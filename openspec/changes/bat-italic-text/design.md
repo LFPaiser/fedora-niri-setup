@@ -5,9 +5,10 @@
 - bat 0.26.1 (`bat --help`): `--italic-text <when>`, values `always` and
   `never` (the default).
 - Checked with the repo theme in a temp `BAT_CONFIG_DIR`. bat prints a `# hi`
-  comment as `ESC[38;2;143;106;144m` by default and as
-  `ESC[3;38;2;143;106;144m` with `--italic-text=always`, so the theme already
-  has the italic style and only the flag is missing.
+  comment as `ESC[38;2;230;214;198m#` (the Umbra punctuation colour `#e6d6c6`,
+  `Umbra.tmTheme:20`) followed by `ESC[38;2;143;106;144m hi` (`#8f6a90`) by
+  default. With `--italic-text=always` both codes gain `3;` (italic), so the
+  theme already has the italic style and only the flag is missing.
 - delta 0.20.1 with `--syntax-theme=Umbra` prints the same comment as
   `ESC[38;2;143;106;144m`, with no italic code. Its `--help` lists `italic`
   only for style strings that you write out, and it has no switch that keeps
@@ -21,6 +22,11 @@ Add one line, `--italic-text=always`, after `--style=...` in
 `dotfiles/config/bat/config`. Put a comment line above it: the Umbra theme
 italicises comments and `this`/`self`, and bat drops italics unless this flag
 is set. Nothing else changes.
+
+Once the config carries `--italic-text=always`, any `--italic-text` on the
+command line makes bat exit with "the argument '--italic-text <when>' cannot be
+used multiple times", so `--no-config` is the only way to turn italics off for
+one run.
 
 ## Decisions
 
