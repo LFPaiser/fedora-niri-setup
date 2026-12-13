@@ -5,7 +5,7 @@
 
 ## 2. GTK 4
 - [x] 2.1 `dotfiles/config/gtk-4.0/gtk.css` `@define-color` block: same as 1.1
-- [ ] 2.2 Same file, `:root`: `--destructive-bg-color`, `--destructive-color`, `--error-color` → `#e5455a`; add `--destructive-fg-color: #fdf0dc;` after `--destructive-bg-color`
+- [x] 2.2 Same file, `:root`: `--destructive-bg-color`, `--destructive-color`, `--error-color` → `#e5455a`; add `--destructive-fg-color: #fdf0dc;` after `--destructive-bg-color`
 
 ## 3. Verify
 - [ ] 3.1 `git grep -n -i 'e86a7a\|c04a5c' dotfiles/config/gtk-3.0 dotfiles/config/gtk-4.0` prints nothing; `git diff` touches only the lines above

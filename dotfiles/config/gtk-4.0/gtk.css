@@ -50,9 +50,10 @@
   --popover-bg-color: #1c0624;
   --popover-fg-color: #fdf0dc;
   --thumbnail-bg-color: #3a1544;
-  --destructive-bg-color: #c04a5c;
-  --destructive-color: #e86a7a;
+  --destructive-bg-color: #e5455a;
+  --destructive-fg-color: #fdf0dc;
+  --destructive-color: #e5455a;
   --success-color: #a8c98a;
   --warning-color: #f2cf8a;
-  --error-color: #e86a7a;
+  --error-color: #e5455a;
 }
