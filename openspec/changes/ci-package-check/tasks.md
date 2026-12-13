@@ -21,7 +21,7 @@
 - [x] 4.3 Job `report` (schedule only, `needs: check`, `if: always()`, `issues: write`): per version, create or comment the `ci: packages no longer resolve on Fedora <version>` issue on `misses` (body and labels as in design.md), comment and close it on `pass`, nothing on `error` or no artifact
 
 ## 5. Docs
-- [ ] 5.1 README.md layout block: `scripts/packages/` line and a `ci/` line naming `ci/shellcheck.sh` and `ci/packages.sh`
+- [x] 5.1 README.md layout block: `scripts/packages/` line and a `ci/` line naming `ci/shellcheck.sh` and `ci/packages.sh`
 
 ## 6. Verify
 - [ ] 6.1 Same names before and after: compare `git show main:scripts/system.sh`'s names with the union of the expanded files (scratchpad script, not committed)
