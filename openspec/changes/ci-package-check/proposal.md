@@ -11,7 +11,9 @@ This has already happened once (commit "system.sh: restore nemo-fileroller
 (lost in the kitty-fallback merge)"). The swaps (`dnf -y swap … || true`)
 hide failures the same way. On Fedora 44 today,
 `mesa-vdpau-drivers-freeworld` (system.sh:157) does not resolve, and the
-AMD swap does nothing on every install without telling anyone.
+AMD swap does nothing on every install without telling anyone. Neither
+does `nvidia-vaapi-driver` (system.sh:161), which RPM Fusion now ships as
+`libva-nvidia-driver`; NVIDIA installs skip it without a word.
 
 ## What Changes
 
@@ -34,9 +36,11 @@ AMD swap does nothing on every install without telling anyone.
     issue format, and the next green scheduled run closes it.
 - `check.yml` and the review gate do not change.
 - `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` stays in the AMD swap
-  list, so the check starts red on that one name until a follow-up finds a
-  replacement or drops the pair. Pull requests stay mergeable: the ruleset
-  on `main` requires only the `review-gate` status.
+  list, and `nvidia-vaapi-driver` stays in the NVIDIA list (RPM Fusion now
+  ships it as `libva-nvidia-driver`). The check starts red on those two
+  names until follow-ups #397 (replace or drop the mesa-vdpau pair) and
+  #399 (rename to `libva-nvidia-driver`) land. Pull requests stay
+  mergeable: the ruleset on `main` requires only the `review-gate` status.
 
 ## Capabilities
 
@@ -58,6 +62,8 @@ None.
   files; behaviour unchanged), `README.md` (layout block).
 - The workflow's scheduled job needs `issues: write`. Only the reporting
   job gets it.
-- Out of scope (follow-ups for the orchestrator): `ks/ks.cfg`'s
-  `%packages --ignoremissing` list, the Flatpak app IDs, and the
-  replacement for `mesa-vdpau-drivers-freeworld`.
+- Out of scope (follow-ups): `ks/ks.cfg`'s `%packages --ignoremissing`
+  list (#395), the Flatpak app IDs (#396), the replacement for
+  `mesa-vdpau-drivers-freeworld` (#397), `.github/labels.yml`'s `area:ci`
+  against the `area:repo-ci` the issues use (#398), and the rename of
+  `nvidia-vaapi-driver` to `libva-nvidia-driver` (#399).
