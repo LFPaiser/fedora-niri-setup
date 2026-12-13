@@ -6,7 +6,7 @@
 
 ## 2. Test
 - [x] 2.1 `orca-lc test-lock on`; add executable `tests/set-wallpaper.sh` with the cases in design.md; reason in the commit body; `orca-lc test-lock off`
-- [ ] 2.2 `tests/set-wallpaper.sh` exits 0; temporarily break the post-check, see the "image not applied" case fail, revert
+- [x] 2.2 `tests/set-wallpaper.sh` exits 0; temporarily break the post-check, see the "image not applied" case fail, revert
 
 ## 3. Verify
 - [ ] 3.1 On the VM (deploy the script to `~/.local/bin`): stop awww-daemon, run `set-wallpaper` on an image, see the critical notification and an unchanged `waypaper/config.ini`; restart the daemon, set an image, see "Wallpaper alterado"; restore the previous wallpaper
