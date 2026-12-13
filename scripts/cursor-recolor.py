@@ -13,6 +13,7 @@ user.sh uses it to build the default cursor, Layan-White-Umbra: Layan's white va
 """
 import colorsys
 import os
+import re
 import shutil
 import struct
 import sys
@@ -69,9 +70,16 @@ def recolor(data, c1, c2):
 def main():
     if len(sys.argv) not in (5, 6):
         sys.exit(__doc__)
-    src, dst, name, col1 = sys.argv[1:5]
-    c1 = rgb(col1)
-    c2 = rgb(sys.argv[5]) if len(sys.argv) == 6 else c1
+    src, dst, name = sys.argv[1:4]
+    colours = sys.argv[4:]
+    # check everything before touching the filesystem
+    for c in colours:
+        if not re.fullmatch(r'[0-9a-fA-F]{6}', c):
+            sys.exit(f'cursor-recolor: bad colour {c!r}: want 6 hex digits, without #')
+    if not os.path.isdir(os.path.join(src, 'cursors')):
+        sys.exit(f'cursor-recolor: {src}: no cursors/ directory, not a cursor theme')
+    c1 = rgb(colours[0])
+    c2 = rgb(colours[1]) if len(colours) == 2 else c1
     shutil.rmtree(dst, ignore_errors=True)
     shutil.copytree(src, dst, symlinks=True)   # the aliases are symlinks: keep them
     cursors = os.path.join(dst, 'cursors')

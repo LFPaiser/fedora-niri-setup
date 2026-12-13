@@ -1,7 +1,7 @@
 # Tasks: cursor-recolor-atomic
 
 ## 1. cursor-recolor.py
-- [ ] 1.1 Validate arguments before any filesystem change: each colour `[0-9a-fA-F]{6}`, `SRC/cursors` a directory; else exit non-zero with a one-line message
+- [x] 1.1 Validate arguments before any filesystem change: each colour `[0-9a-fA-F]{6}`, `SRC/cursors` a directory; else exit non-zero with a one-line message
 - [ ] 1.2 Normalise DST; if it exists it must be a real directory (not a symlink) with `cursors/` and `index.theme`, else exit non-zero naming DST and remove nothing
 - [ ] 1.3 Remove leftover `DST.tmp`/`DST.old`; build everything (copytree, recolour, aliases, `index.theme`, drop `cursor.theme`) in `DST.tmp`
 - [ ] 1.4 `index.theme` gets the stamp line `# cursor-recolor: <c1> [<c2>]` (lowercase)
