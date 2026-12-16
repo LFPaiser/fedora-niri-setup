@@ -20,5 +20,5 @@
 - [x] 4.1 `prepare_gitconfig` builds the migrated file under a temporary name and moves it to `~/.gitconfig` only once the copy is complete, so a run that fails partway is retried; `--get-regexp` exit 1 (no match) is tolerated, any other exit stops user.sh with a message
 - [x] 4.2 design.md: replace the copy of `prepare_gitconfig` with a pointer to the function and a description of the approach
 - [x] 4.3 design.md: reference `scripts/user.sh` by function or step name, not by line number
-- [ ] 4.4 Re-run the 3.2 harness against the new `prepare_gitconfig`, plus a forced partial failure (a `git config --add` that fails mid-copy): user.sh stops, `~/.gitconfig` is not created, and the next run migrates every key
+- [x] 4.4 Re-run the 3.2 harness against the new `prepare_gitconfig`, plus a forced partial failure (a `git config --add` that fails mid-copy): user.sh stops, `~/.gitconfig` is not created, and the next run migrates every key
 - [ ] 4.5 `orca-lc gate` passes; `shellcheck scripts/user.sh` adds no new warnings over main

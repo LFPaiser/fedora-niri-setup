@@ -48,6 +48,10 @@ Checked in a scratch HOME: the managed file plus `[user]` and a
 `[credential "https://github.com"]` block with `helper =` and
 `helper = !/usr/bin/gh auth git-credential` gives a `~/.gitconfig` with the
 same keys in the same order, and `git config --get-all` lists both helpers.
+With the third `git config --add` forced to fail, the run stops,
+`~/.gitconfig` is not created, the managed file is not replaced, and the next
+run migrates every key; a malformed managed file or a missing git also stops
+the run without creating `~/.gitconfig`.
 
 ### Managed file comment
 
