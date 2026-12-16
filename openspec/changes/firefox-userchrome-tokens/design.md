@@ -11,6 +11,11 @@
   `--toolbar-field-color`, `--toolbar-field-focus-border-color`,
   `--urlbarView-highlight-*`, `--arrowpanel-*`, `--button-primary-*`,
   `--tab-loading-fill`, `--panel-background`, `--panel-color`.
+- Not dead: `--toolbar-field-focus-color`. Firefox 162 never defines it but
+  still reads it once, `browser/smartbar.css:54`
+  (`--urlbarview-text-color-selected: var(--toolbar-field-focus-color);`), for
+  the in-page smartbar, which is out of scope. The toolbar URL bar reads
+  `--toolbar-field-text-color-focus`, so `userChrome.css` sets that instead.
 - Re-checked against `firefox-162.0-1.fc44` (review round 2): every
   non-`--umbra-` name `userChrome.css` sets is still read (27 names, all
   counts non-zero). The panel-token rule in `global/popup.css` now starts at
@@ -64,7 +69,7 @@ Token map (all `!important`):
 | `--toolbar-field-background-color` | (unchanged) | mantle |
 | `--toolbar-field-focus-background-color` | `--toolbar-field-background-color-focus` | crust |
 | `--toolbar-field-color` | `--toolbar-field-text-color` | text |
-| `--toolbar-field-focus-color` | `--toolbar-field-text-color-focus` | text |
+| `--toolbar-field-focus-color` (not dead: read only by the in-page smartbar, see Context) | `--toolbar-field-text-color-focus` | text |
 | (was on the old `#urlbar-background` rule) | `--toolbar-field-border-color` | surface1 |
 | `--toolbar-field-focus-border-color` | `--toolbar-field-border-color-focus` | amber |
 | `--urlbarView-highlight-background` | `--urlbarview-background-color-selected` | surface1 |
