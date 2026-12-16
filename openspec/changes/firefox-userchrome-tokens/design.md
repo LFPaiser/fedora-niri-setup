@@ -11,6 +11,10 @@
   `--toolbar-field-color`, `--toolbar-field-focus-border-color`,
   `--urlbarView-highlight-*`, `--arrowpanel-*`, `--button-primary-*`,
   `--tab-loading-fill`, `--panel-background`, `--panel-color`.
+- Re-checked against `firefox-162.0-1.fc44` (review round 2): every
+  non-`--umbra-` name `userChrome.css` sets is still read (27 names, all
+  counts non-zero). The panel-token rule in `global/popup.css` now starts at
+  line 13 (tokens at 15-16).
 - Still live, kept as they are: `--toolbar-field-background-color`,
   `--sidebar-background-color`, `--sidebar-text-color`, `--focus-outline-color`,
   `--color-accent-primary`, `--newtab-background-color`, `--lwt-tab-line-color`
@@ -81,7 +85,7 @@ Selectors:
 - `:root` — palette and every token above.
 - `menupopup, panel` — the three `--panel-*` tokens again (replaces the old
   `--panel-background`/`--panel-color` rule), with a one-line comment citing
-  `global/popup.css:12-15` as the reason.
+  `global/popup.css:13-16` (162) as the reason.
 - No `#urlbar, #searchbar` rule: it would only repeat `:root` (see Context).
 - `.tab-background:is([selected], [multiselected])` — only
   `outline: 1px solid var(--umbra-amber) !important;` (the background now comes
@@ -96,7 +100,7 @@ Selectors:
   crust focused. The rules are what userChrome does beyond the theme API, and
   they cover the border if `.urlbar-background` stops reading the field tokens.
 
-Header comment: palette source, "Token names checked against Firefox 161
+Header comment: palette source, "Token names checked against Firefox 162
 (`omni.ja` + `browser/omni.ja`)", and the one-line grep to re-check. The
 command sends unzip's stderr to `/dev/null` (each `omni.ja` makes it warn about
 extra bytes; the counts are unaffected) and ends with `rm -rf "$d"`.
@@ -104,7 +108,7 @@ extra bytes; the counts are unaffected) and ends with `rm -rf "$d"`.
 ## Decisions
 
 - With the theme off, the toolbar, URL bar and panels must still be Umbra: keep the full set of overrides under the 161 names, overlapping the AMO theme, instead of dropping what the theme covers — decided: user
-- The header comment names Firefox 161 (installed and re-checked), not 160 — decided: user
+- The header comment names Firefox 161 (installed and re-checked), not 160 — decided: user (superseded by the round 2 line below)
 - Rename all four local palette variables to the `waybar/colors.css` names (`surface0`, `surface1`, `subtext`, `amber`), not only `--umbra-violet` — decided: user
 - Drop `--tab-loading-fill` with no replacement; no throbber selector rule — decided: user
 - Retarget the two `#urlbar-background` rules to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background` (the id is gone in 161) instead of dropping them and relying on the field tokens alone — decided: user
@@ -112,6 +116,7 @@ extra bytes; the counts are unaffected) and ends with `rm -rf "$d"`.
 - Review fix: drop `background-color` from `#urlbar > .urlbar-background` so the focused bar shows the crust focus token; keep both border-color rules — decided: user
 - Review fix: drop the `#urlbar, #searchbar` rule (no effect in 161, which redefines the field tokens only on `.urlbar[in-page]`); the in-page smartbar stays out of scope — decided: user
 - Review suggestions folded in: a comment on the panel rule citing `global/popup.css:12-15`; the header re-check command silences unzip's stderr and removes its temp dir — decided: propose
+- Review round 2: with `firefox-162.0-1.fc44` installed and every name re-checked against it, the header, the panel comment, proposal.md and the spec scenario name Firefox 162 — decided: user
 
 ## Risks
 

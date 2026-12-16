@@ -14,13 +14,13 @@ colours show. The file also calls `#57235a`
 `--umbra-violet`, but in the palette (`dotfiles/config/waybar/colors.css`) that
 colour is `surface1`; `violet` is `#b48ee0`.
 
-The issue was written against Firefox 160; the installed package is now
-`firefox-161.0-1.fc44`, and every name below was checked against 161's
-`omni.ja` and `browser/omni.ja`.
+The issue was written against Firefox 160. Every name below was checked
+against `firefox-161.0-1.fc44`'s `omni.ja` and `browser/omni.ja`, and checked
+again against `firefox-162.0-1.fc44`, the package installed now.
 
 ## What Changes
 
-- Every override uses a token Firefox 161 still reads (table in design.md).
+- Every override uses a token Firefox 161 and 162 still read (table in design.md).
   The full set stays, including what the AMO theme also sets, so the toolbar,
   URL bar and panels keep Umbra colours with the theme off.
 - Panel tokens, which Firefox redefines below `:root`, are also set on
@@ -36,7 +36,7 @@ The issue was written against Firefox 160; the installed package is now
   and set only the border colour; the background comes from the field tokens.
 - The selected tab keeps its amber outline (selector rule); its background moves
   to the `--tab-background-color-selected` token.
-- A header comment names Firefox 161 as the version the token names were
+- A header comment names Firefox 162 as the version the token names were
   checked against, and how to re-check them.
 
 ## Out of scope

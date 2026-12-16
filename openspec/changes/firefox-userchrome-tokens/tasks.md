@@ -5,7 +5,7 @@
 - [x] 1.2 Replace the `:root` overrides with the 161 tokens from the design.md table; drop `--tab-loading-fill`; keep the live tokens
 - [x] 1.3 ~~Add the `#urlbar, #searchbar` rule (field tokens) and~~ replace the `menupopup, panel` rule with the `--panel-*-color` tokens (the `#urlbar, #searchbar` rule: superseded by 3.2, which deleted it)
 - [x] 1.4 Reduce `.tab-background:is([selected], [multiselected])` to the amber outline; retarget the two `#urlbar-background` rules to `#urlbar > .urlbar-background` and `#urlbar[focused] > .urlbar-background`, ~~same declarations~~ with the new palette names (declarations: superseded by 3.1, which left only `border-color`)
-- [x] 1.5 Header comment: palette source, "checked against Firefox 161", the re-check command
+- [x] 1.5 Header comment: palette source, "checked against Firefox 161" (162 since 4.5), the re-check command
 
 ## 2. Verification
 - [x] 2.1 `orca-lc gate` passes (no shell or Python files change)
@@ -25,6 +25,6 @@
 - [x] 4.2 Comment on the two `.urlbar-background` rules: they repeat the field-border tokens on purpose, as the fallback design.md describes
 - [x] 4.3 Split the header re-check command over several comment lines with `\` continuations; run it from `dotfiles/firefox/chrome/` and confirm 27 non-zero counts
 - [x] 4.4 `--umbra-surface0` is never read: keep it (the spec's palette scenario names it) with a comment saying it is kept so the palette matches
-- [ ] 4.5 Firefox 162: re-check the names against 162; the header, the panel comment (`global/popup.css:13-16`), proposal.md and the spec scenario name 162
+- [x] 4.5 Firefox 162: re-check the names against 162; the header, the panel comment (`global/popup.css:13-16`), proposal.md and the spec scenario name 162
 - [ ] 4.6 design.md: `--toolbar-field-focus-color` is still read once in 162 (`smartbar.css:54`, the in-page smartbar, out of scope); fix the token table and the Context list
 - [ ] 4.7 `orca-lc gate` passes

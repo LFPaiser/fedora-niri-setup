@@ -1,7 +1,7 @@
 /* Umbra — colours from umbra-construction-v2.png; palette names from
  * dotfiles/config/waybar/colors.css.
  *
- * Token names checked against Firefox 161 (omni.ja + browser/omni.ja).
+ * Token names checked against Firefox 162 (omni.ja + browser/omni.ja).
  * Firefox renames these tokens between releases; after an upgrade, re-check
  * that each one is still read: paste the lines between the dashes, as they
  * are, into bash in this directory. A count of 0 means the name is dead.
@@ -58,7 +58,7 @@ rm -rf "$d"
  * if .urlbar-background stops reading the field tokens (design.md, Selectors). */
 #urlbar > .urlbar-background { border-color: var(--umbra-surface1) !important; }
 #urlbar[focused] > .urlbar-background { border-color: var(--umbra-amber) !important; }
-/* Firefox redefines the panel tokens on popups (global/popup.css:12-15). */
+/* Firefox redefines the panel tokens on popups (global/popup.css:13-16). */
 menupopup, panel {
   --panel-background-color: var(--umbra-mantle) !important;
   --panel-text-color: var(--umbra-text) !important;
