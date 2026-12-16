@@ -28,3 +28,4 @@
 - [x] 4.5 Firefox 162: re-check the names against 162; the header, the panel comment (`global/popup.css:13-16`), proposal.md and the spec scenario name 162
 - [x] 4.6 design.md: `--toolbar-field-focus-color` is still read once in 162 (`smartbar.css:54`, the in-page smartbar, out of scope); fix the token table and the Context list
 - [x] 4.7 `orca-lc gate` passes
+- [x] 4.8 design.md: the panel-token Context bullet cites `global/popup.css:13-16` (162), and the Approach no longer calls the multi-line re-check command a one-line grep

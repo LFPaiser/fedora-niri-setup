@@ -27,7 +27,7 @@
 - Where tokens are defined: toolbox/toolbar tokens on `:root`
   (`design-system/toolbar.css`); tab tokens on `:root, :host`
   (`tabbrowser/tab.tokens.css`); panel tokens are redefined on
-  `:is(menupopup, panel):where(:not([type="arrow"]))` (`global/popup.css:12-15`),
+  `:is(menupopup, panel):where(:not([type="arrow"]))` (`global/popup.css:13-16`),
   so the panel group is also set on `menupopup, panel`. A `:root` override does
   not reach an element that redefines the token.
 - URL-bar field tokens are not redefined on the toolbar URL bar or the search
@@ -106,9 +106,11 @@ Selectors:
   they cover the border if `.urlbar-background` stops reading the field tokens.
 
 Header comment: palette source, "Token names checked against Firefox 162
-(`omni.ja` + `browser/omni.ja`)", and the one-line grep to re-check. The
-command sends unzip's stderr to `/dev/null` (each `omni.ja` makes it warn about
-extra bytes; the counts are unaffected) and ends with `rm -rf "$d"`.
+(`omni.ja` + `browser/omni.ja`)", and the re-check command, split over several
+lines with `\` continuations so it can be pasted into bash from
+`dotfiles/firefox/chrome/`. The command sends unzip's stderr to `/dev/null`
+(each `omni.ja` makes it warn about extra bytes; the counts are unaffected) and
+ends with `rm -rf "$d"`.
 
 ## Decisions
 
