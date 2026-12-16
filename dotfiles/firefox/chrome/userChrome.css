@@ -18,6 +18,7 @@ rm -rf "$d"
  * ---
  */
 :root {
+  /* surface0 is unused here; kept so the palette matches waybar/colors.css. */
   --umbra-crust: #14031a; --umbra-mantle: #1c0624; --umbra-base: #26082f;
   --umbra-surface0: #3a1544; --umbra-surface1: #57235a;
   --umbra-text: #fdf0dc; --umbra-subtext: #d9c4b8; --umbra-amber: #e0a050;
