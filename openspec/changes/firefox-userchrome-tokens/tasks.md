@@ -16,7 +16,7 @@
 ## 3. Review fixes
 - [x] 3.1 Remove `background-color` from `#urlbar > .urlbar-background`; keep its `border-color` and the `#urlbar[focused] > .urlbar-background` rule (design.md, Selectors)
 - [x] 3.2 Delete the `#urlbar, #searchbar` rule
-- [x] 3.3 Add a one-line comment above `menupopup, panel` saying Firefox redefines the panel tokens there (`global/popup.css:12-15`)
+- [x] 3.3 Add a one-line comment above `menupopup, panel` saying Firefox redefines the panel tokens there (~~`global/popup.css:12-15`~~ `13-16`: updated by 4.5)
 - [x] 3.4 Header re-check command: send unzip's stderr to `/dev/null` and end with `rm -rf "$d"`; run it once from `dotfiles/firefox/chrome/` and confirm every count is non-zero and no temp dir is left
 - [x] 3.5 `orca-lc gate` passes
 
@@ -29,3 +29,4 @@
 - [x] 4.6 design.md: `--toolbar-field-focus-color` is still read once in 162 (`smartbar.css:54`, the in-page smartbar, out of scope); fix the token table and the Context list
 - [x] 4.7 `orca-lc gate` passes
 - [x] 4.8 design.md: the panel-token Context bullet cites `global/popup.css:13-16` (162), and the Approach no longer calls the multi-line re-check command a one-line grep
+- [x] 4.9 Mark 3.3's `global/popup.css:12-15` as updated to `13-16` by 4.5, and add the 162 reference next to it in design.md's round-1 Decisions entry

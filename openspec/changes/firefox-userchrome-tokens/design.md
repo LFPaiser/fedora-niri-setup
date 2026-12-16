@@ -122,7 +122,7 @@ ends with `rm -rf "$d"`.
 - The `omni.ja` name check is a one-off verification task; a reusable checker script is a follow-up outside this ticket — decided: user
 - Review fix: drop `background-color` from `#urlbar > .urlbar-background` so the focused bar shows the crust focus token; keep both border-color rules — decided: user
 - Review fix: drop the `#urlbar, #searchbar` rule (no effect in 161, which redefines the field tokens only on `.urlbar[in-page]`); the in-page smartbar stays out of scope — decided: user
-- Review suggestions folded in: a comment on the panel rule citing `global/popup.css:12-15`; the header re-check command silences unzip's stderr and removes its temp dir — decided: propose
+- Review suggestions folded in: a comment on the panel rule citing `global/popup.css:12-15` (161; `13-16` in 162, per 4.5); the header re-check command silences unzip's stderr and removes its temp dir — decided: propose
 - Review round 2: with `firefox-162.0-1.fc44` installed and every name re-checked against it, the header, the panel comment, proposal.md and the spec scenario name Firefox 162 — decided: user
 
 ## Risks
