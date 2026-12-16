@@ -4,9 +4,10 @@
 
 Git reads `$XDG_CONFIG_HOME/git/config` then `~/.gitconfig`; the later value
 wins. For `--global` writes it uses `~/.gitconfig`, except when that file is
-missing and the XDG file exists. `install_file` (`scripts/user.sh:24-31`)
-backs up and overwrites any destination that differs from the repo copy, and
-the dotfiles loop (`:36-47`) installs `dotfiles/config/git/config` that way.
+missing and the XDG file exists. `install_file` in `scripts/user.sh` backs up
+and overwrites any destination that differs from the repo copy, and the
+dotfiles loop of its `Config files -> ~/.config` step installs
+`dotfiles/config/git/config` that way.
 
 ## Approach
 
