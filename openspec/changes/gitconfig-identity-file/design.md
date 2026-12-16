@@ -13,35 +13,29 @@ the dotfiles loop (`:36-47`) installs `dotfiles/config/git/config` that way.
 ### `prepare_gitconfig`
 
 Defined next to `install_file`, called once right before
-`step "Config files -> ~/.config"`, outside any step header of its own:
+`step "Config files -> ~/.config"`, outside any step header of its own. The
+code is `prepare_gitconfig` in `scripts/user.sh`; this section describes what
+it does and why.
 
-```bash
-prepare_gitconfig() { # ~/.gitconfig takes --global writes; rescue what landed in the managed file
-    local xdg=$HOME/.config/git/config entry key value
-    [ -e "$HOME/.gitconfig" ] && return 0
-    touch "$HOME/.gitconfig"
-    [ -f "$xdg" ] || return 0
-    # -z prints each entry as key\nvalue\0; a valueless key (bare `useHttpPath`,
-    # implicit true) has no \n, so it is copied as true, while `helper =` stays
-    # empty. --get-regexp exits 1 on no match: `|| true` keeps pipefail quiet.
-    { git config --file "$xdg" -z --get-regexp '^(user|credential)\.' || true; } |
-        while IFS= read -r -d '' entry; do
-            key=${entry%%$'\n'*}; value=${entry#*$'\n'}
-            [ "$value" = "$entry" ] && value=true
-            git config --file "$HOME/.gitconfig" --add "$key" "$value"
-        done
-}
-```
-
-- `-z` output is `key\nvalue\0`; a key with no value has no newline, hence
-  the `[ "$value" = "$entry" ]` case. Such a key (a bare `useHttpPath`) is an
-  implicit boolean true, so it is copied as `true`; copying it as `key =`
-  would make git read it as false. `gh`'s empty `helper =` reset line is kept
-  and stays before `helper = !gh auth git-credential`, so the credential chain
-  is unchanged.
-- `--get-regexp` exits 1 when nothing matches; in a pipe under `pipefail`
-  that would abort user.sh, so the `git config` side carries `|| true`: a
-  managed file with no identity is not an error.
+- Returns at once when `~/.gitconfig` exists. Otherwise it builds the new
+  file as `~/.gitconfig.new`, removing any `.new` or `.keys` file a stopped
+  run left behind.
+- When `~/.config/git/config` exists, it lists that file's `user.*` and
+  `credential.*` entries with `git config -z --get-regexp` into
+  `~/.gitconfig.keys`, then adds each one to the new file with
+  `git config --add`, in order.
+- `--get-regexp` exits 1 when nothing matches: a managed file with no
+  identity is not an error, and the new file stays empty. Any other exit (a
+  malformed file, git missing) stops user.sh with
+  `reading <file> failed (git config exit N)`.
+- `-z` output is `key\nvalue\0`; a key with no value has no newline. Such a
+  key (a bare `useHttpPath`) is an implicit boolean true, so it is copied as
+  `true`; copying it as `key =` would make git read it as false. `gh`'s
+  empty `helper =` reset line is kept and stays before
+  `helper = !gh auth git-credential`, so the credential chain is unchanged.
+- Only a complete copy is moved to `~/.gitconfig`. A failing step stops
+  user.sh under `set -euo pipefail` before the move and before the dotfiles
+  step, so the managed file is not replaced and the next run migrates again.
 - Runs only when `~/.gitconfig` is missing, the one case in which `--global`
   writes went to the XDG file; after it runs once the file exists, so it is
   idempotent. When the user later deletes `~/.gitconfig`, the next user.sh run
