@@ -44,6 +44,8 @@
 .tab-background:is([selected], [multiselected]) {
   outline: 1px solid var(--umbra-amber) !important;
 }
+/* Repeat the --toolbar-field-border-color(-focus) values on purpose: a fallback
+ * if .urlbar-background stops reading the field tokens (design.md, Selectors). */
 #urlbar > .urlbar-background { border-color: var(--umbra-surface1) !important; }
 #urlbar[focused] > .urlbar-background { border-color: var(--umbra-amber) !important; }
 /* Firefox redefines the panel tokens on popups (global/popup.css:12-15). */
