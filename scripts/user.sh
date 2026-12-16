@@ -52,6 +52,34 @@ install_file() { # src dst [mode]
     install -m "$mode" "$src" "$dst"
 }
 
+prepare_gitconfig() { # ~/.gitconfig takes --global writes; rescue what landed in the managed file
+    local xdg=$HOME/.config/git/config new=$HOME/.gitconfig.new keys=$HOME/.gitconfig.keys
+    local entry key value rc=0
+    [ -e "$HOME/.gitconfig" ] && return 0
+    # Build under a temporary name: ~/.gitconfig appears only once the copy is
+    # complete, so a run that stops partway migrates again next time.
+    rm -f "$new" "$keys"
+    : > "$new"
+    if [ -f "$xdg" ]; then
+        # --get-regexp exits 1 when nothing matches; any other exit is an error.
+        git config --file "$xdg" -z --get-regexp '^(user|credential)\.' > "$keys" || rc=$?
+        if [ "$rc" -gt 1 ]; then
+            echo "  reading $xdg failed (git config exit $rc)" >&2
+            rm -f "$new" "$keys"
+            return "$rc"
+        fi
+        # -z prints each entry as key\nvalue\0; a valueless key (bare `useHttpPath`,
+        # implicit true) has no \n, so it is copied as true, while `helper =` stays empty.
+        while IFS= read -r -d '' entry; do
+            key=${entry%%$'\n'*}; value=${entry#*$'\n'}
+            [ "$value" = "$entry" ] && value=true
+            git config --file "$new" --add "$key" "$value"
+        done < "$keys"
+        rm -f "$keys"
+    fi
+    mv "$new" "$HOME/.gitconfig"
+}
+
 fetch() { curl -fsSL --retry 3 "$@"; }
 
 # Optional (network) steps run through try: a failure is recorded and the script goes
@@ -79,6 +107,7 @@ report_failed() { # print failed steps and the re-run command; exit 1 if any
     exit 1
 }
 
+prepare_gitconfig
 step "Config files -> ~/.config"
 render=$(mktemp); trap 'rm -f "$render"' EXIT
 (cd "$here/dotfiles/config" && find . -type f) | while read -r f; do
