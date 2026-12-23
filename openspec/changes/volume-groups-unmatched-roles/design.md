@@ -3,8 +3,8 @@
 ## Context
 
 `dotfiles/config/pipewire/pipewire.conf.d/60-volume-groups.conf` defines four
-loopback sinks, each with `device.intended-roles`: Media (`:18`), Notifications
-(`:39`), System (`:60`), Calls (`:81`).
+loopback sinks, each with `device.intended-roles`: Media (`:20`), Notifications
+(`:41`), System (`:62`), Calls (`:83`).
 `dotfiles/config/wireplumber/wireplumber.conf.d/60-volume-groups.conf` sets
 `node.stream.default-media-role = "Multimedia"` for streams with no role.
 
