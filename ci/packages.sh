@@ -70,30 +70,28 @@ dnf -q makecache || die "loading repo metadata failed"
 
 # Read every file with pkg_read, the reader system.sh uses: one entry per
 # non-blank line once '#' comments are cut, RPM macros expanded.
-# One entry per index: its name, its kind (pkg or group), and "<file>:<line>".
-names=() kinds=() wheres=()
+# Each entry is a name and its "<file>:<line>", at the same index of names
+# and wheres; its name also goes to group_ids (groups.txt) or pkg_names
+# (every other file), for the batch queries below.
+names=() wheres=() pkg_names=() group_ids=()
 nfiles=0
 for path in "$pkgdir"/*.txt; do
     [ -f "$path" ] || continue
     nfiles=$((nfiles + 1))
     file=${path##*/}
+    groups=false; [ "$file" = groups.txt ] && groups=true
     out=$(pkg_read "$path") || die "reading $path failed"
     while IFS=$'\t' read -r n entry; do
         [ -n "$n" ] || continue
         name=${entry##* }   # a swap line's "to" name; any other line is one name
-        kind=pkg; [ "$file" = groups.txt ] && kind=group
-        names+=("$name"); kinds+=("$kind"); wheres+=("$file:$n")
+        names+=("$name"); wheres+=("$file:$n")
+        if $groups; then group_ids+=("$name"); else pkg_names+=("$name"); fi
     done <<<"$out"
 done
 [ "$nfiles" -gt 0 ] || die "no $pkgdir/*.txt files"
 
-pkg_names=() group_ids=()
-for i in "${!names[@]}"; do
-    if [ "${kinds[$i]}" = group ]; then group_ids+=("${names[$i]}"); else pkg_names+=("${names[$i]}"); fi
-done
-
-# found[<name>] (packages) or found[group:<id>] is set for every entry that resolves.
-declare -A found=()
+# pkg_found[<name>] and group_found[<id>] are set for each name that resolves.
+declare -A pkg_found=() group_found=()
 
 # Packages, first in one batch by exact name (a package always provides its
 # own name), then one --whatprovides query for each name left (wget,
@@ -101,12 +99,12 @@ declare -A found=()
 if [ ${#pkg_names[@]} -gt 0 ]; then
     out=$(dnf -q repoquery --queryformat '%{name}\n' -- "${pkg_names[@]}") ||
         die "dnf repoquery failed"
-    while IFS= read -r name; do [ -n "$name" ] && found[$name]=1; done <<<"$out"
+    while IFS= read -r name; do [ -n "$name" ] && pkg_found[$name]=1; done <<<"$out"
     for name in "${pkg_names[@]}"; do
-        [ -n "${found[$name]:-}" ] && continue
+        [ -n "${pkg_found[$name]:-}" ] && continue
         out=$(dnf -q repoquery --queryformat '%{name}\n' --whatprovides "$name") ||
             die "dnf repoquery --whatprovides $name failed"
-        [ -n "$out" ] && found[$name]=1
+        [ -n "$out" ] && pkg_found[$name]=1
     done
 fi
 
@@ -114,7 +112,7 @@ fi
 if [ ${#group_ids[@]} -gt 0 ]; then
     out=$(dnf -q group info -- "${group_ids[@]}") || die "dnf group info failed"
     while read -r key _ id _; do
-        [ "$key" = Id ] && [ -n "$id" ] && found["group:$id"]=1
+        [ "$key" = Id ] && [ -n "$id" ] && group_found[$id]=1
     done <<<"$out"
 fi
 
@@ -126,8 +124,9 @@ report() {   # report <file:line> <name>
     misses+=("$1"$'\t'"$2")
 }
 for i in "${!names[@]}"; do
-    key=${names[$i]}; [ "${kinds[$i]}" = group ] && key=group:$key
-    [ -n "${found[$key]:-}" ] || report "${wheres[$i]}" "${names[$i]}"
+    name=${names[$i]} where=${wheres[$i]}
+    if [ "${where%%:*}" = groups.txt ]; then found=${group_found[$name]:-}; else found=${pkg_found[$name]:-}; fi
+    [ -n "$found" ] || report "$where" "$name"
 done
 
 if [ -n "${PACKAGES_MISSES:-}" ]; then
