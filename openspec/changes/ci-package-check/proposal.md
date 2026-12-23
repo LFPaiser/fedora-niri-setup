@@ -10,9 +10,9 @@ skipped without a word, and the feature it brought is quietly missing.
 This has already happened once (commit "system.sh: restore nemo-fileroller
 (lost in the kitty-fallback merge)"). The swaps (`dnf -y swap … || true`)
 hide failures the same way. On Fedora 44 today,
-`mesa-vdpau-drivers-freeworld` (system.sh:157) does not resolve, and the
+`mesa-vdpau-drivers-freeworld` (system.sh:166 at 81e3813) does not resolve, and the
 AMD swap does nothing on every install without telling anyone. Neither
-does `nvidia-vaapi-driver` (system.sh:161), which RPM Fusion now ships as
+does `nvidia-vaapi-driver` (system.sh:170 at 81e3813), which RPM Fusion now ships as
 `libva-nvidia-driver`; NVIDIA installs skip it without a word.
 
 ## What Changes

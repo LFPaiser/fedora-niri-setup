@@ -2,13 +2,14 @@
 
 ## Context
 
-- `scripts/system.sh` (main @ 2d85f2c) installs through
+- `scripts/system.sh` (main @ 81e3813, this branch's merge-base; every
+  system.sh line number in this file is from that commit) installs through
   `dnf_install() { dnf -y install --skip-unavailable "$@"; }` (line 40), plus
   `dnf -y group install --skip-unavailable development-tools c-development`
-  (127) and three swaps with `--allowerasing || true` (135, 156, 157).
+  (136) and three swaps with `--allowerasing || true` (144, 165, 166).
   Several lists are conditional: notification daemon (89-93), GPU vendor
-  (152-180, NVIDIA with a Secure Boot sub-list), gaming (183-187),
-  VirtualBox (191-198).
+  (158-190, NVIDIA with a Secure Boot sub-list), gaming (192-196),
+  VirtualBox (200-207).
 - One name carries the release: `f"$fedora"-backgrounds-base` (83).
 - Checked on this F44 machine (2026-12-13), repos as system.sh sets them up:
   `wget` → `wget1-wget`/`wget2-wget`, `zlib-devel` →
@@ -51,30 +52,30 @@ Blank lines and surrounding whitespace are ignored. RPM macros are allowed
 and are expanded with `rpm -E` on the Fedora that reads the file:
 `f%{fedora}-backgrounds-base`.
 
-| File | Contents (system.sh line today) | Installed when |
+| File | Contents (system.sh line at 81e3813) | Installed when |
 |---|---|---|
 | `bootstrap.txt` | dnf5-plugins pciutils (48) | always |
 | `desktop.txt` | the "Desktop" list (75-84), with `f%{fedora}-backgrounds-base` and the awww/Waypaper comment kept | always |
 | `swaync.txt` | SwayNotificationCenter (90) | `--notifications=swaync` (other one removed) |
 | `mako.txt` | mako (92) | `--notifications=mako` (other one removed) |
-| `power-profiles.txt` | tuned tuned-ppd (main's "Power profiles" step, FDRN-249) | always |
-| `qt.txt` | qt6ct (96) | always |
-| `input-method.txt` | fcitx5 … (99-100) | always |
-| `look.txt` | themes, icons, fonts (103-105) | always |
-| `terminal.txt` | fish … htop (123-124) | always |
-| `groups.txt` | development-tools c-development (127) | always |
-| `dev.txt` | gcc-c++ … code (128-129) | always |
-| `docker.txt` | moby-engine docker-compose docker-buildx (130) | always |
-| `multimedia-swaps.txt` | `ffmpeg-free ffmpeg` (135) | always |
-| `multimedia.txt` | gstreamer … yt-dlp (136-137) | always |
-| `firefox.txt` | firefox (141) | always |
-| `gpu-intel.txt` | intel-media-driver libva-utils (153) | Intel GPU, not a VM |
-| `gpu-amd-swaps.txt` | `mesa-va-drivers mesa-va-drivers-freeworld`, `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` (156-157) | AMD GPU, not a VM |
-| `gpu-nvidia.txt` | akmod-nvidia … switcheroo-control (160-161) | NVIDIA GPU, not a VM |
-| `gpu-nvidia-secureboot.txt` | akmods mokutil openssl (168) | NVIDIA + Secure Boot on |
-| `gaming.txt` | steam gamemode mangohud gamescope (185) | gaming = yes |
-| `virtualbox.txt` | virtualbox-guest-additions (194) | `virt = oracle` |
-| `locale.txt` | glibc-langpack-pt (208) | always |
+| `power-profiles.txt` | tuned tuned-ppd (101) | always |
+| `qt.txt` | qt6ct (105) | always |
+| `input-method.txt` | fcitx5 … (108-109) | always |
+| `look.txt` | themes, icons, fonts (112-114) | always |
+| `terminal.txt` | fish … htop (132-133) | always |
+| `groups.txt` | development-tools c-development (136) | always |
+| `dev.txt` | gcc-c++ … code (137-138) | always |
+| `docker.txt` | moby-engine docker-compose docker-buildx (139) | always |
+| `multimedia-swaps.txt` | `ffmpeg-free ffmpeg` (144) | always |
+| `multimedia.txt` | gstreamer … yt-dlp (145-146) | always |
+| `firefox.txt` | firefox (150) | always |
+| `gpu-intel.txt` | intel-media-driver libva-utils (162) | Intel GPU, not a VM |
+| `gpu-amd-swaps.txt` | `mesa-va-drivers mesa-va-drivers-freeworld`, `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` (165-166) | AMD GPU, not a VM |
+| `gpu-nvidia.txt` | akmod-nvidia … switcheroo-control (169-170) | NVIDIA GPU, not a VM |
+| `gpu-nvidia-secureboot.txt` | akmods mokutil openssl (177) | NVIDIA + Secure Boot on |
+| `gaming.txt` | steam gamemode mangohud gamescope (194) | gaming = yes |
+| `virtualbox.txt` | virtualbox-guest-additions (203) | `virt = oracle` |
+| `locale.txt` | glibc-langpack-pt (217) | always |
 
 A `*-swaps.txt` line holds two names, `from to`. `groups.txt` holds
 `dnf group` ids. Every other file holds package names (anything
