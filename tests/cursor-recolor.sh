@@ -74,6 +74,22 @@ ok recolor "$t/src" "$d" Theme d08a30 a560c0
 ok no_leftovers "$d"
 ok stamp "$d" "d08a30 a560c0"
 
+name="leftover DST.old that cannot be removed, DST missing: non-zero, no DST created"
+# a read-only subdirectory makes the cleanup of DST.old fail half-way; root ignores
+# the mode, so the case needs a normal user
+if [ "$(id -u)" -ne 0 ]; then
+    o=$t/icons/Orphan
+    mkdir -p "$o.old/cursors" "$o.old/locked"
+    touch "$o.old/cursors/half" "$o.old/locked/file"
+    chmod 555 "$o.old/locked"
+    ok refused "$t/src" "$o" Orphan d08a30
+    ok test ! -e "$o"
+    ok test ! -L "$o"
+    chmod -R u+w "$o.old" "$o" 2> /dev/null   # so the EXIT trap can remove them
+else
+    echo "skip [$name]: running as root"
+fi
+
 name="DST without cursors/: refused, untouched"
 n=$t/icons/NotTheme
 mkdir -p "$n/sub" && echo keep > "$n/index.theme" && echo keep > "$n/sub/file"

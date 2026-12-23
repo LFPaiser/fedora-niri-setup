@@ -131,25 +131,28 @@ def main():
     c1 = rgb(colours[0])
     c2 = rgb(colours[1]) if len(colours) == 2 else c1
     tmp, old = dst + '.tmp', dst + '.old'
+    # Leftovers of a killed run: this script's own names. Outside the try, so a
+    # failed cleanup of a half-removed DST.old is never put back as DST.
+    for p in (tmp, old):
+        if os.path.lexists(p):
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p)
+            else:
+                os.remove(p)
+    moved = False   # DST was moved to DST.old by this run
     try:
-        # leftovers of a killed run: this script's own names
-        for p in (tmp, old):
-            if os.path.lexists(p):
-                if os.path.isdir(p) and not os.path.islink(p):
-                    shutil.rmtree(p)
-                else:
-                    os.remove(p)
         build(src, tmp, name, c1, c2, ' '.join(c.lower() for c in colours))
         # Swap. rename() cannot replace a non-empty directory, so DST steps aside first;
         # a kill between the two renames leaves no theme, and DST.old goes next run.
         if os.path.lexists(dst):
             os.rename(dst, old)
+            moved = True
         os.rename(tmp, dst)
         shutil.rmtree(old, ignore_errors=True)
     except BaseException:
         # any failure, Ctrl-C included: drop the half-built theme, put DST back
         shutil.rmtree(tmp, ignore_errors=True)
-        if not os.path.lexists(dst) and os.path.lexists(old):
+        if moved and not os.path.lexists(dst):
             os.rename(old, dst)
         raise
 
