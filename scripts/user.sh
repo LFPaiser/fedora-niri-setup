@@ -183,14 +183,23 @@ fi
 
 step "Wallpaper: Umbra + awww + Waypaper"
 # default: Umbra; second option: Fedora's own night wallpaper, converted below
-install_file "$here/wallpapers/umbra-construction-v2.png" ~/Pictures/Wallpapers/umbra-construction-v2.png
+default_wallpaper=umbra-construction-v2.png
+install_file "$here/wallpapers/$default_wallpaper" ~/Pictures/Wallpapers/"$default_wallpaper"
 fedora=$(rpm -E %fedora)
 src=$(ls /usr/share/backgrounds/f"$fedora"/default/*night*.jxl 2>/dev/null | head -1 || true)
 if [ -n "$src" ] && [ ! -f ~/Pictures/Wallpapers/fedora-"$fedora"-night.png ]; then
     djxl "$src" ~/Pictures/Wallpapers/fedora-"$fedora"-night.png >/dev/null || true
 fi
 # ".current" is what the lock screen shows; Waypaper re-points it on every change.
-[ -e ~/Pictures/Wallpapers/.current ] || ln -s ~/Pictures/Wallpapers/umbra-construction-v2.png ~/Pictures/Wallpapers/.current
+[ -e ~/Pictures/Wallpapers/.current ] || ln -s ~/Pictures/Wallpapers/"$default_wallpaper" ~/Pictures/Wallpapers/.current
+# Waypaper keeps the chosen wallpaper in its state file (use_xdg_state); seed it once,
+# never overwrite: without it Waypaper falls back to ~/Pictures as the picker folder.
+waypaper_state="${XDG_STATE_HOME:-$HOME/.local/state}/waypaper/state.ini"
+if [ ! -e "$waypaper_state" ]; then
+    mkdir -p "$(dirname "$waypaper_state")"
+    # shellcheck disable=SC2088  # literal "~", as Waypaper itself writes it
+    printf '[State]\nbackend = awww\nfolder = ~/Pictures/Wallpapers\nmonitors = All\nwallpaper = ~/Pictures/Wallpapers/%s\n' "$default_wallpaper" > "$waypaper_state"
+fi
 # awww (successor of swww) draws the wallpaper; not packaged, so build it.
 install_awww() {
     ! command -v awww-daemon >/dev/null || return 0

@@ -287,7 +287,8 @@ What is still left to tune (problems to fix and ideas, by priority) is tracked i
 
 - **Wallpaper:** put images in `~/Pictures/Wallpapers/` and press **Super+Shift+W**
   (Waypaper) to pick one; it applies immediately with a fade and is restored at
-  login. Waypaper also points `~/Pictures/Wallpapers/.current` at it, which the lock
+  login. The choice is kept in `~/.local/state/waypaper/state.ini`, which re-running
+  setup does not touch. Waypaper also points `~/Pictures/Wallpapers/.current` at it, which the lock
   screen uses. From a terminal: `awww img myimage.jpg`. A slideshow can be turned on in Waypaper.
 - **niri:** `~/.config/niri/config.kdl` reloads live on save; run `niri validate`
   to check it.
