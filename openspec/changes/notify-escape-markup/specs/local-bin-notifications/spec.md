@@ -10,7 +10,7 @@ When a `local-bin` script puts a file name or path it received into a notificati
 - **AND** the clipboard holds the raw path `/tmp/a & b <c>.txt`
 
 #### Scenario: Setting a wallpaper whose name has an ampersand
-- **WHEN** `set-wallpaper` is run with `Tom & Jerry.png`, whether or not waypaper succeeds
+- **WHEN** `set-wallpaper` is run with `Tom & Jerry.png`, whether the wallpaper is set or a failure notification names the file
 - **THEN** the notification body shows `Tom & Jerry.png` in full
 
 #### Scenario: Plain file name

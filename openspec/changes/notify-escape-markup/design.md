@@ -4,8 +4,10 @@
 
 - `dotfiles/local-bin/copy-path:5-6` (`#!/bin/sh`): the body is `$1` when there
   is one path, and `"$# caminhos"` otherwise.
-- `dotfiles/local-bin/set-wallpaper:7,9` (`#!/bin/sh`): the body is
-  `$(basename "$1")`, and on failure `Waypaper falhou com $(basename "$1")`.
+- `dotfiles/local-bin/set-wallpaper` (`#!/bin/sh`, as rewritten by FDRN-158):
+  `name=$(basename "$1")` goes into the success body and into the `fail()`
+  messages that name the file (`awww-daemon parou ao aplicar $name`,
+  `awww não mostra $name`).
 - `dotfiles/local-bin/record:21`: the body is `${file##*/}`, with `file` built by
   the script as `Recording YYYY-MM-DD HH-MM-SS.mp4`. It never holds `&<>`.
 - Nemo calls both scripts (`dotfiles/local-share/nemo/actions/*.nemo_action`).
@@ -27,8 +29,9 @@ not escaped twice. The function is POSIX sh, like both scripts.
 - copy-path: `msg=$(esc "$1")` on the one-path branch. The `wl-copy` line is
   untouched.
 - set-wallpaper: `name=$(esc "$(basename "$1")")` is computed once, before the
-  waypaper call, and both `notify-send` bodies use `$name`. The path passed to
-  waypaper is untouched.
+  awww and waypaper calls, and every body that names the file uses `$name`: the
+  success `notify-send` and the `fail()` messages. The path passed to waypaper,
+  `img` (`realpath`) and the `*"image: $img"` match keep the raw path.
 
 Titles are fixed strings and stay as they are.
 
