@@ -31,7 +31,8 @@ wallpapers/               default wallpaper (the Umbra palette is derived from i
                           Fedora's own night wallpaper is set up as the second option)
 ks/                       VM only: unattended install (wipes the disk!) and oemdrv-ks.iso
 tests/                    stubbed checks that install nothing: tests/setup-choices.sh (saved choices),
-                          tests/cursor-recolor.sh (atomic cursor theme build)
+                          tests/cursor-recolor.sh (atomic cursor theme build),
+                          tests/packages.sh (the package lists' reader, system.sh's helpers, ci/packages.sh)
 ci/                       CI checks, runnable locally: ci/shellcheck.sh (every shell script),
                           ci/packages.sh (every package name resolves on Fedora),
                           ci/packages-report.sh (the weekly run's issue; --dry-run)
