@@ -20,11 +20,12 @@
 @define-color popover_bg_color #1c0624;
 @define-color popover_fg_color #fdf0dc;
 @define-color thumbnail_bg_color #3a1544;
-@define-color destructive_bg_color #c04a5c;
-@define-color destructive_color #e86a7a;
+@define-color destructive_bg_color #e5455a;
+@define-color destructive_fg_color #fdf0dc;
+@define-color destructive_color #e5455a;
 @define-color success_color #a8c98a;
 @define-color warning_color #f2cf8a;
-@define-color error_color #e86a7a;
+@define-color error_color #e5455a;
 
 /* Umbra — libadwaita >= 1.6 CSS variables (Nautilus etc.) */
 :root {
@@ -49,9 +50,10 @@
   --popover-bg-color: #1c0624;
   --popover-fg-color: #fdf0dc;
   --thumbnail-bg-color: #3a1544;
-  --destructive-bg-color: #c04a5c;
-  --destructive-color: #e86a7a;
+  --destructive-bg-color: #e5455a;
+  --destructive-fg-color: #fdf0dc;
+  --destructive-color: #e5455a;
   --success-color: #a8c98a;
   --warning-color: #f2cf8a;
-  --error-color: #e86a7a;
+  --error-color: #e5455a;
 }
