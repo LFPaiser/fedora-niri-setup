@@ -110,35 +110,56 @@ def build(src, out, name, c1, c2, stamp):
         os.remove(cursor_theme)
 
 
-def main():
-    if len(sys.argv) not in (5, 6):
+def parse_args(argv):
+    """Check every argument before the filesystem is touched; return SRC, DST, NAME, colours."""
+    if len(argv) not in (5, 6):
         sys.exit(__doc__)
-    src, dst, name = sys.argv[1:4]
-    colours = sys.argv[4:]
-    # check everything before touching the filesystem
+    src, dst, name = argv[1:4]
+    colours = argv[4:]
     for c in colours:
         if not re.fullmatch(r'[0-9a-fA-F]{6}', c):
             sys.exit(f'cursor-recolor: bad colour {c!r}: want 6 hex digits, without #')
     if not os.path.isdir(os.path.join(src, 'cursors')):
         sys.exit(f'cursor-recolor: {src}: no cursors/ directory, not a cursor theme')
-    dst = os.path.abspath(dst).rstrip('/')
-    # an existing DST is replaced only when it is a cursor theme: never remove anything else
-    if os.path.lexists(dst) and (
-            os.path.islink(dst) or not os.path.isdir(os.path.join(dst, 'cursors'))
-            or not os.path.isfile(os.path.join(dst, 'index.theme'))):
+    return src, os.path.abspath(dst).rstrip('/'), name, colours
+
+
+def is_theme_dir(p):
+    """A real directory (not a symlink) holding cursors/ and index.theme."""
+    return (not os.path.islink(p) and os.path.isdir(os.path.join(p, 'cursors'))
+            and os.path.isfile(os.path.join(p, 'index.theme')))
+
+
+def refuse_non_theme(dst):
+    """An existing DST is replaced only when it is a cursor theme: never remove anything else."""
+    if os.path.lexists(dst) and not is_theme_dir(dst):
         sys.exit(f'cursor-recolor: {dst} exists and is not a cursor theme directory '
                  '(cursors/ and index.theme): not replacing it')
+
+
+def remove(p):
+    """Remove P, a directory tree or anything else, if it exists."""
+    if not os.path.lexists(p):
+        return
+    if os.path.isdir(p) and not os.path.islink(p):
+        shutil.rmtree(p)
+    else:
+        os.remove(p)
+
+
+def clear_leftovers(tmp, old):
+    """Remove the leftovers of a killed run: this script's own names. Called before
+    build_and_swap's try, so a failed cleanup of a half-removed DST.old is never put
+    back as DST."""
+    for p in (tmp, old):
+        remove(p)
+
+
+def build_and_swap(src, dst, name, colours, tmp, old):
+    """Build the theme in TMP, then swap it in as DST; on any failure, Ctrl-C included,
+    drop TMP, put DST back if this run moved it aside, and re-raise."""
     c1 = rgb(colours[0])
     c2 = rgb(colours[1]) if len(colours) == 2 else c1
-    tmp, old = dst + '.tmp', dst + '.old'
-    # Leftovers of a killed run: this script's own names. Outside the try, so a
-    # failed cleanup of a half-removed DST.old is never put back as DST.
-    for p in (tmp, old):
-        if os.path.lexists(p):
-            if os.path.isdir(p) and not os.path.islink(p):
-                shutil.rmtree(p)
-            else:
-                os.remove(p)
     moved = False   # DST was moved to DST.old by this run
     try:
         build(src, tmp, name, c1, c2, ' '.join(c.lower() for c in colours))
@@ -150,11 +171,18 @@ def main():
         os.rename(tmp, dst)
         shutil.rmtree(old, ignore_errors=True)
     except BaseException:
-        # any failure, Ctrl-C included: drop the half-built theme, put DST back
         shutil.rmtree(tmp, ignore_errors=True)
         if moved and not os.path.lexists(dst):
             os.rename(old, dst)
         raise
+
+
+def main():
+    src, dst, name, colours = parse_args(sys.argv)
+    refuse_non_theme(dst)
+    tmp, old = dst + '.tmp', dst + '.old'
+    clear_leftovers(tmp, old)
+    build_and_swap(src, dst, name, colours, tmp, old)
 
 
 if __name__ == '__main__':
