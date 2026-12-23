@@ -24,6 +24,7 @@
 - [x] 4.2 Run the Orca gate (`orca-lc gate`)
 - [x] 4.3 Leave the runtime checks for the user after `user.sh` installs the files: 10× `systemctl --user kill -s SEGV swayidle` leaves it active; a drop-in with a bad `ExecStart` on cliphist shows the critical notification within about a minute. Note them in the report
 - [x] 4.4 Rerun 4.1 (`systemd-analyze --user verify`) and the gate (4.2) after 2.5 and 3.2; extend the runtime checks noted for the user: during the 10× SEGV no notification appears
+- [x] 4.5 Rerun 4.1 and the gate after 2.6 and 3.3-3.4 (code review round 2)
 
 ## 5. Artifacts
 - [x] 5.1 `proposal.md` What Changes: add `RestartMode=direct`; `tasks.md`: drop 3.1's stale line reference and wording, list 4.4 after 4.3 (code review round 2)
