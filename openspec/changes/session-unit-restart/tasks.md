@@ -15,6 +15,7 @@
 - [x] 3.1 `scripts/user.sh` "Session services" comment and `dotfiles/config/niri/config.kdl:108-109`: services restart if they crash and notify when they give up
 
 - [x] 3.2 `dotfiles/config/niri/config.kdl:108-110` Autostart comment: cover swaync as well as mako (say "the notification daemon"), and say a critical notification appears when a service gives up rather than that the service notifies
+- [x] 3.3 `scripts/user.sh` "Session services" comment: only swayidle and cliphist show the critical notification; the notification daemon's own give-up is journal-only (code review round 2)
 
 ## 4. Verify
 - [x] 4.4 Rerun 4.1 (`systemd-analyze --user verify`) and the gate (4.2) after 2.5 and 3.2; extend the runtime checks noted for the user: during the 10× SEGV no notification appears
