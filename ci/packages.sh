@@ -109,11 +109,22 @@ if [ ${#pkg_names[@]} -gt 0 ]; then
 fi
 
 # Groups, in one batch: dnf prints an "Id : <id>" line for each group it finds.
-if [ ${#group_ids[@]} -gt 0 ]; then
-    out=$(dnf -q group info -- "${group_ids[@]}") || die "dnf group info failed"
+# dnf5 on Fedora 44 exits 0 when an id is unknown and prints nothing for it.
+# Should a dnf exit non-zero instead, the batch's status says nothing about
+# which id failed, so each id not found yet is asked on its own; a failure
+# there is that id's miss (metadata already loaded above).
+group_ids_found() {   # group_ids_found <id>...: mark each id dnf group info prints
+    local out key id
+    out=$(dnf -q group info -- "$@") || return 1
     while read -r key _ id _; do
         [ "$key" = Id ] && [ -n "$id" ] && group_found[$id]=1
     done <<<"$out"
+    return 0
+}
+if [ ${#group_ids[@]} -gt 0 ] && ! group_ids_found "${group_ids[@]}"; then
+    for id in "${group_ids[@]}"; do
+        [ -n "${group_found[$id]:-}" ] || group_ids_found "$id" || true
+    done
 fi
 
 misses=()
