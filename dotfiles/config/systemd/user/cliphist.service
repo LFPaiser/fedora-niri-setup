@@ -1,14 +1,22 @@
 # Clipboard history (Super+Shift+V): stores every copy. A user service (enabled by
 # user.sh) so it comes back if it crashes, instead of history silently stopping.
+# RestartMode=direct: OnFailure= (a critical notification) fires only once it gives up.
+# Keep the restart settings in step with swayidle.service and the mako and swaync
+# restart.conf drop-ins (source: design.md of the session-unit-restart change).
 [Unit]
 Description=Clipboard history (cliphist)
 PartOf=graphical-session.target
 After=graphical-session.target
 Requisite=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=20
+OnFailure=notify-failed@%n.service
 
 [Service]
 ExecStart=/usr/bin/wl-paste --watch cliphist store
 Restart=on-failure
+RestartMode=direct
+RestartSec=2
 
 [Install]
 WantedBy=graphical-session.target

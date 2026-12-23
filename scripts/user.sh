@@ -144,8 +144,11 @@ fi
 step "Session services (systemd --user)"
 # waybar, the notification daemon (swaync or mako), swayidle and cliphist start with
 # the session and restart if they crash (units: Fedora's for waybar/swaync/mako, ours
-# in dotfiles/config/systemd/user). Both notification configs are installed; only
-# the chosen daemon is (system.sh removes the other).
+# in dotfiles/config/systemd/user). When swayidle or cliphist gives up restarting, a
+# critical notification appears (OnFailure=notify-failed@, pulled in, not enabled); the
+# notification daemon's own give-up only reaches the journal.
+# Both notification configs are installed; only the chosen daemon is (system.sh
+# removes the other).
 systemctl --user daemon-reload 2>/dev/null &&
     systemctl --user enable waybar.service "$notif.service" swayidle.service cliphist.service ||
     echo "  no user session bus: run 'systemctl --user enable waybar $notif swayidle cliphist' after login"

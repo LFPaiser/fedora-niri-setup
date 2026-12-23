@@ -105,8 +105,9 @@ environment {
 }
 
 // ── Autostart ───────────────────────────────────────────────────────────────
-// waybar, mako, swayidle (idle lock) and cliphist (clipboard history) are systemd user
-// services, so they restart if they crash: see ~/.config/systemd/user (enabled by user.sh).
+// waybar, the notification daemon, swayidle and cliphist are systemd user services
+// (enabled by user.sh), so they restart if they crash; a critical notification appears
+// when swayidle or cliphist gives up: see ~/.config/systemd/user.
 spawn-at-startup "fcitx5" "-d" "--replace"
 spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
 // awww draws the wallpaper; `waypaper --restore` re-applies the last one and
