@@ -1,6 +1,8 @@
 #!/bin/sh
 # Copy the given paths to the clipboard, one per line (Nemo: "Copiar caminho").
+# Notification bodies are Pango markup: escape &, < and > in file names.
+esc() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 [ $# -gt 0 ] || exit 1
 printf '%s\n' "$@" | head -c -1 | wl-copy
-if [ $# -eq 1 ]; then msg=$1; else msg="$# caminhos"; fi
+if [ $# -eq 1 ]; then msg=$(esc "$1"); else msg="$# caminhos"; fi
 notify-send -a Arquivos -i edit-copy 'Caminho copiado' "$msg"

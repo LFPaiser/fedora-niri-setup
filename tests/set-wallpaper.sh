@@ -128,6 +128,17 @@ fresh; run_dir="$t/pics/.." run ./pics/../pics/new.png
 check "relative: exit 0" [ "$rc" = 0 ]
 check "relative: normal notification" logged "notify normal|Wallpaper alterado|new.png"
 
+# markup in the file name: bodies are escaped, waypaper gets the raw path
+odd="$t/pics/a & b <c>.png"; touch "$odd"
+fresh; run "$odd"
+check "markup: exit 0" [ "$rc" = 0 ]
+check "markup: waypaper gets the raw path" logged "waypaper --wallpaper $odd"
+check "markup: escaped name in normal notification" logged "notify normal|Wallpaper alterado|a &amp; b &lt;c&gt;.png"
+fresh; export STUB_APPLY=none; run "$odd"
+check "markup not applied: exit 1" [ "$rc" = 1 ]
+check "markup not applied: escaped name in critical notification" logged "notify critical|Wallpaper não alterado|awww não mostra a &amp; b &lt;c&gt;.png"
+check "markup not applied: no raw name in notification" not_logged "|awww não mostra a & b"
+
 # missing file: exit 1, nothing called
 fresh; run "$t/pics/missing.png"
 check "missing: exit 1" [ "$rc" = 1 ]
