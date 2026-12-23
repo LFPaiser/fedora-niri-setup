@@ -1,2 +1,4 @@
 mesa-va-drivers mesa-va-drivers-freeworld
-mesa-vdpau-drivers mesa-vdpau-drivers-freeworld
+# No VDPAU swap: Mesa dropped VDPAU. On Fedora 44 mesa-vdpau-drivers is
+# obsoleted by mesa-filesystem and mesa-vdpau-drivers-freeworld by
+# mesa-va-drivers-freeworld (the line above), so there is nothing left to swap.
