@@ -47,16 +47,18 @@ jobs:
           rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           exit "$rc"
-      # pass (exit 0), misses + one "<file>:<line>\t<name>" per line (exit 1),
-      # or error (setup, metadata, or the step never ran).
+      # pass (exit 0), misses + one "<file>:<line>\t<name>" per line (exit 1
+      # with a misses file), or error (setup, metadata, the step never ran, or
+      # an exit 1 that wrote no misses, such as a bash abort under set -u).
       - name: Record result
         if: always()
         env:
           RC: ${{ steps.check.outputs.rc }}
         run: |
+          misses=$RUNNER_TEMP/misses.txt
           case "$RC" in
             0) echo pass ;;
-            1) echo misses; cat "$RUNNER_TEMP/misses.txt" ;;
+            1) if [ -s "$misses" ]; then echo misses; cat "$misses"; else echo error; fi ;;
             *) echo error ;;
           esac > packages-result.txt
           cat packages-result.txt
