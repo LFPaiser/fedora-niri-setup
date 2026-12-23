@@ -109,8 +109,9 @@ step "Cursor: Layan-White-Umbra for the whole system"
 # (scripts/cursor-recolor.py). Installed system-wide and made the default theme, so
 # root apps (pkexec, sudo), other users and the login screen get it too. Adwaita
 # stays as Layan's fallback (Inherits=Adwaita), for any name Layan does not draw.
-# Rebuilt unless index.theme carries the stamp cursor-recolor.py writes last for these
-# colours: a missing, stale or differently coloured theme has none.
+# Rebuilt unless index.theme carries the stamp for these colours. cursor-recolor.py
+# swaps the theme in atomically, so the directory only ever appears complete; a
+# missing, stale or differently coloured theme has no matching stamp.
 cursor_colours="d08a30 a560c0"
 cursor_dir=/usr/share/icons/Layan-White-Umbra
 if ! grep -qxF "# cursor-recolor: $cursor_colours" "$cursor_dir/index.theme" 2>/dev/null; then
