@@ -26,8 +26,9 @@ not escaped twice. The function is POSIX sh, like both scripts.
 
 - copy-path: `msg=$(esc "$1")` on the one-path branch. The `wl-copy` line is
   untouched.
-- set-wallpaper: `"$(esc "$(basename "$1")")"` in both `notify-send` calls. The
-  path passed to waypaper is untouched.
+- set-wallpaper: `name=$(esc "$(basename "$1")")` is computed once, before the
+  waypaper call, and both `notify-send` bodies use `$name`. The path passed to
+  waypaper is untouched.
 
 Titles are fixed strings and stay as they are.
 

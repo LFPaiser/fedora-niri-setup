@@ -8,3 +8,6 @@
 - [x] 2.1 `esc 'a & b <c>.txt'` prints `a &amp; b &lt;c&gt;.txt` in sh
 - [x] 2.2 Run `orca-lc gate`
 - [x] 2.3 Leave the manual notification check (a Nemo copy-path of `a & b <c>.txt` shows the full path; `wl-paste` gives the raw path) for the user, and say so in the report
+
+## 3. Review fixes
+- [x] 3.1 `dotfiles/local-bin/set-wallpaper`: compute the escaped basename once into `name` and use it in both notify-send bodies (review suggestion, b8f79c7)
