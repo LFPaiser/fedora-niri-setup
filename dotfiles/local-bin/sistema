@@ -24,10 +24,12 @@ wait_id() {
     for _ in $(seq 25); do win_id "$1" && return; sleep 0.2; done
     return 1
 }
+# Foot, not Ghostty: in the VM Ghostty renders in software (see ~/.config/foot/sistema.ini),
+# too costly for windows that are always on. Its look lives in that file.
 term() {
-    title=$1; shift; opts=""
-    case $1 in --*) opts=$1; shift ;; esac
-    ghostty --class="$APP_ID" --title="$title" $opts -e "$@" >/dev/null 2>&1 & }
+    title=$1; shift
+    # an optional "-o key=value" (one foot option) stays a single argument
+    foot -c "$HOME/.config/foot/sistema.ini" --app-id="$APP_ID" --title="$title" "$@" >/dev/null 2>&1 & }
 
 # Top-left window. fish -C: run the command, then stay in an interactive shell.
 # Smaller font so it fits above the log without scrolling.
@@ -38,7 +40,7 @@ open_logo() {
         *)     cmd=fastfetch ;;
     esac
     # cursor hidden while the logo runs, back for the shell after it stops (any key)
-    term fastfetch --font-size=9 fish -C "printf '\\e[?25l'; $cmd; printf '\\e[?25h'"
+    term fastfetch -o "font=JetBrainsMono Nerd Font:size=9" fish -C "printf '\\e[?25l'; $cmd; printf '\\e[?25h'"
 }
 
 start() {
