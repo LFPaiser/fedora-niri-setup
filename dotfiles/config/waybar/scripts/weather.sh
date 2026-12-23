@@ -158,7 +158,8 @@ printf '%s' "$norm" | jq -c --arg place "$WEATHER_NAME" --arg src "$label" --arg
   # rain shown on days whose forecast is rain (drizzle, rain, showers, storm) or with >= 1 mm
   def wet: (.code as $c | ($c >= 51 and $c <= 67) or ($c >= 80 and $c <= 82) or $c >= 95)
            and .rain != null or (.rain // 0) >= 1;
-  def mm: if . < 1 then "<1" elif . < 10 then (. * 10 | round / 10 | tostring) else round | tostring end + " mm";
+  # Pango markup (bar and tooltip): a bare "<" breaks the whole label
+  def mm: if . < 1 then "&lt;1" elif . < 10 then (. * 10 | round / 10 | tostring) else round | tostring end + " mm";
   # bar: rain for today (CPTEC drops today from its list in the evening; misto keeps the Open-Meteo day)
   def rainbar: ((.rainday // (.days | map(select(.d == $date)) | .[0])) // {}) as $t
     | if ($t | wet) then "  󰖌 \($t.rain | mm)" else "" end;
