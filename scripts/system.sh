@@ -39,13 +39,13 @@ done
 step() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
 dnf_install() { dnf -y install --skip-unavailable "$@"; }
 # Package names live in scripts/packages/ (one per line, # comments, RPM macros
-# such as %{fedora}); ci/packages.sh checks the same files resolve.
+# such as %{fedora}); ci/packages.sh checks the same files resolve. Both read
+# them with pkg_read (scripts/packages/read.sh).
 pkgdir=$here/scripts/packages
+# shellcheck source=scripts/packages/read.sh
+. "$pkgdir/read.sh"
 pkgs() {   # print a package file's entries, one per line, macros expanded
-    local f=$pkgdir/$1 text
-    [ -f "$f" ] || { echo "missing package list: $f" >&2; return 1; }
-    text=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$f")
-    [ -z "$text" ] || rpm -E "$text"
+    pkg_read "$pkgdir/$1" | cut -f2-
 }
 pkg_names() {   # pkg_names <file>...: read the files' entries into the array pkg_list
     local f text

@@ -35,6 +35,8 @@ done
 cd "$(dirname "$0")/.." || die "cannot cd to the repository root"
 pkgdir=scripts/packages
 [ -d "$pkgdir" ] || die "$pkgdir not found"
+# shellcheck source=scripts/packages/read.sh
+. "$pkgdir/read.sh" || die "cannot read $pkgdir/read.sh"
 
 fedora=$(rpm -E %fedora) || die "rpm -E %fedora failed"
 if grep -qi rawhide /etc/os-release; then version=rawhide; else version=$fedora; fi
@@ -66,8 +68,8 @@ EOF
 fi
 dnf -q makecache || die "loading repo metadata failed"
 
-# Read every file: one entry per non-blank line once '#' comments are cut,
-# RPM macros expanded as system.sh expands them (rpm -E).
+# Read every file with pkg_read, the reader system.sh uses: one entry per
+# non-blank line once '#' comments are cut, RPM macros expanded.
 # One entry per index: its name, its kind (pkg or group), and "<file>:<line>".
 names=() kinds=() wheres=()
 nfiles=0
@@ -75,26 +77,13 @@ for path in "$pkgdir"/*.txt; do
     [ -f "$path" ] || continue
     nfiles=$((nfiles + 1))
     file=${path##*/}
-    n=0
-    while IFS= read -r line || [ -n "$line" ]; do
-        n=$((n + 1))
-        line=${line%%#*}
-        read -r -a words <<<"$line"
-        [ ${#words[@]} -eq 0 ] && continue
-        case "$file" in
-            *-swaps.txt)
-                [ ${#words[@]} -eq 2 ] || die "$pkgdir/$file:$n: expected 'from to'"
-                name=${words[1]} ;;
-            *)
-                [ ${#words[@]} -eq 1 ] || die "$pkgdir/$file:$n: expected one name per line"
-                name=${words[0]} ;;
-        esac
-        if [[ $name == *%* ]]; then
-            name=$(rpm -E "$name") || die "$pkgdir/$file:$n: rpm -E failed"
-        fi
+    out=$(pkg_read "$path") || die "reading $path failed"
+    while IFS=$'\t' read -r n entry; do
+        [ -n "$n" ] || continue
+        name=${entry##* }   # a swap line's "to" name; any other line is one name
         kind=pkg; [ "$file" = groups.txt ] && kind=group
         names+=("$name"); kinds+=("$kind"); wheres+=("$file:$n")
-    done < "$path" || die "reading $path failed"
+    done <<<"$out"
 done
 [ "$nfiles" -gt 0 ] || die "no $pkgdir/*.txt files"
 
