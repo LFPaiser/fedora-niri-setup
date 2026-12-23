@@ -111,7 +111,8 @@ step "Cursor: Layan-White-Umbra for the whole system"
 # stays as Layan's fallback (Inherits=Adwaita), for any name Layan does not draw.
 # Rebuilt unless index.theme carries the stamp for these colours. cursor-recolor.py
 # swaps the theme in atomically, so the directory only ever appears complete; a
-# missing, stale or differently coloured theme has no matching stamp.
+# missing, stale or differently coloured theme has no matching stamp. The stamp line
+# is a contract with cursor-recolor.py's STAMP (openspec/changes/cursor-recolor-atomic/design.md).
 cursor_colours="d08a30 a560c0"
 cursor_dir=/usr/share/icons/Layan-White-Umbra
 if ! grep -qxF "# cursor-recolor: $cursor_colours" "$cursor_dir/index.theme" 2>/dev/null; then

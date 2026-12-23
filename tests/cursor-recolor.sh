@@ -21,6 +21,7 @@ snapshot() {
         find . -type f -print0 | sort -z | xargs -0 -r sha256sum)
 }
 no_leftovers() { [ ! -e "$1.tmp" ] && [ ! -L "$1.tmp" ] && [ ! -e "$1.old" ] && [ ! -L "$1.old" ]; }
+# the stamp line is a contract with cursor-recolor.py's STAMP (openspec/changes/cursor-recolor-atomic/design.md)
 stamp() { grep -qxF "# cursor-recolor: $2" "$1/index.theme"; }
 
 # make_theme DIR [truncated]: a 2x2 Xcursor 'default' with one saturated pixel; with

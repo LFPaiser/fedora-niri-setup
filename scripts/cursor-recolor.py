@@ -29,6 +29,10 @@ import sys
 IMAGE = 0xfffd0002   # Xcursor chunk type of an image
 MIN_SAT = 0.25       # below this a pixel counts as white/grey/black and is left alone
 SRC_VALUE = 0.85     # typical brightness of Layan's colour: maps to the target's own
+# index.theme's last line is STAMP + the colours, lowercase, space-separated. It is a
+# contract (openspec/changes/cursor-recolor-atomic/design.md): system.sh and
+# tests/cursor-recolor.sh match the same literal.
+STAMP = '# cursor-recolor: '
 
 
 def rgb(h):
@@ -107,7 +111,7 @@ def build(src, out, name, colours):
     with open(os.path.join(out, 'index.theme'), 'w') as fh:
         fh.write(f'[Icon Theme]\nName={name}\nComment={name} cursor theme\nInherits=Adwaita\n')
         # the stamp system.sh checks: this theme is complete and built with these colours
-        fh.write(f'# cursor-recolor: {" ".join(c.lower() for c in colours)}\n')
+        fh.write(STAMP + ' '.join(c.lower() for c in colours) + '\n')
     cursor_theme = os.path.join(out, 'cursor.theme')
     if os.path.exists(cursor_theme):
         os.remove(cursor_theme)
