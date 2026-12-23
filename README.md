@@ -21,7 +21,7 @@ scripts/                  installer steps: scripts/system.sh (root), scripts/use
                           VM only: scripts/build-ks-iso.sh rebuilds oemdrv-ks.iso from
                           ks/ks.cfg (--check compares them)
 scripts/packages/         package names system.sh installs, one file per step;
-                          checked by ci/packages.sh
+                          checked by ci/packages.sh; read.sh is the reader both use
 system-files/             system config copied into place: firefox-policies.json,
                           greetd-config.toml, umbra-vtrgb.service and vtrgb
 dotfiles/                 config/, local-bin/, local-share/, firefox/ and the rest of the
@@ -33,7 +33,8 @@ ks/                       VM only: unattended install (wipes the disk!) and oemd
 tests/                    stubbed checks that install nothing: tests/setup-choices.sh (saved choices),
                           tests/cursor-recolor.sh (atomic cursor theme build)
 ci/                       CI checks, runnable locally: ci/shellcheck.sh (every shell script),
-                          ci/packages.sh (every package name resolves on Fedora)
+                          ci/packages.sh (every package name resolves on Fedora),
+                          ci/packages-report.sh (the weekly run's issue; --dry-run)
 vm_ed25519                VM only (optional, not committed): SSH key for the test VM
 ```
 
