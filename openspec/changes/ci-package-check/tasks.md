@@ -26,8 +26,13 @@
 ## 6. Verify
 - [x] 6.1 Same names before and after: compare `git show main:scripts/system.sh`'s names with the union of the expanded files (scratchpad script, not committed)
 - [x] 6.2 Stubbed system.sh run (stub dnf, rpm, flatpak, systemctl and the rest; scratchpad, not committed): `dnf` calls match the old script's for default flags, `--notifications=mako` and `--gaming`
-- [x] 6.3 `podman run --rm -v "$PWD":/src:Z -w /src fedora:44 ci/packages.sh --setup-repos`: exits 1 listing only `mesa-vdpau-drivers-freeworld` from `gpu-amd-swaps.txt` and `nvidia-vaapi-driver` from `gpu-nvidia.txt`; with a typo in a scratch copy, the typo is listed too; record the `fedora:rawhide` result
+- [x] 6.3 `podman run --rm -v "$PWD":/src:Z -w /src fedora:44 ci/packages.sh --setup-repos`: exits 1 listing only `mesa-vdpau-drivers-freeworld` from `gpu-amd-swaps.txt` and `nvidia-vaapi-driver` from `gpu-nvidia.txt` before task 7, 0 after it; with a typo in a scratch copy, the typo is listed too; record the `fedora:rawhide` result
 - [x] 6.4 `ci/shellcheck.sh` passes; `actionlint` on `packages.yml` if installed, else reviewed by eye
 - [x] 6.5 Run the Orca gate (`orca-lc gate`)
-- [x] 6.6 Note in the report: push/dispatch runs and the scheduled issue path are confirmed after the user pushes; this change's pull request is expected red on `mesa-vdpau-drivers-freeworld` and `nvidia-vaapi-driver`
+- [x] 6.6 Note in the report: push/dispatch runs and the scheduled issue path are confirmed after the user pushes; this change's pull request is expected green on Fedora 44 once task 7 lands
 - [x] 6.7 `tests/packages.sh` (committed, stubbed `rpm`, `dnf` and `gh`): `pkg_read`, system.sh's helpers, `ci/packages.sh`, `ci/packages-report.sh`, and every real list reads
+
+## 7. Fedora 44 misses (#397, #399)
+- [x] 7.1 `gpu-amd-swaps.txt`: drop `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` with a comment (Mesa no longer ships VDPAU; `mesa-va-drivers-freeworld` and `mesa-filesystem` obsolete the two names)
+- [x] 7.2 `gpu-nvidia.txt`: `nvidia-vaapi-driver` becomes `libva-nvidia-driver`
+- [x] 7.3 `ci/packages.sh --setup-repos` in `fedora:44` exits 0

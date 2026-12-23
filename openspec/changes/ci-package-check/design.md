@@ -18,8 +18,17 @@
   `mesa-vdpau-drivers-freeworld` does **not**. The ticket's own sweep of
   ~145 names found everything else resolving, but the `fedora:44` run of
   `ci/packages.sh` (task 6.3) also finds `nvidia-vaapi-driver`
-  (`gpu-nvidia.txt`) unresolved: RPM Fusion ships it as
-  `libva-nvidia-driver`, which does not provide the old name.
+  (`gpu-nvidia.txt`) unresolved.
+- Why, in `fedora:44` with system.sh's repos (2026-12-23):
+  - Mesa no longer ships VDPAU. Neither `mesa-vdpau-drivers` nor
+    `mesa-vdpau-drivers-freeworld` is a package or a provide;
+    `dnf repoquery --whatobsoletes` shows Fedora's `mesa-filesystem`
+    obsoletes the first and RPM Fusion's `mesa-va-drivers-freeworld` the
+    second. There is no replacement package; the VA-API swap stays.
+  - `nvidia-vaapi-driver` is now Fedora's own `libva-nvidia-driver`
+    (`fedora` and `updates`), which provides `libva-nvidia-driver` and
+    `nvdec-vaapi-driver` but not the old name. Its changelog notes
+    "RPMFusion package is long gone".
 - `code` is in Microsoft's VS Code repo (system.sh:53-65), which the ticket's
   list of CI repos left out.
 - The scottames/ghostty COPR has `fedora-44`, `fedora-45` and
@@ -39,9 +48,9 @@ Goals: a check that fails and lists every name system.sh can install that no
 longer resolves; package names in files that system.sh and the check share;
 a weekly run that catches renames on 44 and rawhide and files an issue.
 
-Non-goals: changing what or when system.sh installs; `ks/ks.cfg`; Flatpak
-IDs; fixing the `mesa-vdpau-drivers-freeworld` and `nvidia-vaapi-driver`
-misses.
+Non-goals: changing what or when system.sh installs, beyond the two names
+Fedora 44 no longer has (the mesa-vdpau swap is dropped, `nvidia-vaapi-driver`
+becomes `libva-nvidia-driver`); `ks/ks.cfg`; Flatpak IDs.
 
 ## Design
 
@@ -70,8 +79,8 @@ and are expanded with `rpm -E` on the Fedora that reads the file:
 | `multimedia.txt` | gstreamer … yt-dlp (145-146) | always |
 | `firefox.txt` | firefox (150) | always |
 | `gpu-intel.txt` | intel-media-driver libva-utils (162) | Intel GPU, not a VM |
-| `gpu-amd-swaps.txt` | `mesa-va-drivers mesa-va-drivers-freeworld`, `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` (165-166) | AMD GPU, not a VM |
-| `gpu-nvidia.txt` | akmod-nvidia … switcheroo-control (169-170) | NVIDIA GPU, not a VM |
+| `gpu-amd-swaps.txt` | `mesa-va-drivers mesa-va-drivers-freeworld` (165); the `mesa-vdpau-drivers` swap (166) is dropped, with a comment | AMD GPU, not a VM |
+| `gpu-nvidia.txt` | akmod-nvidia … switcheroo-control (169-170), `nvidia-vaapi-driver` written `libva-nvidia-driver` | NVIDIA GPU, not a VM |
 | `gpu-nvidia-secureboot.txt` | akmods mokutil openssl (177) | NVIDIA + Secure Boot on |
 | `gaming.txt` | steam gamemode mangohud gamescope (194) | gaming = yes |
 | `virtualbox.txt` | virtualbox-guest-additions (203) | `virt = oracle` |
@@ -258,15 +267,17 @@ installs, one file per step; checked by ci/packages.sh") and a
   committed) extracts the names system.sh passed before the change from
   `git show main:scripts/system.sh` and compares them, sorted, with the
   union of the files after expansion. They are identical, the swap and
-  group entries included.
+  group entries included (checked before the two Fedora 44 fixes, which
+  then drop the mesa-vdpau swap and rename `nvidia-vaapi-driver`).
 - A stubbed run of the new system.sh: `dnf`, `rpm`, `flatpak`,
   `systemctl` and the rest are stubs that log their arguments. Its
   `dnf install`, `dnf group install` and `dnf swap` calls match the old
   script's for the default flags, `--notifications=mako` and `--gaming`.
-- `ci/packages.sh --setup-repos` in `fedora:44` (podman): exits 1 and lists
-  only `gpu-amd-swaps.txt:<line>: mesa-vdpau-drivers-freeworld` and
-  `gpu-nvidia.txt:<line>: nvidia-vaapi-driver`. With a typo added to a
-  scratch copy of a file, that name is listed too.
+- `ci/packages.sh --setup-repos` in `fedora:44` (podman): before the two
+  fixes it exited 1 and listed only
+  `gpu-amd-swaps.txt:2: mesa-vdpau-drivers-freeworld` and
+  `gpu-nvidia.txt:4: nvidia-vaapi-driver`; after them it exits 0. With a
+  typo added to a scratch copy of a file, that name is listed.
   In `fedora:rawhide`: result recorded, not required green. The local run
   exited 2 at repo setup: the RPM Fusion mirror this host was sent to
   answered 404 for the `-rawhide` release RPMs, so no name was checked.
@@ -275,8 +286,7 @@ installs, one file per step; checked by ci/packages.sh") and a
 - `actionlint` on `packages.yml` if available, else reviewed by eye. The
   real runs (push, and a `workflow_dispatch`) are confirmed after the user
   pushes. The issue path is first exercised by the first scheduled run.
-  This change's own pull request is expected red on
-  `mesa-vdpau-drivers-freeworld` and `nvidia-vaapi-driver`.
+  This change's own pull request is expected green on Fedora 44.
 
 ## Decisions
 
@@ -286,8 +296,9 @@ installs, one file per step; checked by ci/packages.sh") and a
 - Swap pairs split by condition into `multimedia-swaps.txt` and `gpu-amd-swaps.txt` (refines "swaps.txt", since the AMD swaps are conditional) — decided: propose
 - `--skip-unavailable` stays in system.sh; CI is the guard — decided: user (accepted recommendation)
 - CI enables the same repos system.sh does: RPM Fusion free and nonfree, scottames/ghostty COPR, VS Code — decided: user (accepted recommendation)
-- `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` stays; the check starts red on it until follow-up #397 replaces or drops it (no allowlist) — decided: user
-- `nvidia-vaapi-driver` stays unchanged in this change; the check starts red on it too until follow-up #399 renames it to `libva-nvidia-driver` — decided: user
+- `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` is dropped from `gpu-amd-swaps.txt` in this change, with a comment: Mesa no longer ships VDPAU and nothing replaces it (#397; replaces the 2026-12-13 decision to keep it and start red) — decided: user (2026-12-23)
+- `nvidia-vaapi-driver` is renamed `libva-nvidia-driver` in this change (#399; replaces the 2026-12-13 decision to start red on it) — decided: user (2026-12-23)
+- No allowlist of known misses — decided: user
 - Fedora 44 on push/PR; 44 and rawhide on the weekly run — decided: user (accepted recommendation)
 - Weekly schedule, Monday 06:00 UTC — decided: user (accepted recommendation)
 - A scheduled failure opens one issue per Fedora version in the repo's issue format (`bug`, `area:repo-ci`, `priority:high` for 44 / `priority:medium` for rawhide), comments on it if already open, and closes it on the next green scheduled run; push/PR/dispatch runs never file issues — decided: user
@@ -296,15 +307,13 @@ installs, one file per step; checked by ci/packages.sh") and a
 - Check script `ci/packages.sh` (runnable locally in a Fedora container, `--setup-repos` flag) and a separate workflow `packages.yml`; `check.yml` and review-gate untouched — decided: user (accepted recommendation)
 - Output: every miss as `file:line: name` plus a `::error` annotation, full list before exit 1 — decided: user (accepted recommendation)
 - `issues: write` only on the scheduled `report` job; `check` runs with `contents: read` — decided: propose
-- Out of scope, follow-ups: `ks/ks.cfg %packages` (#395), Flatpak IDs (#396), the mesa-vdpau replacement (#397), `area:ci` vs `area:repo-ci` in `.github/labels.yml` (#398), the `nvidia-vaapi-driver` rename (#399) — decided: user (accepted recommendation; #399 added 2026-12-13)
+- Out of scope, follow-ups: `ks/ks.cfg %packages` (#395), Flatpak IDs (#396), `area:ci` vs `area:repo-ci` in `.github/labels.yml` (#398) — decided: user (accepted recommendation). #397 (mesa-vdpau) and #399 (`nvidia-vaapi-driver`) were follow-ups too, until the 2026-12-23 decisions above brought them into this change
 
 ## Risks
 
-- This change's pull request and every later one that touches the package
-  files show red until the mesa-vdpau (#397) and nvidia-vaapi-driver (#399)
-  follow-ups land. A second, new miss
-  hides under the same red ❌. The listed names are the signal, not the
-  colour.
+- AMD installs lose nothing they had: the mesa-vdpau swap already did
+  nothing on Fedora 44 (`|| true`). A program that asks for VDPAU on an AMD
+  GPU gets none, as before this change.
 - Rawhide breaks for reasons unrelated to these names (repos not yet
   branched, metadata churn). Those failures file no issue, but the
   scheduled run is red.

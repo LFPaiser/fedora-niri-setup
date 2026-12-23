@@ -10,10 +10,11 @@ skipped without a word, and the feature it brought is quietly missing.
 This has already happened once (commit "system.sh: restore nemo-fileroller
 (lost in the kitty-fallback merge)"). The swaps (`dnf -y swap … || true`)
 hide failures the same way. On Fedora 44 today,
-`mesa-vdpau-drivers-freeworld` (system.sh:166 at 81e3813) does not resolve, and the
-AMD swap does nothing on every install without telling anyone. Neither
-does `nvidia-vaapi-driver` (system.sh:170 at 81e3813), which RPM Fusion now ships as
-`libva-nvidia-driver`; NVIDIA installs skip it without a word.
+`mesa-vdpau-drivers-freeworld` (system.sh:166 at 81e3813) does not resolve:
+Mesa no longer ships VDPAU, and the AMD swap does nothing on every install
+without telling anyone. Neither does `nvidia-vaapi-driver`
+(system.sh:170 at 81e3813), which Fedora now ships as `libva-nvidia-driver`;
+NVIDIA installs skip it without a word.
 
 ## What Changes
 
@@ -35,12 +36,13 @@ does `nvidia-vaapi-driver` (system.sh:170 at 81e3813), which RPM Fusion now ship
     opens or updates one GitHub issue per Fedora version, in the repo's
     issue format, and the next green scheduled run closes it.
 - `check.yml` and the review gate do not change.
-- `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` stays in the AMD swap
-  list, and `nvidia-vaapi-driver` stays in the NVIDIA list (RPM Fusion now
-  ships it as `libva-nvidia-driver`). The check starts red on those two
-  names until follow-ups #397 (replace or drop the mesa-vdpau pair) and
-  #399 (rename to `libva-nvidia-driver`) land. Pull requests stay
-  mergeable: the ruleset on `main` requires only the `review-gate` status.
+- The two names Fedora 44 no longer has are fixed here (#397, #399): the
+  `mesa-vdpau-drivers mesa-vdpau-drivers-freeworld` swap is dropped, with a
+  comment in `gpu-amd-swaps.txt` (`mesa-va-drivers-freeworld` and
+  `mesa-filesystem` obsolete them, and nothing replaces VDPAU), and
+  `nvidia-vaapi-driver` becomes `libva-nvidia-driver`. The check starts
+  green on Fedora 44. A red check never blocks a merge: the ruleset on
+  `main` requires only the `review-gate` status.
 
 ## Capabilities
 
@@ -66,7 +68,5 @@ None.
 - The workflow's scheduled job needs `issues: write`. Only the reporting
   job gets it.
 - Out of scope (follow-ups): `ks/ks.cfg`'s `%packages --ignoremissing`
-  list (#395), the Flatpak app IDs (#396), the replacement for
-  `mesa-vdpau-drivers-freeworld` (#397), `.github/labels.yml`'s `area:ci`
-  against the `area:repo-ci` the issues use (#398), and the rename of
-  `nvidia-vaapi-driver` to `libva-nvidia-driver` (#399).
+  list (#395), the Flatpak app IDs (#396), and `.github/labels.yml`'s
+  `area:ci` against the `area:repo-ci` the issues use (#398).
