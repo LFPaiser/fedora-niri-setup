@@ -71,7 +71,8 @@ fresh() {
     for o in DP-1 HDMI-A-1; do realpath "$t/pics/old.png" > "$t/out/$o"; done
     export STUB_DAEMON=1; unset STUB_APPLY
 }
-run() { sh "$script" "$@" >/dev/null 2>&1; rc=$?; }
+# run [args...]: runs the script from $run_dir (default: here), sets rc
+run() { (cd "${run_dir:-.}" && sh "$script" "$@") >/dev/null 2>&1; rc=$?; }
 check() { # check <label> <condition...>
     local label=$1; shift; checks=$((checks + 1))
     if "$@"; then :; else echo "FAIL: $label"; fails=$((fails + 1)); fi
@@ -123,7 +124,7 @@ fresh; run "$t/pics/link.png"
 check "symlink: exit 0" [ "$rc" = 0 ]
 check "symlink: outputs show the target" grep -qxF "$new" "$t/out/DP-1"
 check "symlink: normal notification" logged "notify normal|Wallpaper alterado|link.png"
-fresh; (cd "$t/pics/.." && sh "$script" ./pics/../pics/new.png >/dev/null 2>&1); rc=$?
+fresh; run_dir="$t/pics/.." run ./pics/../pics/new.png
 check "relative: exit 0" [ "$rc" = 0 ]
 check "relative: normal notification" logged "notify normal|Wallpaper alterado|new.png"
 
