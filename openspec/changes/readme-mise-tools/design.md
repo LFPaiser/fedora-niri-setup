@@ -43,7 +43,7 @@ rewording the user.sh step title, or adding a docs-vs-config drift check.
 Replace `**mise** (Node LTS + Python 3.13; per project: `mise use node@22`)`
 with text equivalent to:
 
-> **mise** ([`config.toml`](dotfiles/config/mise/config.toml) is the source of
+> **mise** ([`config.toml`](../../../dotfiles/config/mise/config.toml) is the source of
 > truth): runtimes Node LTS, Python 3.13, Go 1.26, Rust; CLI tools starship,
 > lazygit, delta, vivid, direnv, shellcheck, gitleaks, and the npm CLIs
 > codegraph and openspec (used by Orca). The prompt, git's pager and file
