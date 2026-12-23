@@ -1,0 +1,87 @@
+name: packages
+
+# Every name in scripts/packages/ resolves on Fedora, with the repos system.sh
+# enables (ci/packages.sh). Push and pull request: Fedora 44, only when the
+# package files or what reads them change. Weekly: 44 and rawhide; a run with
+# misses opens or updates one issue per version, a green run closes it
+# (ci/packages-report.sh).
+on:
+  push:
+    paths: &paths   # written once; pull_request reuses it (YAML anchor)
+      - scripts/packages/**
+      - scripts/system.sh
+      - ci/packages.sh
+      - .github/workflows/packages.yml
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: fedora:${{ matrix.fedora }}
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: ${{ fromJSON(github.event_name == 'schedule' && '["44", "rawhide"]' || '["44"]') }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # actions/checkout clones with git when it is on PATH; the image has none.
+      - run: dnf -y install git-core
+      - uses: actions/checkout@v7
+      - name: Check packages
+        id: check
+        run: |
+          set +e
+          PACKAGES_MISSES="$RUNNER_TEMP/misses.txt" ci/packages.sh --setup-repos
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+      # pass (exit 0), misses + one "<file>:<line>\t<name>" per line (exit 1
+      # with a misses file), or error (setup, metadata, the step never ran, or
+      # an exit 1 that wrote no misses, such as a bash abort under set -u).
+      - name: Record result
+        if: always()
+        env:
+          RC: ${{ steps.check.outputs.rc }}
+        run: |
+          misses=$RUNNER_TEMP/misses.txt
+          case "$RC" in
+            0) echo pass ;;
+            1) if [ -s "$misses" ]; then echo misses; cat "$misses"; else echo error; fi ;;
+            *) echo error ;;
+          esac > packages-result.txt
+          cat packages-result.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: result-${{ matrix.fedora }}
+          path: packages-result.txt
+
+  report:
+    if: always() && github.event_name == 'schedule'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        continue-on-error: true   # no artifact at all: nothing to report
+        with:
+          pattern: result-*
+          path: results
+      - name: Open, update or close the issue for each Fedora version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: ci/packages-report.sh results
