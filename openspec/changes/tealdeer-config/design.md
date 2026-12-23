@@ -52,12 +52,11 @@ CLI-tool cache step):
 
 ```bash
 step "tealdeer: tldr page cache"
-install_tldr_cache() { tldr --update; }
-try "tldr cache" install_tldr_cache
+try "tldr cache" tldr --update
 ```
 
-The function wrapper matches the other `try` steps; calling
-`try "tldr cache" tldr --update` directly is equally fine if apply prefers it.
+`try` runs a single command directly, as `try "niri validate" niri validate`
+does, so the step needs no function wrapper.
 It runs after the config step, so the config is in place when `tldr` runs.
 
 ## Decisions
