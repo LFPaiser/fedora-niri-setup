@@ -57,9 +57,11 @@ example stays.
 
 ### Shell row (README.md:222)
 
-Tag each tool mise installs where the row first names it: "Starship prompt
-(mise)", "vivid `LS_COLORS` (mise)", "lazygit (mise)". The direnv hook is
-not tagged, since dnf also installs direnv. No other wording changes.
+Tag each tool mise installs where the row first names it, joining the
+tool's existing parenthetical as "(mise; …)" (see Decisions): "Starship prompt
+(mise; Umbra, …)", "vivid `LS_COLORS` (mise; Umbra)", "lazygit (mise; `lg`,
+…)". The direnv hook is not tagged, since dnf also installs direnv. No other
+wording changes.
 
 ### Git row (README.md:223)
 
