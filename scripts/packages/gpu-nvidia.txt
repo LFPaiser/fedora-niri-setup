@@ -1,6 +1,6 @@
 akmod-nvidia
 xorg-x11-drv-nvidia-cuda
 xorg-x11-drv-nvidia-power
-nvidia-vaapi-driver
+libva-nvidia-driver   # VA-API on NVDEC; was nvidia-vaapi-driver, a name nothing provides now
 libva-utils
 switcheroo-control
