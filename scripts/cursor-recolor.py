@@ -75,8 +75,11 @@ def recolor(data, c1, c2):
     return bytes(d)
 
 
-def build(src, out, name, c1, c2, stamp):
-    """Write the whole recoloured theme to OUT, which must not exist."""
+def build(src, out, name, colours):
+    """Write the whole recoloured theme to OUT, which must not exist. COLOURS are the
+    one or two hex colours as given."""
+    c1 = rgb(colours[0])
+    c2 = rgb(colours[1]) if len(colours) == 2 else c1
     shutil.copytree(src, out, symlinks=True)   # the aliases are symlinks: keep them
     cursors = os.path.join(out, 'cursors')
     for f in os.listdir(cursors):
@@ -104,7 +107,7 @@ def build(src, out, name, c1, c2, stamp):
     with open(os.path.join(out, 'index.theme'), 'w') as fh:
         fh.write(f'[Icon Theme]\nName={name}\nComment={name} cursor theme\nInherits=Adwaita\n')
         # the stamp system.sh checks: this theme is complete and built with these colours
-        fh.write(f'# cursor-recolor: {stamp}\n')
+        fh.write(f'# cursor-recolor: {" ".join(c.lower() for c in colours)}\n')
     cursor_theme = os.path.join(out, 'cursor.theme')
     if os.path.exists(cursor_theme):
         os.remove(cursor_theme)
@@ -158,11 +161,9 @@ def clear_leftovers(tmp, old):
 def build_and_swap(src, dst, name, colours, tmp, old):
     """Build the theme in TMP, then swap it in as DST; on any failure, Ctrl-C included,
     drop TMP, put DST back if this run moved it aside, and re-raise."""
-    c1 = rgb(colours[0])
-    c2 = rgb(colours[1]) if len(colours) == 2 else c1
     moved = False   # DST was moved to DST.old by this run
     try:
-        build(src, tmp, name, c1, c2, ' '.join(c.lower() for c in colours))
+        build(src, tmp, name, colours)
         # Swap. rename() cannot replace a non-empty directory, so DST steps aside first;
         # a kill between the two renames leaves no theme, and DST.old goes next run.
         if os.path.lexists(dst):
