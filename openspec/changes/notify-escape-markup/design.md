@@ -51,5 +51,5 @@ Titles are fixed strings and stay as they are.
 - Call sites in scope: copy-path (single-path body) and both set-wallpaper bodies (success and failure); `record` is skipped because it names its files itself (`Recording <date>.mp4`), so the name never holds `&<>`, even though the issue's file list names it — propose (delegated: user away)
 - Escape only `&`, `<`, `>`, with sed as the issue proposes; quotes do not matter in Pango text content — propose (delegated: user away)
 - Only the notification body is escaped: titles are fixed strings, and the clipboard and waypaper still get the raw path — propose (delegated: user away)
-- No new test file: local-bin has no test harness and test files are locked. Verify with a shell check of `esc` and a manual notification check — propose (delegated: user away)
+- No new test file: verify with a shell check of `esc` and a manual notification check — propose (delegated: user away). Since the rebase, set-wallpaper is covered by `tests/set-wallpaper.sh` (from FDRN-158), which now has cases for a name with `&`, `<` and `>`; copy-path has no harness and is still checked by hand — orchestrator (verifier finding)
 - `calc`'s `Copied: $last` body is out of scope (not a file name); it goes to the orchestrator as a possible follow-up — propose (delegated: user away)

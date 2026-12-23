@@ -12,3 +12,4 @@
 ## 3. Review fixes
 - [x] 3.1 `dotfiles/local-bin/set-wallpaper`: compute the escaped basename once into `name` and use it in both notify-send bodies (review suggestion; folded into 1.2 by the rebase in 3.2)
 - [x] 3.2 Rebase onto main after FDRN-158 rewrote `set-wallpaper` (awww query checks, `fail()`): keep main's script, add `esc()`, and make its `name=$(esc "$(basename "$1")")` so the success body and the `fail()` messages are escaped; `img`, the `image: $img` match and the waypaper argument keep the raw path
+- [x] 3.3 `tests/set-wallpaper.sh`: add cases for an image named `a & b <c>.png`: the success body and the "awww não mostra" failure body carry `a &amp; b &lt;c&gt;.png`, and waypaper gets the raw path (verifier finding)
