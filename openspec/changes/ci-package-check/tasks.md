@@ -1,7 +1,7 @@
 # Tasks: ci-package-check
 
 ## 1. Package files
-- [x] 1.1 Create `scripts/packages/` with the 21 files in design.md's table, moving each name from system.sh in its current order and keeping the inline comments (awww + Waypaper); write `f%{fedora}-backgrounds-base`
+- [x] 1.1 Create `scripts/packages/` with the 22 files in design.md's table, moving each name from system.sh in its current order and keeping the inline comments (awww + Waypaper); write `f%{fedora}-backgrounds-base`
 - [x] 1.2 `multimedia-swaps.txt` and `gpu-amd-swaps.txt` hold `from to` lines; `groups.txt` holds `development-tools` and `c-development`
 
 ## 2. system.sh
