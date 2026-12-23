@@ -110,8 +110,10 @@ step "Notifications: $notif"
 # swaync and mako both claim org.freedesktop.Notifications; with both installed
 # systemd refuses to load either unit and D-Bus may start the wrong one.
 if [ "$notif" = swaync ]; then other=mako; else other=swaync; fi
+install_list "$notif.txt"
 declare -a other_names
-install_list "$notif.txt"; pkg_names other_names "$other.txt"; dnf -y remove "${other_names[@]}" || true
+pkg_names other_names "$other.txt"
+dnf -y remove "${other_names[@]}" || true
 
 step "Power profiles: tuned + tuned-ppd"
 # tuned-ppd serves the power-profiles-daemon API (powerprofilesctl, waybar).
