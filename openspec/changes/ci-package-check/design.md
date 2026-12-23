@@ -248,10 +248,12 @@ installs, one file per step; checked by ci/packages.sh") and a
 
 - `ci/shellcheck.sh` passes, with `ci/packages.sh` and
   `ci/packages-report.sh` included. The Orca gate passes.
-- `tests/packages.sh`, a committed test, passes. With stubs for `rpm`
-  and `dnf` first on PATH, it checks `pkg_read` on scratch files,
+- `tests/packages.sh`, a committed test, passes. With stubs for `rpm`,
+  `dnf` and `gh` first on PATH, it checks `pkg_read` on scratch files,
   system.sh's helpers cut out of the script, `ci/packages.sh` in a temp
-  tree, and that every real list reads.
+  tree, `ci/packages-report.sh` (create, comment, comment and close, no
+  write on `error` or no artifact, `--dry-run`), and that every real list
+  reads.
 - Same names before and after: a throwaway script (scratchpad, not
   committed) extracts the names system.sh passed before the change from
   `git show main:scripts/system.sh` and compares them, sorted, with the

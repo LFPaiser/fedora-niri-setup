@@ -6,6 +6,8 @@
 #   the script, with dnf a stub that logs its arguments.
 # - ci/packages.sh in a temp tree, with rpm and dnf stubs first in PATH that
 #   know a fixed set of packages and groups.
+# - ci/packages-report.sh on scratch result files, with a gh stub that lists
+#   the open issues it is given and logs every write.
 # Every file in scripts/packages/ is also read once, so a malformed line in
 # the real lists fails here before CI.
 # Run: tests/packages.sh   (exit 0 when every check passes)
@@ -176,6 +178,97 @@ ok same "$(grep -c repoquery "$STUB_LOG")" 0
 name="ci/packages.sh: an unknown argument exits 2"
 check --bogus
 ok same "$(cat "$t/rc")" 2
+
+# ci/packages-report.sh with a gh stub: `gh issue list` prints $STUB_GH_ISSUES
+# (JSON); every other gh call is a write, logged one argument per line with an
+# "@end" line after each call, to $STUB_LOG.
+cat > "$t/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+if [ "$1 $2" = "issue list" ]; then printf '%s\n' "${STUB_GH_ISSUES:-[]}"; exit 0; fi
+{ printf '%s\n' "$@"; echo @end; } >> "$STUB_LOG"
+STUB
+chmod +x "$t/bin/gh"
+cp "$repo/ci/packages-report.sh" "$t/tree/ci/"
+res=$t/results
+result() {   # result <version> <line>...: write that version's result file
+    local v=$1; shift
+    mkdir -p "$res/result-$v"; printf '%s\n' "$@" > "$res/result-$v/packages-result.txt"
+}
+report() { : > "$STUB_LOG"; RUN_URL=https://run/1 "$t/tree/ci/packages-report.sh" "$@" "$res" > "$t/out" 2>&1; echo "$?" > "$t/rc"; }
+title44="ci: packages no longer resolve on Fedora 44"
+titleraw="ci: packages no longer resolve on Fedora rawhide"
+
+name="ci/packages-report.sh: misses and no open issue -> one issue per version, title, labels, priority by version"
+rm -rf "$res"
+result 44 misses $'gpu-nvidia.txt:4\tnvidia-vaapi-driver' $'gpu-amd-swaps.txt:2\tmesa-vdpau-drivers-freeworld'
+result rawhide misses $'terminal.txt:3\tripgrepp'
+STUB_GH_ISSUES='[{"number":7,"title":"something else"}]' report
+ok same "$(cat "$t/rc")" 0
+ok same "$(grep -c '^create$' "$STUB_LOG")" 2
+# The two create calls, split at their "@end" lines.
+awk -v n=1 '/^@end$/ {c++; next} c+1 == n' "$STUB_LOG" > "$t/c44"
+awk -v n=2 '/^@end$/ {c++; next} c+1 == n' "$STUB_LOG" > "$t/craw"
+ok same "$(sed -n '1,2p' "$t/c44" | paste -sd' ')" "issue create"
+ok grep -qxF -- "$title44" "$t/c44"
+ok same "$(grep -A1 -x -- --label "$t/c44" | grep -v -x -e --label -e -- | paste -sd' ')" "bug area:repo-ci priority:high"
+ok grep -qxF -- "$titleraw" "$t/craw"
+ok same "$(grep -A1 -x -- --label "$t/craw" | grep -v -x -e --label -e -- | paste -sd' ')" "bug area:repo-ci priority:medium"
+ok grep -qxF 'Run: https://run/1' "$t/c44"
+ok grep -qxF -- '- `scripts/packages/gpu-nvidia.txt:4` `nvidia-vaapi-driver`' "$t/c44"
+ok grep -qxF -- '- `scripts/packages/gpu-amd-swaps.txt:2` `mesa-vdpau-drivers-freeworld`' "$t/c44"
+ok grep -qxF -- '**Files:** `scripts/packages/gpu-amd-swaps.txt`, `scripts/packages/gpu-nvidia.txt`' "$t/c44"
+ok grep -qxF -- '- `scripts/packages/terminal.txt:3` `ripgrepp`' "$t/craw"
+
+name="ci/packages-report.sh: misses and an open issue -> a comment with the new evidence, no new issue"
+rm -rf "$res"; result 44 misses $'terminal.txt:3\tripgrepp'
+STUB_GH_ISSUES="[{\"number\":12,\"title\":\"$title44\"}]" report
+ok same "$(cat "$t/rc")" 0
+ok same "$(cat "$STUB_LOG")" "issue
+comment
+12
+--body
+**Evidence**
+Run: https://run/1
+- \`scripts/packages/terminal.txt:3\` \`ripgrepp\`
+@end"
+
+name="ci/packages-report.sh: pass and an open issue -> comment naming the run, then close"
+rm -rf "$res"; result 44 pass
+STUB_GH_ISSUES="[{\"number\":12,\"title\":\"$title44\"}]" report
+ok same "$(cat "$t/rc")" 0
+ok same "$(cat "$STUB_LOG")" "issue
+comment
+12
+--body
+Weekly run https://run/1 resolves every package on Fedora 44.
+@end
+issue
+close
+12
+@end"
+
+name="ci/packages-report.sh: pass and no open issue -> no gh write"
+STUB_GH_ISSUES='[]' report
+ok same "$(cat "$t/rc")" 0
+ok same "$(cat "$STUB_LOG")" ""
+
+name="ci/packages-report.sh: error, or no artifact at all -> no gh write"
+rm -rf "$res"; result 44 error
+STUB_GH_ISSUES="[{\"number\":12,\"title\":\"$title44\"}]" report
+ok same "$(cat "$t/rc")" 0
+ok same "$(cat "$STUB_LOG")" ""
+ok grep -qxF "Fedora 44: error, nothing to report" "$t/out"
+ok grep -qxF "Fedora rawhide: no result, nothing to report" "$t/out"
+rm -rf "$res"; mkdir -p "$res"
+STUB_GH_ISSUES="[{\"number\":12,\"title\":\"$title44\"}]" report
+ok same "$(cat "$t/rc")" 0
+ok same "$(cat "$STUB_LOG")" ""
+
+name="ci/packages-report.sh --dry-run prints the writes instead of running them"
+rm -rf "$res"; result 44 pass
+STUB_GH_ISSUES="[{\"number\":12,\"title\":\"$title44\"}]" report --dry-run
+ok same "$(cat "$STUB_LOG")" ""
+ok grep -qxF "dry run: gh issue close 12" "$t/out"
 
 echo "$checks checks, $fails failed"
 [ "$fails" -eq 0 ]

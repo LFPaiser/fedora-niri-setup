@@ -30,4 +30,4 @@
 - [x] 6.4 `ci/shellcheck.sh` passes; `actionlint` on `packages.yml` if installed, else reviewed by eye
 - [x] 6.5 Run the Orca gate (`orca-lc gate`)
 - [x] 6.6 Note in the report: push/dispatch runs and the scheduled issue path are confirmed after the user pushes; this change's pull request is expected red on `mesa-vdpau-drivers-freeworld` and `nvidia-vaapi-driver`
-- [x] 6.7 `tests/packages.sh` (committed, stubbed `rpm` and `dnf`): `pkg_read`, system.sh's helpers, `ci/packages.sh`, and every real list reads
+- [x] 6.7 `tests/packages.sh` (committed, stubbed `rpm`, `dnf` and `gh`): `pkg_read`, system.sh's helpers, `ci/packages.sh`, `ci/packages-report.sh`, and every real list reads
