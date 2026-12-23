@@ -217,7 +217,7 @@ gh auth login                             # uploads the key to GitHub
 | Wallpaper | awww + Waypaper (Super+Shift+W), optional slideshow |
 | Files | **Nemo** (default for folders; Nautilus kept for GNOME dialogs). Right-click: "Abrir no terminal" (Ghostty), "Definir como wallpaper" (through Waypaper, the lock screen follows), "Copiar caminho", and compress/extract (`nemo-fileroller`). Actions live in `dotfiles/local-share/nemo/actions` |
 | Text editor | **GNOME Text Editor** with the Umbra colour scheme (`dotfiles/local-share/gtksourceview-5/styles/umbra.xml`, Ghostty colours) and JetBrains Mono 11 |
-| "sistema" workspace | Super+0 / Super+': fastfetch + live journal warnings + btop, opened at login. fastfetch has its own Umbra config (`fastfetch/config.jsonc`: Portuguese labels with icons, amber bars). The distro logo is animated in two Umbra colours (a random pair each time) |
+| "sistema" workspace | Super+0 / Super+': fastfetch + live journal warnings + btop, opened at login. fastfetch has its own Umbra config (`fastfetch/config.jsonc`: Portuguese labels with icons, amber bars). The distro logo is animated in two Umbra colours (a random pair each time), paused while the workspace is not on screen. The three windows run in Foot (`foot/sistema.ini`): it costs a fraction of software-rendered Ghostty's CPU in the VM. btop updates once a second |
 | Agents | **herdr** (agent workspaces) + **Claude Code** + **Orca** (stable checkout in `~/.local/src/orca-stable`) |
 | Shell | fish + Starship prompt (Umbra, two lines: blocks with folder · git · project language, slow-command time and clock on the right; `❯` turns red on failure), zoxide (`z`), fzf (Ctrl+R/Ctrl+T), fisher + the `done` plugin (desktop notification when a command over 10 s ends while another niri window has focus; interactive programs excluded), eza (`ls`/`ll`/`la`/`tree`, Umbra theme), file colours via vivid `LS_COLORS` (Umbra), bat (`cat`, Umbra theme), lazygit (`lg`, Umbra, diffs through delta; `|` toggles side by side), btop. Shortcuts are fish `abbr` (expand on Space: `ll`, `cat`, `lg`, git `g` `gs` `gd` `ga` `gc` `gp` `gl` `gsw`, `!!`), plus `mkcd` and `extract` functions and the direnv hook |
 | Git | `~/.config/git/config`: delta as pager (Umbra syntax colours, line numbers, changed words highlighted; `n`/`N` jump between files), `git ds` for a side-by-side diff (`git dss` for a commit), zdiff3 conflicts, rerere, histogram diffs, push without `-u`; aliases `st` `sw` `co` `br` `ci` `amend` `unstage` `undo` `last` `lg` (graph log). Identity stays in `~/.gitconfig` |
@@ -408,7 +408,8 @@ This table is a status record, not a promise: update it when a hardware ticket c
   `setup.sh` skips it automatically. Copy/paste with Windows doesn't work under niri.
 - The VM's virtual GPU only offers OpenGL 4.1 and Ghostty needs 4.3, so in a VM
   `setup.sh` adds `/usr/local/bin/ghostty`, which runs it with software rendering.
-  Real hardware doesn't need this.
+  Real hardware doesn't need this. Every Ghostty redraw is then CPU work, which is why
+  the always-on "sistema" windows run in Foot.
 - `journalctl -b -p warning` in the VM shows `vmwgfx ... seems to be running on an
   unsupported hypervisor`, `This configuration is likely broken` and repeated
   `[drm:vmw_msg_ioctl [vmwgfx]] *ERROR* Failed to open channel.` These are expected
