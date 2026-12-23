@@ -99,6 +99,24 @@ snapshot "$n" > "$t/after"
 ok cmp -s "$t/before" "$t/after"
 ok no_leftovers "$n"
 
+name="DST with cursors/ but no index.theme: refused, untouched"
+n=$t/icons/NoIndex
+mkdir -p "$n/cursors" && echo keep > "$n/cursors/file"
+snapshot "$n" > "$t/before"
+ok refused "$t/src" "$n" NoIndex d08a30
+snapshot "$n" > "$t/after"
+ok cmp -s "$t/before" "$t/after"
+ok no_leftovers "$n"
+
+name="DST a plain file: refused, untouched"
+f=$t/icons/File
+echo keep > "$f"
+cp "$f" "$t/file-before"
+ok refused "$t/src" "$f" File d08a30
+ok test -f "$f"
+ok cmp -s "$t/file-before" "$f"
+ok no_leftovers "$f"
+
 name="DST a symlink to a theme: refused, link and target untouched"
 l=$t/icons/Link
 ln -s "$d" "$l"
