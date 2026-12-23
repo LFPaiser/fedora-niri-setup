@@ -56,8 +56,11 @@ None.
 
 ## Impact
 
-- New: `scripts/packages/*.txt`, `ci/packages.sh`,
-  `.github/workflows/packages.yml`, `openspec/changes/ci-package-check/`.
+- New: `scripts/packages/*.txt`, `scripts/packages/read.sh` (the reader
+  system.sh and the check share), `ci/packages.sh`,
+  `ci/packages-report.sh` (the scheduled issue step),
+  `.github/workflows/packages.yml`, `tests/packages.sh`,
+  `openspec/changes/ci-package-check/`.
 - Changed: `scripts/system.sh` (package names replaced by reads of the
   files; behaviour unchanged), `README.md` (layout block).
 - The workflow's scheduled job needs `issues: write`. Only the reporting

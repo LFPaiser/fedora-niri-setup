@@ -80,22 +80,35 @@ A `*-swaps.txt` line holds two names, `from to`. `groups.txt` holds
 `dnf group` ids. Every other file holds package names (anything
 `dnf install` accepts, provides included).
 
+### `scripts/packages/read.sh`
+
+The one reader of the format, sourced by both system.sh and
+`ci/packages.sh`, so the two cannot read a file differently:
+
+- `pkg_read <path>` prints each entry as `<line>\t<entry>`, in file order:
+  comments and blank lines are dropped, line numbers stay the file's, and
+  macros are expanded with one `rpm -E` over the whole text.
+- A `*-swaps.txt` entry must be two words (`from to`), any other entry one
+  word. It fails, naming the file and line on stderr, on a missing file, a
+  failed `rpm -E`, a macro that expands to more than one line, or a line
+  with the wrong number of words.
+
 ### `scripts/system.sh`
 
-One reader, used by every install:
+Sources `scripts/packages/read.sh` and builds every install on it:
 
-- `pkgs <file>` prints the file's entries, one per line: strip comments
-  and blank lines, then expand macros with one `rpm -E` over the whole text.
-  It fails (and `set -e` stops system.sh) when the file is missing.
-- `install_list <file>...` reads each file into an array (`mapfile`) and
-  calls `dnf_install` with it. No unquoted word splitting, so shellcheck
-  stays clean at `-S warning`.
-- `groups.txt` is read the same way into `dnf -y group install
+- `pkgs <file>` prints the entries of `$pkgdir/<file>` without their line
+  numbers. A failing `pkg_read` stops system.sh (`set -e`).
+- `pkg_names <array> <file>...` sets the caller's array (a nameref) to the
+  files' entries, in order (`mapfile`). No unquoted word splitting, so
+  shellcheck stays clean at `-S warning`.
+- `install_list <file>...` calls `dnf_install` with `pkg_names`' array.
+- `groups.txt` is read with `pkg_names` into `dnf -y group install
   --skip-unavailable`.
-- A swap file is read line by line. Each `from to` runs
+- `swap_list <file>` runs each `from to` entry as
   `dnf -y swap "$from" "$to" --allowerasing || true`.
 - The notification step keeps its logic. It installs `swaync.txt` or
-  `mako.txt` and removes the other file's names.
+  `mako.txt` and removes the other file's names (`pkg_names`).
 
 Each step keeps its `step` line, its comments and its condition. Only the
 inline names are replaced. `dnf_install` and `--skip-unavailable` stay.
@@ -119,8 +132,9 @@ ci/packages.sh [--setup-repos]
 
   Without the flag the repos already present are used, for a run in a
   toolbox that system.sh already set up.
-- Reads every `scripts/packages/*.txt` file the way system.sh does,
-  including macro expansion, and keeps each entry's file and line.
+- Reads every `scripts/packages/*.txt` file with `pkg_read`, the reader
+  system.sh uses, and keeps each entry's file and line. A file `pkg_read`
+  refuses exits 2.
 - Checks:
   - a package name: `dnf repoquery --whatprovides <name>` returns
     something;
@@ -168,12 +182,27 @@ permissions:
   Steps: install `git` if the checkout action needs it, `actions/checkout@v7`,
   then `ci/packages.sh --setup-repos` with `PACKAGES_MISSES` set. A final
   step (`if: always()`) writes a result file holding `pass` (exit 0),
-  `misses` followed by the misses file (exit 1), or `error` (anything
-  else). It uploads that file as artifact `result-${{ matrix.fedora }}`.
-  The job's own result is the script's.
+  `misses` followed by the misses file (exit 1 with a non-empty misses
+  file), or `error` (anything else, including an exit 1 that wrote no
+  misses, such as a bash abort). It uploads that file as artifact
+  `result-${{ matrix.fedora }}`. The job's own result is the script's.
 - Job `report`: only on `schedule`, `needs: check`, `if: always()`,
   `runs-on: ubuntu-latest`, `permissions: issues: write, contents: read`.
-  For each version in the scheduled matrix:
+  It checks out the repo, downloads the `result-*` artifacts
+  (`continue-on-error`, so none at all is not a failure) and runs
+  `ci/packages-report.sh results`.
+
+### `ci/packages-report.sh`
+
+```
+ci/packages-report.sh [--dry-run] <results-dir>
+```
+
+Reads `<results-dir>/result-<version>/packages-result.txt` for 44 and
+rawhide, with `gh` (`GH_TOKEN`, `GH_REPO`) and `RUN_URL` from the
+environment. `--dry-run` still lists the open issues but prints each
+`gh issue comment`, `close` or `create` instead of running it. For each
+version:
   - **`misses`**: look for an open issue whose title is exactly
     `ci: packages no longer resolve on Fedora <version>`. If none, create
     it. If one exists, comment the new Evidence on it.
@@ -216,8 +245,12 @@ installs, one file per step; checked by ci/packages.sh") and a
 
 ## Verification
 
-- `ci/shellcheck.sh` passes, with `ci/packages.sh` included. The Orca gate
-  passes.
+- `ci/shellcheck.sh` passes, with `ci/packages.sh` and
+  `ci/packages-report.sh` included. The Orca gate passes.
+- `tests/packages.sh`, a committed test, passes. With stubs for `rpm`
+  and `dnf` first on PATH, it checks `pkg_read` on scratch files,
+  system.sh's helpers cut out of the script, `ci/packages.sh` in a temp
+  tree, and that every real list reads.
 - Same names before and after: a throwaway script (scratchpad, not
   committed) extracts the names system.sh passed before the change from
   `git show main:scripts/system.sh` and compares them, sorted, with the
