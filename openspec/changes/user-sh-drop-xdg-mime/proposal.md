@@ -31,7 +31,10 @@ another xdg-utils backend could use to rewrite the file.
 
 ### Modified Capabilities
 - `user-setup`: the default file manager association comes only from the
-  installed `mimeapps.list`.
+  installed `mimeapps.list`. The capability is not in `openspec/specs/` yet:
+  the unarchived change `user-sh-optional-steps` introduces it, so that change
+  archives first. The delta here adds a requirement (`## ADDED Requirements`)
+  and changes none of its requirements.
 
 ## Impact
 
