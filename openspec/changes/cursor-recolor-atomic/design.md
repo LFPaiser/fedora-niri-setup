@@ -42,11 +42,14 @@ Facts checked:
    `shutil.rmtree(old)`. Between the two renames DST is missing for an
    instant; a kill there leaves no theme (allowed: "the old theme, or none")
    and `old` is cleaned on the next run.
-6. Steps 3–5 run inside `try`/`except BaseException` (so Ctrl-C too): on any
-   failure before the swap, `tmp` is removed (`ignore_errors=True`, it is the
-   script's own path) and the error is re-raised, so the exit status stays
-   non-zero. If the failure comes after DST was moved to `old` but before
-   `tmp` became DST, `old` is renamed back to DST.
+6. The leftover cleanup of step 3 runs before the `try`, so a failed removal
+   of a half-removed leftover `old` is never put back as DST. The build of
+   steps 3–4 and the swap of step 5 run inside `try`/`except BaseException`
+   (so Ctrl-C too): on any failure, `tmp` is removed (`ignore_errors=True`,
+   it is the script's own path) and the error is re-raised, so the exit
+   status stays non-zero. `old` is renamed back to DST only when this run
+   moved DST to `old` (a `moved` flag set right after that rename) and DST
+   is missing, i.e. the failure came before `tmp` became DST.
 
 `rmtree` is never called on DST itself any more, only on `DST.tmp` and
 `DST.old`.
