@@ -9,7 +9,12 @@ set -u
 state="${XDG_RUNTIME_DIR:?not set (no login session); refusing to fall back to /tmp}/record"     # holds: pid start-epoch file
 dir=~/Videos/Recordings
 
-running() { [ -f "$state" ] && read -r pid _ _ < "$state" && kill -0 "$pid" 2>/dev/null; }
+# Check the name too: if wf-recorder died unnoticed, its PID may now belong to another process.
+running() {
+    [ -f "$state" ] && read -r pid _ _ < "$state" &&
+        { read -r comm < "/proc/$pid/comm"; } 2>/dev/null && [ "$comm" = wf-recorder ] &&
+        kill -0 "$pid" 2>/dev/null
+}
 bar() { pkill -RTMIN+11 waybar 2>/dev/null; }
 
 stop() {
