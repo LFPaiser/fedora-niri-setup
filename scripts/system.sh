@@ -47,22 +47,25 @@ pkgdir=$here/scripts/packages
 pkgs() {   # print a package file's entries, one per line, macros expanded
     pkg_read "$pkgdir/$1" | cut -f2-
 }
-pkg_names() {   # pkg_names <file>...: read the files' entries into the array pkg_list
+pkg_names() {   # pkg_names <array> <file>...: set the caller's <array> to the files' entries
+    local -n into=$1
     local f text
-    pkg_list=()
+    shift
+    into=()
     for f in "$@"; do
         text=$(pkgs "$f")
-        [ -z "$text" ] || mapfile -t -O "${#pkg_list[@]}" pkg_list <<<"$text"
+        [ -z "$text" ] || mapfile -t -O "${#into[@]}" into <<<"$text"
     done
 }
 install_list() {   # install_list <file>...
-    pkg_names "$@"
-    dnf_install "${pkg_list[@]}"
+    local names
+    pkg_names names "$@"
+    dnf_install "${names[@]}"
 }
 swap_list() {   # swap_list <file>: run each "from to" line as a dnf swap; a failed swap is not fatal
-    local from to line
-    pkg_names "$1"
-    for line in "${pkg_list[@]}"; do
+    local from to line lines
+    pkg_names lines "$1"
+    for line in "${lines[@]}"; do
         read -r from to <<<"$line"
         dnf -y swap "$from" "$to" --allowerasing || true
     done
@@ -107,7 +110,8 @@ step "Notifications: $notif"
 # swaync and mako both claim org.freedesktop.Notifications; with both installed
 # systemd refuses to load either unit and D-Bus may start the wrong one.
 if [ "$notif" = swaync ]; then other=mako; else other=swaync; fi
-install_list "$notif.txt"; pkg_names "$other.txt"; dnf -y remove "${pkg_list[@]}" || true
+declare -a other_names
+install_list "$notif.txt"; pkg_names other_names "$other.txt"; dnf -y remove "${other_names[@]}" || true
 
 step "Power profiles: tuned + tuned-ppd"
 # tuned-ppd serves the power-profiles-daemon API (powerprofilesctl, waybar).
@@ -154,8 +158,9 @@ step "Terminal tools"
 install_list terminal.txt
 
 step "Development: compilers, containers, Docker, VS Code"
-pkg_names groups.txt
-dnf -y group install --skip-unavailable "${pkg_list[@]}"
+declare -a group_ids
+pkg_names group_ids groups.txt
+dnf -y group install --skip-unavailable "${group_ids[@]}"
 install_list dev.txt
 install_list docker.txt
 systemctl enable docker
