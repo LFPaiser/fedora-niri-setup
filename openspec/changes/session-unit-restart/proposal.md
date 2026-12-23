@@ -18,8 +18,9 @@ powermenu Suspend resumes into an unlocked desktop.
 
 ## What Changes
 
-- `swayidle.service`, `cliphist.service`: `RestartSec=2`; in `[Unit]`
-  `StartLimitIntervalSec=60`, `StartLimitBurst=20`,
+- `swayidle.service`, `cliphist.service`: `RestartSec=2` and
+  `RestartMode=direct` (so `OnFailure=` fires only once restarting stops);
+  in `[Unit]` `StartLimitIntervalSec=60`, `StartLimitBurst=20`,
   `OnFailure=notify-failed@%n.service`.
 - `mako.service.d/restart.conf`: the same restart and failure settings.
 - New `swaync.service.d/restart.conf` with the same settings (Fedora's unit
