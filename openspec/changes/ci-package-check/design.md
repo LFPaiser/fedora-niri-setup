@@ -57,6 +57,7 @@ and are expanded with `rpm -E` on the Fedora that reads the file:
 | `desktop.txt` | the "Desktop" list (75-84), with `f%{fedora}-backgrounds-base` and the awww/Waypaper comment kept | always |
 | `swaync.txt` | SwayNotificationCenter (90) | `--notifications=swaync` (other one removed) |
 | `mako.txt` | mako (92) | `--notifications=mako` (other one removed) |
+| `power-profiles.txt` | tuned tuned-ppd (main's "Power profiles" step, FDRN-249) | always |
 | `qt.txt` | qt6ct (96) | always |
 | `input-method.txt` | fcitx5 … (99-100) | always |
 | `look.txt` | themes, icons, fonts (103-105) | always |
