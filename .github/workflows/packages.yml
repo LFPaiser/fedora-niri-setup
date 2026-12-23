@@ -6,17 +6,13 @@ name: packages
 # misses opens or updates one issue per version, a green run closes it.
 on:
   push:
-    paths:
+    paths: &paths   # written once; pull_request reuses it (YAML anchor)
       - scripts/packages/**
       - scripts/system.sh
       - ci/packages.sh
       - .github/workflows/packages.yml
   pull_request:
-    paths:
-      - scripts/packages/**
-      - scripts/system.sh
-      - ci/packages.sh
-      - .github/workflows/packages.yml
+    paths: *paths
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
